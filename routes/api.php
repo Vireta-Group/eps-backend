@@ -37,6 +37,14 @@ use App\Http\Controllers\Api\ExamResultController;
 use App\Http\Controllers\Api\HrAnalyticsController;
 use App\Http\Controllers\Api\LoanController;
 use App\Http\Controllers\Api\PayrollController;
+use App\Http\Controllers\Api\FeeStructureController;
+use App\Http\Controllers\Api\FeeDiscountController;
+use App\Http\Controllers\Api\FeeBillController;
+use App\Http\Controllers\Api\FeePaymentController;
+use App\Http\Controllers\Api\FeeFineController;
+use App\Http\Controllers\Api\FeeRefundController;
+use App\Http\Controllers\Api\FeeBlockController;
+use App\Http\Controllers\Api\FeeReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [TenantRegistrationController::class, 'register']);
@@ -426,6 +434,119 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('hr-analytics')->group(function () {
         Route::get('dashboard', [HrAnalyticsController::class, 'dashboard']);
         Route::get('payroll-cost', [HrAnalyticsController::class, 'payrollCostAnalysis']);
+    });
+
+    // ── Module 7: Fee Management ─────────────────────────────────────────
+    Route::prefix('fees')->group(function () {
+
+        // Fee Structures (Academic Year অনুযায়ী — Draft → Publish → Archive)
+        Route::get('structures', [FeeStructureController::class, 'indexStructures']);
+        Route::post('structures', [FeeStructureController::class, 'storeStructure']);
+        Route::get('structures/{structure}', [FeeStructureController::class, 'showStructure']);
+        Route::post('structures/{structure}/update', [FeeStructureController::class, 'updateStructure']);
+        Route::post('structures/{structure}/publish', [FeeStructureController::class, 'publishStructure']);
+        Route::post('structures/{structure}/archive', [FeeStructureController::class, 'archiveStructure']);
+
+        // Fee Heads (fee categories incl. custom)
+        Route::get('heads', [FeeStructureController::class, 'indexHeads']);
+        Route::post('heads', [FeeStructureController::class, 'storeHead']);
+        Route::post('heads/{head}/update', [FeeStructureController::class, 'updateHead']);
+        Route::post('heads/{head}/delete', [FeeStructureController::class, 'deleteHead']);
+
+        // Fee Structure Items — fee matrix (class × fee type, section/shift override, bulk % update)
+        Route::get('structures/{structure}/items', [FeeStructureController::class, 'indexItems']);
+        Route::post('structures/{structure}/items', [FeeStructureController::class, 'storeItems']);
+        Route::post('structures/{structure}/items/bulk-update', [FeeStructureController::class, 'bulkUpdateItems']);
+        Route::post('items/{item}/update', [FeeStructureController::class, 'updateItem']);
+        Route::post('items/{item}/delete', [FeeStructureController::class, 'deleteItem']);
+
+        // Fee Settings (generation day, due day, proration, partial payment, block rules, sibling/staff rates)
+        Route::get('settings', [FeeStructureController::class, 'showSettings']);
+        Route::post('settings', [FeeStructureController::class, 'updateSettings']);
+
+        // Student Fee Profiles (residential / meal / transport applicability)
+        Route::get('students/{student}/profile', [FeeStructureController::class, 'showFeeProfile']);
+        Route::post('students/{student}/profile', [FeeStructureController::class, 'updateFeeProfile']);
+
+        // Scholarships
+        Route::get('scholarships', [FeeDiscountController::class, 'indexScholarships']);
+        Route::post('scholarships', [FeeDiscountController::class, 'storeScholarship']);
+        Route::post('scholarships/{scholarship}/update', [FeeDiscountController::class, 'updateScholarship']);
+        Route::post('scholarships/{scholarship}/delete', [FeeDiscountController::class, 'deleteScholarship']);
+        Route::post('scholarships/assign', [FeeDiscountController::class, 'assignScholarship']);
+        Route::post('scholarship-assignments/{assignment}/remove', [FeeDiscountController::class, 'removeScholarshipAssignment']);
+        Route::get('scholarships/reminders', [FeeDiscountController::class, 'scholarshipReminders']);
+
+        // Discounts (sibling / staff-child / custom)
+        Route::get('discounts', [FeeDiscountController::class, 'indexDiscounts']);
+        Route::post('discounts', [FeeDiscountController::class, 'storeDiscount']);
+        Route::post('discounts/{discount}/update', [FeeDiscountController::class, 'updateDiscount']);
+        Route::post('discounts/{discount}/delete', [FeeDiscountController::class, 'deleteDiscount']);
+        Route::post('discounts/recalculate-siblings', [FeeDiscountController::class, 'recalculateSiblings']);
+        Route::post('discounts/recalculate-staff-child', [FeeDiscountController::class, 'recalculateStaffChild']);
+
+        // Waivers
+        Route::get('waivers', [FeeDiscountController::class, 'indexWaivers']);
+        Route::post('waivers', [FeeDiscountController::class, 'storeWaiver']);
+        Route::post('waivers/{waiver}/review', [FeeDiscountController::class, 'reviewWaiver']);
+
+        // Bills
+        Route::get('bills', [FeeBillController::class, 'index']);
+        Route::get('bills/search-students', [FeeBillController::class, 'searchStudents']);
+        Route::post('bills/generate-preview', [FeeBillController::class, 'generatePreview']);
+        Route::post('bills/generate', [FeeBillController::class, 'generate']);
+        Route::get('bills/aging-report', [FeeBillController::class, 'agingReport']);
+        Route::get('bills/{bill}', [FeeBillController::class, 'show']);
+        Route::post('bills/{bill}/items', [FeeBillController::class, 'addBillItem']);
+        Route::post('bills/{bill}/items/{item}/update', [FeeBillController::class, 'updateBillItem']);
+        Route::post('bills/{bill}/items/{item}/delete', [FeeBillController::class, 'deleteBillItem']);
+        Route::post('bills/{bill}/lock', [FeeBillController::class, 'lockBill']);
+        Route::post('bills/{bill}/unlock', [FeeBillController::class, 'unlockBill']);
+        Route::post('bills/{bill}/cancel', [FeeBillController::class, 'cancelBill']);
+
+        // Payments
+        Route::get('payments', [FeePaymentController::class, 'index']);
+        Route::post('payments/counter', [FeePaymentController::class, 'payCounter']);
+        Route::post('payments/online', [FeePaymentController::class, 'payOnline']);
+        Route::get('payments/{payment}', [FeePaymentController::class, 'show']);
+        Route::post('payments/{payment}/confirm', [FeePaymentController::class, 'confirmOnline']);
+        Route::post('payments/{payment}/fail', [FeePaymentController::class, 'failOnline']);
+        Route::post('payments/{payment}/verify-bank', [FeePaymentController::class, 'verifyBankTransfer']);
+        Route::get('payments/{payment}/receipt', [FeePaymentController::class, 'receipt']);
+        Route::post('payments/{payment}/duplicate-receipt', [FeePaymentController::class, 'duplicateReceipt']);
+        Route::post('payments/{payment}/cancel', [FeePaymentController::class, 'cancel']);
+
+        // Late Fines
+        Route::get('fines/settings', [FeeFineController::class, 'showSettings']);
+        Route::post('fines/settings', [FeeFineController::class, 'updateSettings']);
+        Route::post('fines/recalculate', [FeeFineController::class, 'recalculate']);
+        Route::post('fines/waive', [FeeFineController::class, 'waive']);
+        Route::post('fines/waive/bulk', [FeeFineController::class, 'bulkWaive']);
+        Route::get('fines/waiver-history', [FeeFineController::class, 'waiverHistory']);
+
+        // Refunds
+        Route::get('refunds', [FeeRefundController::class, 'index']);
+        Route::post('refunds/tc', [FeeRefundController::class, 'tcRefund']);
+        Route::post('refunds/overpayment', [FeeRefundController::class, 'overpaymentRefund']);
+        Route::post('refunds/security-deposit', [FeeRefundController::class, 'securityDepositRefund']);
+        Route::get('refunds/{refund}', [FeeRefundController::class, 'show']);
+        Route::post('refunds/{refund}/approve', [FeeRefundController::class, 'approve']);
+        Route::post('refunds/{refund}/reject', [FeeRefundController::class, 'reject']);
+        Route::post('refunds/{refund}/pay', [FeeRefundController::class, 'pay']);
+        Route::get('refunds/{refund}/receipt', [FeeRefundController::class, 'receipt']);
+
+        // Fee Blocks
+        Route::get('blocks', [FeeBlockController::class, 'index']);
+        Route::get('blocks/students/{student}', [FeeBlockController::class, 'checkStudent']);
+        Route::post('blocks/recalculate', [FeeBlockController::class, 'recalculateAll']);
+        Route::post('blocks/{block}/override', [FeeBlockController::class, 'override']);
+        Route::post('blocks/{block}/remove-override', [FeeBlockController::class, 'removeOverride']);
+
+        // Reports
+        Route::get('reports/collection', [FeeReportController::class, 'collection']);
+        Route::get('reports/outstanding', [FeeReportController::class, 'outstanding']);
+        Route::get('reports/discounts', [FeeReportController::class, 'discounts']);
+        Route::get('reports/financial-summary', [FeeReportController::class, 'financialSummary']);
     });
 
 });
