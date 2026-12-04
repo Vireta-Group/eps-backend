@@ -45,6 +45,15 @@ use App\Http\Controllers\Api\FeeFineController;
 use App\Http\Controllers\Api\FeeRefundController;
 use App\Http\Controllers\Api\FeeBlockController;
 use App\Http\Controllers\Api\FeeReportController;
+use App\Http\Controllers\Api\SchoolProfileController;
+use App\Http\Controllers\Api\RolePermissionController;
+use App\Http\Controllers\Api\NotificationSettingsController;
+use App\Http\Controllers\Api\IntegrationSettingsController;
+use App\Http\Controllers\Api\SecuritySettingsController;
+use App\Http\Controllers\Api\AuditLogController;
+use App\Http\Controllers\Api\BackupController;
+use App\Http\Controllers\Api\ApiKeyManagementController;
+use App\Http\Controllers\Api\WebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [TenantRegistrationController::class, 'register']);
@@ -52,14 +61,15 @@ Route::post('/check/email', [TenantRegistrationController::class, 'checkEmail'])
 Route::post('/check/phone', [TenantRegistrationController::class, 'checkPhone']);
 
 Route::prefix('auth')->group(function () {
-    Route::post('/login', [AuthController::class, 'login']);
+    // authevent middleware — Login/Logout audit log + login_attempts রেকর্ড
+    Route::post('/login', [AuthController::class, 'login'])->middleware('authevent:login');
 });
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/upload', [FileUploadController::class, 'upload']);
 
     Route::prefix('auth')->group(function () {
-        Route::post('/logout', [AuthController::class, 'logout']);
+        Route::post('/logout', [AuthController::class, 'logout'])->middleware('authevent:logout');
         Route::get('/me', [AuthController::class, 'me']);
     });
 
@@ -549,6 +559,198 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('reports/financial-summary', [FeeReportController::class, 'financialSummary']);
     });
 
+    // ── Module 26: System Settings ─────────────────────────────────────
+    Route::prefix('settings')->group(function () {
+
+        // ১. School Profile — identity, branding, contact, legal, address
+        Route::middleware('permission:settings.view')->group(function () {
+            Route::get('/profile', [SchoolProfileController::class, 'index']);
+            Route::get('/profile/working-days', [SchoolProfileController::class, 'showWorkingDays']);
+            Route::get('/profile/working-days/monthly-count', [SchoolProfileController::class, 'monthlyWorkingDayCount']);
+            Route::get('/profile/year-transition', [SchoolProfileController::class, 'showYearTransition']);
+            Route::get('/languages', [SchoolProfileController::class, 'indexLanguages']);
+            Route::get('/export', [SchoolProfileController::class, 'exportSettings']);
+        });
+
+        Route::middleware('permission:settings.edit')->group(function () {
+            Route::post('/profile/update', [SchoolProfileController::class, 'update']);
+            Route::post('/profile/address', [SchoolProfileController::class, 'saveAddress']);
+            Route::post('/profile/contact', [SchoolProfileController::class, 'saveContact']);
+            Route::post('/profile/working-days', [SchoolProfileController::class, 'updateWorkingDays']);
+            Route::post('/profile/year-transition', [SchoolProfileController::class, 'updateYearTransition']);
+            Route::post('/import', [SchoolProfileController::class, 'importSettings']);
+            Route::post('/rollback/{auditLog}', [SchoolProfileController::class, 'rollbackSetting'])->whereUuid('auditLog');
+        });
+
+        // Languages (Settings Management)
+        Route::middleware('permission:settings.edit')->group(function () {
+            Route::post('/languages', [SchoolProfileController::class, 'storeLanguage']);
+            Route::post('/languages/{language}/set-default', [SchoolProfileController::class, 'setDefaultLanguage'])->whereUuid('language');
+            Route::post('/languages/{language}/delete', [SchoolProfileController::class, 'deleteLanguage'])->whereUuid('language');
+        });
+
+        // Holiday Calendar
+        Route::middleware('permission:settings.view')->group(function () {
+            Route::get('/holidays', [SchoolProfileController::class, 'indexHolidays']);
+            Route::get('/holidays/{holiday}', [SchoolProfileController::class, 'showHoliday'])->whereUuid('holiday');
+        });
+        Route::middleware('permission:settings.edit')->group(function () {
+            Route::post('/holidays', [SchoolProfileController::class, 'storeHoliday']);
+            Route::post('/holidays/bulk-import', [SchoolProfileController::class, 'bulkImportHolidays']);
+            Route::post('/holidays/{holiday}/update', [SchoolProfileController::class, 'updateHoliday'])->whereUuid('holiday');
+            Route::post('/holidays/{holiday}/delete', [SchoolProfileController::class, 'deleteHoliday'])->whereUuid('holiday');
+        });
+
+        // ২. Role & Permission
+        Route::middleware('permission:settings.roles')->group(function () {
+            Route::get('/roles', [RolePermissionController::class, 'indexRoles']);
+            Route::post('/roles', [RolePermissionController::class, 'storeRole']);
+            Route::get('/roles/{role}', [RolePermissionController::class, 'showRole'])->whereUuid('role');
+            Route::post('/roles/{role}/update', [RolePermissionController::class, 'updateRole'])->whereUuid('role');
+            Route::post('/roles/{role}/delete', [RolePermissionController::class, 'deleteRole'])->whereUuid('role');
+            Route::get('/roles/{role}/matrix', [RolePermissionController::class, 'roleMatrix'])->whereUuid('role');
+            Route::post('/roles/{role}/matrix', [RolePermissionController::class, 'saveRoleMatrix'])->whereUuid('role');
+            Route::get('/roles/compare/{roleA}/{roleB}', [RolePermissionController::class, 'compareRoles'])->whereUuid(['roleA', 'roleB']);
+            Route::get('/roles/{role}/users', [RolePermissionController::class, 'roleUsers'])->whereUuid('role');
+            Route::post('/roles/assign', [RolePermissionController::class, 'assignRole']);
+            Route::post('/roles/{role}/users/{user}/remove', [RolePermissionController::class, 'removeUserRole'])->whereUuid(['role', 'user']);
+            Route::get('/permissions', [RolePermissionController::class, 'indexPermissions']);
+            Route::get('/users/{user}/permissions', [RolePermissionController::class, 'userEffectivePermissions'])->whereUuid('user');
+            Route::post('/users/{user}/permissions', [RolePermissionController::class, 'storeUserPermission'])->whereUuid('user');
+            Route::post('/users/{user}/permissions/{permission}/remove', [RolePermissionController::class, 'removeUserPermission'])->whereUuid(['user', 'permission']);
+        });
+
+        // নিজের permission দেখা — সব authenticated user পারবে
+        Route::get('/my/permissions', [RolePermissionController::class, 'myPermissions']);
+
+        // ৩. Notification Settings
+        Route::middleware('permission:settings.view')->group(function () {
+            Route::get('/notification/channels', [NotificationSettingsController::class, 'showChannels']);
+            Route::get('/notification/providers', [NotificationSettingsController::class, 'showProviders']);
+            Route::get('/notification/sms-balance', [NotificationSettingsController::class, 'smsBalance']);
+            Route::get('/notification/templates', [NotificationSettingsController::class, 'indexTemplates']);
+        });
+        Route::middleware('permission:settings.edit')->group(function () {
+            Route::post('/notification/channels', [NotificationSettingsController::class, 'updateChannels']);
+            Route::post('/notification/providers', [NotificationSettingsController::class, 'updateProviders']);
+            Route::post('/notification/test-send', [NotificationSettingsController::class, 'testSend']);
+            Route::post('/notification/templates', [NotificationSettingsController::class, 'storeTemplate']);
+            Route::post('/notification/templates/preview', [NotificationSettingsController::class, 'previewTemplate']);
+            Route::post('/notification/templates/{template}/update', [NotificationSettingsController::class, 'updateTemplate'])->whereUuid('template');
+            Route::post('/notification/templates/{template}/delete', [NotificationSettingsController::class, 'deleteTemplate'])->whereUuid('template');
+        });
+
+        // User notification preferences + notification list (self-service)
+        Route::get('/notification/preferences', [NotificationSettingsController::class, 'myPreferences']);
+        Route::post('/notification/preferences', [NotificationSettingsController::class, 'updateMyPreferences']);
+        Route::get('/notifications', [NotificationSettingsController::class, 'myNotifications']);
+        Route::post('/notifications/{notification}/read', [NotificationSettingsController::class, 'markNotificationRead'])->whereUuid('notification');
+
+        // ৪. Integration Settings
+        Route::middleware('permission:settings.view')->group(function () {
+            Route::get('/integrations', [IntegrationSettingsController::class, 'index']);
+        });
+        Route::middleware('permission:settings.edit')->group(function () {
+            Route::post('/integrations', [IntegrationSettingsController::class, 'store']);
+            Route::post('/integrations/{integration}/update', [IntegrationSettingsController::class, 'update'])->whereUuid('integration');
+            Route::post('/integrations/{integration}/test', [IntegrationSettingsController::class, 'test'])->whereUuid('integration');
+            Route::post('/integrations/{integration}/toggle', [IntegrationSettingsController::class, 'toggle'])->whereUuid('integration');
+        });
+
+        // ৫. Security Settings — password policy, session policy, IP whitelist, login attempts
+        Route::middleware('permission:settings.view')->group(function () {
+            Route::get('/security/password-policy', [SecuritySettingsController::class, 'showPasswordPolicy']);
+            Route::get('/security/session-policy', [SecuritySettingsController::class, 'showSessionPolicy']);
+            Route::get('/security/ip-whitelist', [SecuritySettingsController::class, 'indexIpWhitelist']);
+            Route::get('/security/login-attempts', [SecuritySettingsController::class, 'indexLoginAttempts']);
+            Route::get('/security/locked-users', [SecuritySettingsController::class, 'indexLockedUsers']);
+            Route::get('/security/2fa/users/{user}', [SecuritySettingsController::class, 'user2faStatus'])->whereUuid('user');
+        });
+        Route::middleware('permission:settings.edit')->group(function () {
+            Route::post('/security/password-policy', [SecuritySettingsController::class, 'updatePasswordPolicy']);
+            Route::post('/security/session-policy', [SecuritySettingsController::class, 'updateSessionPolicy']);
+            Route::post('/security/ip-whitelist', [SecuritySettingsController::class, 'storeIpWhitelist']);
+            Route::post('/security/ip-whitelist/{entry}/update', [SecuritySettingsController::class, 'updateIpWhitelist'])->whereUuid('entry');
+            Route::post('/security/ip-whitelist/{entry}/delete', [SecuritySettingsController::class, 'deleteIpWhitelist'])->whereUuid('entry');
+            Route::post('/security/users/{user}/unlock', [SecuritySettingsController::class, 'unlockUser'])->whereUuid('user');
+        });
+
+        // 2FA + Trusted Devices + Sessions (self-service — নিজের account)
+        Route::post('/security/change-password', [SecuritySettingsController::class, 'changePassword']);
+        Route::post('/security/2fa/setup', [SecuritySettingsController::class, 'setup2fa']);
+        Route::post('/security/2fa/verify', [SecuritySettingsController::class, 'verify2fa']);
+        Route::post('/security/2fa/backup-codes/regenerate', [SecuritySettingsController::class, 'regenerateBackupCodes']);
+        Route::post('/security/2fa/disable', [SecuritySettingsController::class, 'disable2fa']);
+        Route::get('/security/trusted-devices', [SecuritySettingsController::class, 'indexTrustedDevices']);
+        Route::post('/security/trusted-devices/{device}/revoke', [SecuritySettingsController::class, 'revokeTrustedDevice'])->whereUuid('device');
+        Route::get('/security/sessions', [SecuritySettingsController::class, 'indexSessions']);
+        Route::post('/security/sessions/{id}/terminate', [SecuritySettingsController::class, 'terminateSession'])->whereNumber('id');
+        Route::post('/security/sessions/terminate-others', [SecuritySettingsController::class, 'terminateOtherSessions']);
+
+        // ৬. Audit Log
+        Route::middleware('permission:settings.view')->group(function () {
+            Route::get('/audit-logs', [AuditLogController::class, 'index']);
+            Route::get('/audit-logs/verify', [AuditLogController::class, 'verifyChain']);
+            Route::get('/audit-logs/suspicious', [AuditLogController::class, 'suspicious']);
+            Route::get('/audit-logs/export', [AuditLogController::class, 'export']);
+            Route::get('/audit-logs/timeline/{user}', [AuditLogController::class, 'timeline'])->whereUuid('user');
+            Route::get('/audit-logs/{log}', [AuditLogController::class, 'show'])->whereUuid('log');
+        });
+
+        // ৭. Backup & Restore
+        Route::middleware('permission:settings.view')->group(function () {
+            Route::get('/backups/settings', [BackupController::class, 'showSettings']);
+            Route::get('/backups', [BackupController::class, 'index']);
+            Route::get('/backups/{backup}', [BackupController::class, 'show'])->whereUuid('backup');
+            Route::get('/backups/{backup}/download', [BackupController::class, 'download'])->whereUuid('backup');
+        });
+        Route::middleware('permission:settings.edit')->group(function () {
+            Route::post('/backups/settings', [BackupController::class, 'updateSettings']);
+            Route::post('/backups', [BackupController::class, 'store']);
+            Route::post('/backups/{backup}/verify', [BackupController::class, 'verify'])->whereUuid('backup');
+            Route::post('/backups/{backup}/restore', [BackupController::class, 'restore'])->whereUuid('backup');
+            Route::post('/backups/retention/run', [BackupController::class, 'runRetention']);
+        });
+
+        // ৮. API Management — API Keys + Third Party Apps
+        Route::middleware('permission:settings.roles')->group(function () {
+            Route::get('/api-keys', [ApiKeyManagementController::class, 'index']);
+            Route::post('/api-keys', [ApiKeyManagementController::class, 'store']);
+            Route::post('/api-keys/{apiKey}/revoke', [ApiKeyManagementController::class, 'revoke'])->whereUuid('apiKey');
+            Route::post('/api-keys/{apiKey}/rotate', [ApiKeyManagementController::class, 'rotate'])->whereUuid('apiKey');
+            Route::get('/api-keys/{apiKey}/logs', [ApiKeyManagementController::class, 'keyLogs'])->whereUuid('apiKey');
+            Route::get('/api-logs', [ApiKeyManagementController::class, 'indexLogs']);
+            Route::get('/api-analytics', [ApiKeyManagementController::class, 'analytics']);
+
+            // Third Party Access Control (Register → Approval → Revoke)
+            Route::get('/third-party-apps', [ApiKeyManagementController::class, 'indexThirdPartyApps']);
+            Route::post('/third-party-apps', [ApiKeyManagementController::class, 'storeThirdPartyApp']);
+            Route::post('/third-party-apps/{app}/approve', [ApiKeyManagementController::class, 'approveThirdPartyApp'])->whereUuid('app');
+            Route::post('/third-party-apps/{app}/reject', [ApiKeyManagementController::class, 'rejectThirdPartyApp'])->whereUuid('app');
+            Route::post('/third-party-apps/{app}/revoke', [ApiKeyManagementController::class, 'revokeThirdPartyApp'])->whereUuid('app');
+        });
+
+        // ৮. Webhooks
+        Route::middleware('permission:settings.roles')->group(function () {
+            Route::get('/webhooks', [WebhookController::class, 'index']);
+            Route::post('/webhooks', [WebhookController::class, 'store']);
+            Route::get('/webhooks/{webhook}', [WebhookController::class, 'show'])->whereUuid('webhook');
+            Route::post('/webhooks/{webhook}/update', [WebhookController::class, 'update'])->whereUuid('webhook');
+            Route::post('/webhooks/{webhook}/delete', [WebhookController::class, 'destroy'])->whereUuid('webhook');
+            Route::post('/webhooks/{webhook}/test', [WebhookController::class, 'test'])->whereUuid('webhook');
+            Route::get('/webhooks/{webhook}/deliveries', [WebhookController::class, 'deliveries'])->whereUuid('webhook');
+            Route::post('/webhook-deliveries/{delivery}/retry', [WebhookController::class, 'retryDelivery'])->whereUuid('delivery');
+        });
+    });
+
+});
+
+// Third-party API key gateway — X-Api-Key header দিয়ে authenticate হয়,
+// প্রতিটি call api_logs এ log হয় (module scope/rate limit/IP restriction সহ),
+// write request গুলো audit log এও যায় (action-level safety net)
+// auth:sanctum এর বাইরে — third-party কাছে user token নেই
+Route::middleware(['auth.apikey', 'audit:settings'])->prefix('external')->group(function () {
+    Route::get('/ping', [ApiKeyManagementController::class, 'ping']);
 });
 
 

@@ -18,6 +18,8 @@ class Role extends Model
         'is_system',
         'parent_role_id',
         'display_order',
+        'color',
+        'icon',
         'status',
         'is_demo',
         'created_by',

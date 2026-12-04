@@ -22,6 +22,14 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->statefulApi();
+
+        // Module 26 — System Settings middleware aliases
+        $middleware->alias([
+            'permission' => \App\Http\Middleware\CheckPermission::class,
+            'auth.apikey' => \App\Http\Middleware\ApiKeyAuthentication::class,
+            'audit' => \App\Http\Middleware\RecordAuditLog::class,
+            'authevent' => \App\Http\Middleware\RecordAuthEvent::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (AuthenticationException $e, Request $request) {
