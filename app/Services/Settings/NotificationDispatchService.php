@@ -106,6 +106,7 @@ class NotificationDispatchService
                 'email' => $this->sendEmail($notification),
                 'sms' => $this->sendSms($notification),
                 'push' => $this->sendPush($notification),
+                'whatsapp' => $this->sendWhatsapp($notification),
                 default => false,
             };
 
@@ -145,6 +146,7 @@ class NotificationDispatchService
             'email' => $this->sendEmail($notification),
             'sms' => $this->sendSms($notification),
             'push' => $this->sendPush($notification),
+            'whatsapp' => $this->sendWhatsapp($notification),
             default => false,
         };
 
@@ -306,6 +308,52 @@ class NotificationDispatchService
                 ]);
 
             return $response->successful();
+        } catch (\Throwable $e) {
+            $notification->error_message = $e->getMessage();
+
+            return false;
+        }
+    }
+
+    /**
+     * WhatsApp channel — Module 48 engine থেকে queue হওয়া notification।
+     * WhatsApp Business API config (api_url, token, to) দিলে POST হয় —
+     * full integration Module 49 (WhatsApp Integration) এ।
+     */
+    protected function sendWhatsapp(SystemNotification $notification): bool
+    {
+        if (! $notification->recipient_phone) {
+            $notification->error_message = 'No recipient phone for WhatsApp.';
+
+            return false;
+        }
+
+        $provider = $this->providerConfig($notification->tenant_id, 'whatsapp');
+
+        if (! $provider || empty($provider['api_url']) || empty($provider['token'])) {
+            $notification->error_message = 'WhatsApp provider not configured (Module 49 — WhatsApp Integration).';
+
+            return false;
+        }
+
+        try {
+            $response = Http::timeout(15)
+                ->withToken($provider['token'])
+                ->post($provider['api_url'], [
+                    'to' => $notification->recipient_phone,
+                    'message' => $notification->body,
+                    'event' => $notification->event_key,
+                ]);
+
+            if ($response->successful()) {
+                $notification->gateway_ref = $response->json('message_id') ?? $response->json('id');
+
+                return true;
+            }
+
+            $notification->error_message = 'WhatsApp gateway error: HTTP '.$response->status();
+
+            return false;
         } catch (\Throwable $e) {
             $notification->error_message = $e->getMessage();
 

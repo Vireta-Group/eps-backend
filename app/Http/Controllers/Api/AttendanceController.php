@@ -11,6 +11,7 @@ use App\Models\SchoolSection;
 use App\Models\Student;
 use App\Models\StudentAcademicHistory;
 use App\Models\StudentAttendance;
+use App\Services\Notifications\NotificationEngine;
 use Carbon\Carbon;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
@@ -21,6 +22,7 @@ use Illuminate\Validation\Rule;
 #[Group('Student Management', description: 'Student profiles, guardians, attendance, health, behaviour, dropout, transfer certificates, and reports.', weight: 50)]
 class AttendanceController extends Controller
 {
+    public function __construct(protected NotificationEngine $notifications) {}
     // ── Periods ─────────────────────────────────────────────────────────
 
     /**
@@ -208,6 +210,8 @@ class AttendanceController extends Controller
                 }
             });
 
+            $this->notifyGuardiansOfAbsence($tenant, $records);
+
             return response()->json([
                 'status' => 'success',
                 'message' => 'Attendance marked successfully.',
@@ -228,6 +232,8 @@ class AttendanceController extends Controller
         $record = DB::transaction(function () use ($tenant, $request, $validated) {
             return $this->upsertAttendance($tenant, $request->user(), $validated);
         });
+
+        $this->notifyGuardiansOfAbsence($tenant, [$record]);
 
         return response()->json([
             'status' => 'success',
@@ -308,6 +314,8 @@ class AttendanceController extends Controller
                 $records[] = $record;
             }
         });
+
+        $this->notifyGuardiansOfAbsence($tenant, $records);
 
         return response()->json([
             'status' => 'success',
@@ -468,6 +476,18 @@ class AttendanceController extends Controller
                 ]);
             }
         });
+
+        // Central Notification Hub — Approved হলে Parent কে Notification
+        if ($validated['status'] === AttendanceRegularization::STATUS_APPROVED) {
+            $regularization->loadMissing('student');
+
+            $this->notifications->trigger($tenant->id, 'attendance.regularized', [
+                'student_name' => $regularization->student?->name_bn ?? $regularization->student?->name_en,
+                'attendance_date' => optional($regularization->attendance_date)->format('d-m-Y'),
+            ], [
+                'student_ids' => [$regularization->student_id],
+            ]);
+        }
 
         return response()->json([
             'status' => 'success',
@@ -825,5 +845,41 @@ class AttendanceController extends Controller
                 'created_by' => $user->id,
             ]
         );
+    }
+
+    /**
+     * Central Notification Hub — Absent/Late হলে Parent দের alert (doc 14:437-438)।
+     * Transaction commit হওয়ার পরে call হয়।
+     *
+     * @param  array<int, StudentAttendance>  $records
+     */
+    private function notifyGuardiansOfAbsence($tenant, array $records): void
+    {
+        $flagged = collect($records)
+            ->filter(fn ($record) => in_array($record->status, [StudentAttendance::STATUS_ABSENT, StudentAttendance::STATUS_LATE]));
+
+        if ($flagged->isEmpty()) {
+            return;
+        }
+
+        $students = Student::with('currentAcademic.schoolClass', 'currentAcademic.schoolSection')
+            ->whereIn('id', $flagged->pluck('student_id')->unique())
+            ->get()
+            ->keyBy('id');
+
+        foreach ($flagged as $record) {
+            $student = $students->get($record->student_id);
+
+            $this->notifications->trigger($tenant->id, 'attendance.absent', [
+                'student_name' => $student?->name_bn ?? $student?->name_en,
+                'date' => $record->attendance_date->format('d-m-Y'),
+                'school_name' => $tenant->name_bn ?? $tenant->name_en,
+                'class' => $student?->currentAcademic?->schoolClass?->class_name,
+                'section' => $student?->currentAcademic?->schoolSection?->section_name,
+                'roll' => $student?->roll_number,
+            ], [
+                'student_ids' => [$record->student_id],
+            ]);
+        }
     }
 }

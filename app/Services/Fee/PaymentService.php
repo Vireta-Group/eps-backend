@@ -10,13 +10,16 @@ use App\Models\PaymentAllocation;
 use App\Models\Student;
 use App\Models\StudentFeeBill;
 use App\Models\Tenant;
+use App\Services\Notifications\NotificationEngine;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class PaymentService
 {
-    public function __construct(protected BlockService $blocks)
-    {
+    public function __construct(
+        protected BlockService $blocks,
+        protected NotificationEngine $notifications
+    ) {
     }
 
     /**
@@ -50,7 +53,7 @@ class PaymentService
             throw ValidationException::withMessages(['amount' => 'Minimum payment amount is '.$settings->min_payment_amount.'.']);
         }
 
-        return DB::transaction(function () use ($tenantId, $studentId, $amount, $method, $userId, $billIds, $manualAllocations, $cashTendered, $notes, $settings) {
+        $payment = DB::transaction(function () use ($tenantId, $studentId, $amount, $method, $userId, $billIds, $manualAllocations, $cashTendered, $notes, $settings) {
             $allocations = $this->resolveAllocations($tenantId, $studentId, $amount, $settings, $billIds, $manualAllocations);
 
             $payment = FeePayment::create([
@@ -73,8 +76,13 @@ class PaymentService
             // SMS receipt notification (Payment সম্পন্ন হলে সাথে সাথে SMS)
             $this->recordReceiptNotification($payment);
 
-            return $payment->fresh(['allocations.bill', 'student']);
+            return $payment;
         });
+
+        $payment = $payment->fresh(['allocations.bill', 'student']);
+        $this->notifyPaymentReceived($payment);
+
+        return $payment;
     }
 
     /**
@@ -153,7 +161,10 @@ class PaymentService
             $this->recordReceiptNotification($payment);
         });
 
-        return $payment->fresh(['allocations.bill', 'student']);
+        $payment = $payment->fresh(['allocations.bill', 'student']);
+        $this->notifyPaymentReceived($payment);
+
+        return $payment;
     }
 
     /**
@@ -194,7 +205,10 @@ class PaymentService
             $this->recordReceiptNotification($payment);
         });
 
-        return $payment->fresh(['allocations.bill', 'student']);
+        $payment = $payment->fresh(['allocations.bill', 'student']);
+        $this->notifyPaymentReceived($payment);
+
+        return $payment;
     }
 
     /**
@@ -532,6 +546,24 @@ class PaymentService
                 $this->blocks->unblockIfCleared($bill->student);
             }
         }
+    }
+
+    /**
+     * Central Notification Hub — 'fee.payment.received' event (Payment Confirmed → Parent)।
+     * Transaction commit হওয়ার পরে call হয় (rollback হলে queued SMS যাবে না)।
+     */
+    protected function notifyPaymentReceived(FeePayment $payment): void
+    {
+        $tenant = Tenant::find($payment->tenant_id);
+
+        $this->notifications->trigger($payment->tenant_id, 'fee.payment.received', [
+            'student_name' => $payment->student?->name_bn ?? $payment->student?->name_en,
+            'amount' => number_format((float) $payment->amount, 2),
+            'receipt_no' => $payment->receipt_number,
+            'school_name' => $tenant?->name_bn ?? $tenant?->name_en,
+        ], [
+            'student_ids' => [$payment->student_id],
+        ]);
     }
 
     protected function recordReceiptNotification(FeePayment $payment): void

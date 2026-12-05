@@ -125,6 +125,30 @@ class SettingsSeeder extends Seeder
                 'body_template' => '{exam_name} পরীক্ষা {date} তারিখে {time} এ। {student_name} কে প্রস্তুত থাকতে বলুন। {school_name}',
                 'variables' => ['exam_name', 'date', 'time', 'student_name', 'school_name'],
             ],
+            [
+                'event_key' => 'fee.bill.generated',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => 'আপনার সন্তান {student_name} এর {month} মাসের ফি বিল: ৳{amount}. Due Date: {due_date}.',
+                'variables' => ['student_name', 'month', 'amount', 'due_date'],
+            ],
+            [
+                'event_key' => 'fee.bill.generated',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'ফি বিল জারি',
+                'body_template' => '{student_name} এর {month} মাসের ফি বিল ৳{amount}। Due: {due_date}',
+                'variables' => ['student_name', 'month', 'amount', 'due_date'],
+            ],
+            [
+                'event_key' => 'attendance.regularized',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'উপস্থিতি আবেদন অনুমোদিত',
+                'body_template' => '{student_name} এর {attendance_date} তারিখের উপস্থিতি আবেদন অনুমোদিত হয়েছে।',
+                'variables' => ['student_name', 'attendance_date'],
+            ],
         ];
 
         foreach ($templates as $template) {

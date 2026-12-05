@@ -307,7 +307,7 @@ class RolePermissionController extends Controller
         }
 
         $matrixA = $this->permissions->roleMatrix($roleA)->keyBy('key');
-        $matrixB = $this->permissions->roleMatrix($roleB)->keyBy('key);
+        $matrixB = $this->permissions->roleMatrix($roleB)->keyBy('key');
 
         $allKeys = $matrixA->keys()->merge($matrixB->keys())->unique()->values();
 

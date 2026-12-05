@@ -54,6 +54,7 @@ use App\Http\Controllers\Api\AuditLogController;
 use App\Http\Controllers\Api\BackupController;
 use App\Http\Controllers\Api\ApiKeyManagementController;
 use App\Http\Controllers\Api\WebhookController;
+use App\Http\Controllers\Api\NotificationEngineController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [TenantRegistrationController::class, 'register']);
@@ -741,6 +742,32 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/webhooks/{webhook}/deliveries', [WebhookController::class, 'deliveries'])->whereUuid('webhook');
             Route::post('/webhook-deliveries/{delivery}/retry', [WebhookController::class, 'retryDelivery'])->whereUuid('delivery');
         });
+    });
+
+    // ── Module 48: Notification & Alert Engine (Central Hub) ────────────
+    Route::prefix('notifications')->group(function () {
+
+        // Trigger Rules (admin)
+        Route::middleware('permission:settings.view')->group(function () {
+            Route::get('/events', [NotificationEngineController::class, 'eventRegistry']);
+            Route::get('/rules', [NotificationEngineController::class, 'indexRules']);
+            Route::get('/log', [NotificationEngineController::class, 'indexLog']);
+            Route::get('/stats', [NotificationEngineController::class, 'stats']);
+        });
+        Route::middleware('permission:settings.edit')->group(function () {
+            Route::post('/rules', [NotificationEngineController::class, 'storeRule']);
+            Route::post('/rules/{rule}/update', [NotificationEngineController::class, 'updateRule'])->whereUuid('rule');
+            Route::post('/rules/{rule}/toggle', [NotificationEngineController::class, 'toggleRule'])->whereUuid('rule');
+            Route::post('/rules/{rule}/delete', [NotificationEngineController::class, 'deleteRule'])->whereUuid('rule');
+            Route::post('/trigger', [NotificationEngineController::class, 'triggerEvent']);
+            Route::post('/bulk', [NotificationEngineController::class, 'bulkSend']);
+            Route::post('/schedule', [NotificationEngineController::class, 'scheduleSingle']);
+        });
+
+        // Unsubscribe Management (self-service — user নিজে নির্ধারণ করবে)
+        Route::get('/unsubscribes', [NotificationEngineController::class, 'myUnsubscribes']);
+        Route::post('/unsubscribes', [NotificationEngineController::class, 'unsubscribe']);
+        Route::post('/unsubscribes/{unsubscribe}/resubscribe', [NotificationEngineController::class, 'resubscribe'])->whereUuid('unsubscribe');
     });
 
 });

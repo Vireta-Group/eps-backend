@@ -1,0 +1,458 @@
+<?php
+
+namespace App\Services\Notifications;
+
+use App\Models\NotificationTriggerRule;
+use App\Models\NotificationUnsubscribe;
+use App\Models\Student;
+use App\Models\SystemNotification;
+use App\Models\User;
+use App\Services\Settings\NotificationDispatchService;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
+
+/**
+ * Module 48 — Central Notification Hub।
+ *
+ * যেকোনো Module থেকে একটা মাত্র কল:
+ *   app(NotificationEngine::class)->trigger($tenantId, 'fee.reminder', $variables, $context);
+ *
+ * Flow: event → trigger rules → audience resolve → unsubscribe/cooldown/quiet-hours check
+ *       → NotificationDispatchService::queue() (template + channel matrix + user preference)
+ *       → scheduler command পাঠায়।
+ */
+class NotificationEngine
+{
+    /** সিস্টেমের জানা event registry (trigger rule তৈরির সময় সাজেশন হিসেবে কাজ করে)। */
+    public const EVENT_REGISTRY = [
+        ['event_key' => 'attendance.absent', 'label' => 'Attendance — অনুপস্থিতি Alert', 'channels' => ['sms', 'push', 'email']],
+        ['event_key' => 'attendance.regularized', 'label' => 'Attendance — Regularization', 'channels' => ['push']],
+        ['event_key' => 'fee.bill.generated', 'label' => 'Fee — Bill Generate', 'channels' => ['sms', 'push']],
+        ['event_key' => 'fee.reminder', 'label' => 'Fee — বাকি/Due Reminder', 'channels' => ['sms', 'email', 'push']],
+        ['event_key' => 'fee.payment.received', 'label' => 'Fee — Payment Confirmation', 'channels' => ['sms', 'push']],
+        ['event_key' => 'exam.reminder', 'label' => 'Exam — পরীক্ষার Reminder', 'channels' => ['sms', 'push']],
+        ['event_key' => 'result.published', 'label' => 'Result — ফলাফল প্রকাশ', 'channels' => ['sms', 'push', 'email']],
+        ['event_key' => 'homework.assigned', 'label' => 'Homework — নতুন Assignment', 'channels' => ['push', 'whatsapp']],
+        ['event_key' => 'notice.published', 'label' => 'Notice Board — নতুন Notice', 'channels' => ['push', 'email', 'whatsapp']],
+        ['event_key' => 'library.due', 'label' => 'Library — Book Due Reminder', 'channels' => ['sms', 'push']],
+        ['event_key' => 'bus.alert', 'label' => 'Transport — Bus Alert', 'channels' => ['sms', 'push']],
+        ['event_key' => 'emergency.alert', 'label' => 'Emergency — জরুরি Alert (locked on)', 'channels' => ['sms', 'push', 'email', 'whatsapp']],
+        ['event_key' => 'birthday.wishes', 'label' => 'Birthday Wishes', 'channels' => ['sms', 'push']],
+        ['event_key' => 'general.notice', 'label' => 'General Notice', 'channels' => ['push', 'email']],
+        ['event_key' => 'broadcast', 'label' => 'Manual Broadcast (Bulk)', 'channels' => ['sms', 'email', 'push', 'whatsapp']],
+    ];
+
+    public function __construct(private readonly NotificationDispatchService $dispatcher) {}
+
+    /**
+     * কোন Event ঘটলে rule অনুযায়ী notification queue হয়।
+     *
+     * @param  array  $context  optional narrow-down: ['student_ids' => [], 'user_ids' => []]
+     * @return array{rules: int, recipients: int, queued: int, skipped_unsubscribed: int, skipped_cooldown: int, skipped_no_channel: int}
+     */
+    public function trigger(string $tenantId, string $eventKey, array $variables = [], array $context = []): array
+    {
+        $rules = $this->activeRules($tenantId, $eventKey);
+
+        $result = [
+            'rules' => $rules->count(),
+            'recipients' => 0,
+            'queued' => 0,
+            'skipped_unsubscribed' => 0,
+            'skipped_cooldown' => 0,
+            'skipped_no_channel' => 0,
+        ];
+
+        foreach ($rules as $rule) {
+            // Event-level narrow-down (যেমন attendance.absent এ নির্দিষ্ট student এর parents)
+            $recipients = isset($context['user_ids'])
+                ? $this->usersByIds($tenantId, $context['user_ids'])
+                : $this->resolveAudience($tenantId, $rule->audience ?? [], $context);
+
+            $recipients = $recipients->unique('id')->values();
+            $result['recipients'] += $recipients->count();
+
+            $scheduleAt = $this->applyQuietHours($tenantId, $rule);
+
+            foreach ($recipients as $recipient) {
+                foreach ((array) $rule->channels as $channel) {
+                    if ($this->isUnsubscribed($recipient->id, $eventKey, $channel)) {
+                        $result['skipped_unsubscribed']++;
+                        continue;
+                    }
+
+                    if ($this->inCooldown($recipient->id, $eventKey, $rule->cooldown_minutes)) {
+                        $result['skipped_cooldown']++;
+                        continue;
+                    }
+
+                    $notification = $this->dispatcher->queue(
+                        $tenantId,
+                        $eventKey,
+                        $channel,
+                        $this->recipientVariables($recipient) + $variables,
+                        $recipient->id,
+                        $recipient->user_type,
+                        $recipient->phone,
+                        $recipient->email
+                    );
+
+                    if ($notification === null) {
+                        $result['skipped_no_channel']++; // channel matrix/user preference এ বন্ধ
+                        continue;
+                    }
+
+                    // Scheduled notification — quiet hours এ পড়লে window শেষে যাবে
+                    if ($scheduleAt !== null) {
+                        $notification->update(['scheduled_at' => $scheduleAt]);
+                    }
+
+                    $result['queued']++;
+                }
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Bulk/Broadcast notification — audience × channels, raw message বা template event।
+     */
+    public function bulk(
+        string $tenantId,
+        array $channels,
+        array $audience,
+        string $body,
+        ?string $subject = null,
+        ?Carbon $scheduleAt = null,
+        string $eventKey = 'broadcast'
+    ): array {
+        $recipients = $this->resolveAudience($tenantId, $audience)->unique('id')->values();
+
+        $queued = 0;
+        $skipped = 0;
+
+        foreach ($recipients as $recipient) {
+            foreach ($channels as $channel) {
+                if ($this->isUnsubscribed($recipient->id, $eventKey, $channel)) {
+                    $skipped++;
+                    continue;
+                }
+
+                $notification = SystemNotification::create([
+                    'tenant_id' => $tenantId,
+                    'recipient_id' => $recipient->id,
+                    'recipient_type' => $recipient->user_type,
+                    'recipient_phone' => $recipient->phone,
+                    'recipient_email' => $recipient->email,
+                    'channel' => $channel,
+                    'event_key' => $eventKey,
+                    'subject' => $subject,
+                    'body' => $body,
+                    'notif_status' => SystemNotification::STATUS_PENDING,
+                    'scheduled_at' => $scheduleAt ?? now(),
+                ]);
+
+                if ($notification) {
+                    $queued++;
+                }
+            }
+        }
+
+        return [
+            'recipients' => $recipients->count(),
+            'queued' => $queued,
+            'skipped_unsubscribed' => $skipped,
+            'scheduled_at' => $scheduleAt?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Audience resolve — সব Module এর recipient এক জায়গায়।
+     *
+     * @return Collection<int, User>
+     */
+    public function resolveAudience(string $tenantId, array $audience, array $context = []): Collection
+    {
+        $type = $audience['type'] ?? 'all';
+
+        // Event context এ student_ids দিলে — সেই student দের নিজেদের/parents এর account
+        $studentIds = $context['student_ids'] ?? $audience['student_ids'] ?? null;
+
+        return match ($type) {
+            'users' => $this->usersByIds($tenantId, (array) ($audience['user_ids'] ?? [])),
+            'roles' => $this->usersByRoles($tenantId, (array) ($audience['role_slugs'] ?? [])),
+            'students' => $this->studentUsers($tenantId, $studentIds, $audience),
+            'parents' => $this->parentUsers($tenantId, $studentIds, $audience),
+            default => User::where('tenant_id', $tenantId)
+                ->where('user_status', 'active')
+                ->get(['id', 'user_type', 'phone', 'email']),
+        };
+    }
+
+    /**
+     * Unsubscribe check — global ('*') বা per-event/per-channel।
+     * Emergency event কখনো unsubscribe হয় না।
+     */
+    public function isUnsubscribed(string $userId, string $eventKey, ?string $channel = null): bool
+    {
+        if (str_starts_with($eventKey, 'emergency.')) {
+            return false;
+        }
+
+        $rows = NotificationUnsubscribe::where('user_id', $userId)
+            ->whereNull('resubscribed_at')
+            ->get(['event_key', 'channel']);
+
+        foreach ($rows as $row) {
+            $eventMatch = $row->event_key === NotificationUnsubscribe::EVENT_ALL || $row->event_key === $eventKey;
+            $channelMatch = $row->channel === NotificationUnsubscribe::CHANNEL_ALL || $row->channel === $channel;
+
+            if ($eventMatch && $channelMatch) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Delivery stats — Delivery Status Track (per channel/event/status/day)।
+     */
+    public function stats(string $tenantId, int $days = 30): array
+    {
+        $since = now()->subDays($days);
+
+        $base = SystemNotification::where('tenant_id', $tenantId)->where('created_at', '>=', $since);
+
+        $byStatus = (clone $base)->toBase()
+            ->selectRaw('notif_status, COUNT(*) as total')
+            ->groupBy('notif_status')
+            ->pluck('total', 'notif_status');
+
+        $byChannel = (clone $base)->toBase()
+            ->selectRaw('channel, COUNT(*) as total, SUM(CASE WHEN notif_status IN (\'sent\',\'delivered\') THEN 1 ELSE 0 END) as sent, SUM(CASE WHEN notif_status = \'failed\' THEN 1 ELSE 0 END) as failed')
+            ->groupBy('channel')
+            ->get();
+
+        $byEvent = (clone $base)->toBase()
+            ->selectRaw('event_key, COUNT(*) as total')
+            ->groupBy('event_key')
+            ->orderByDesc('total')
+            ->limit(15)
+            ->get();
+
+        $daily = (clone $base)->toBase()
+            ->selectRaw("TO_CHAR(created_at, 'YYYY-MM-DD') as day, COUNT(*) as total, SUM(CASE WHEN notif_status IN ('sent','delivered') THEN 1 ELSE 0 END) as sent, SUM(CASE WHEN notif_status = 'failed' THEN 1 ELSE 0 END) as failed")
+            ->groupBy('day')
+            ->orderBy('day')
+            ->get();
+
+        $total = (int) $byStatus->sum();
+
+        return [
+            'period_days' => $days,
+            'total' => $total,
+            'by_status' => $byStatus,
+            'by_channel' => $byChannel,
+            'top_events' => $byEvent,
+            'daily_trend' => $daily,
+            'success_rate' => $total > 0 ? round(($byStatus->get('sent', 0) + $byStatus->get('delivered', 0)) / $total * 100, 2) : 0,
+        ];
+    }
+
+    // ── Internals ─────────────────────────────────────────────────────
+
+    /**
+     * Tenant-specific rule থাকলে সেটাই, নাহলে platform default (tenant_id null)।
+     *
+     * @return Collection<int, NotificationTriggerRule>
+     */
+    protected function activeRules(string $tenantId, string $eventKey): Collection
+    {
+        $tenantRules = NotificationTriggerRule::where('tenant_id', $tenantId)
+            ->where('event_key', $eventKey)
+            ->where('is_active', true)
+            ->where('status', 'active')
+            ->get();
+
+        if ($tenantRules->isNotEmpty()) {
+            return $tenantRules;
+        }
+
+        return NotificationTriggerRule::whereNull('tenant_id')
+            ->where('event_key', $eventKey)
+            ->where('is_active', true)
+            ->where('status', 'active')
+            ->get();
+    }
+
+    protected function usersByIds(string $tenantId, array $userIds): Collection
+    {
+        if ($userIds === []) {
+            return collect();
+        }
+
+        return User::where('tenant_id', $tenantId)
+            ->whereIn('id', $userIds)
+            ->where('user_status', 'active')
+            ->get(['id', 'user_type', 'phone', 'email']);
+    }
+
+    /**
+     * Role অনুযায়ী active user গুলো।
+     */
+    protected function usersByRoles(string $tenantId, array $roleSlugs): Collection
+    {
+        if ($roleSlugs === []) {
+            return collect();
+        }
+
+        return User::where('tenant_id', $tenantId)
+            ->where('user_status', 'active')
+            ->whereHas('roles', fn ($q) => $q->whereIn('slug', $roleSlugs))
+            ->get(['id', 'user_type', 'phone', 'email']);
+    }
+
+    /**
+     * Student দের নিজেদের user account (Student Portal)।
+     */
+    protected function studentUsers(string $tenantId, ?array $studentIds, array $audience): Collection
+    {
+        $studentQuery = Student::where('tenant_id', $tenantId)->where('is_active', true);
+
+        if ($studentIds !== null && $studentIds !== []) {
+            $studentQuery->whereIn('id', $studentIds);
+        } else {
+            // Audience এর class/section অনুযায়ী (দুটোই খালি হলে সব student)
+            $classIds = (array) ($audience['class_ids'] ?? []);
+            $sectionIds = (array) ($audience['section_ids'] ?? []);
+
+            if ($classIds !== [] || $sectionIds !== []) {
+                $studentQuery->whereHas('currentAcademic', function ($q) use ($classIds, $sectionIds) {
+                    if ($classIds !== []) {
+                        $q->whereIn('school_class_id', $classIds);
+                    }
+                    if ($sectionIds !== []) {
+                        $q->whereIn('school_section_id', $sectionIds);
+                    }
+                });
+            }
+        }
+
+        $ids = $studentQuery->pluck('id');
+
+        if ($ids->isEmpty()) {
+            return collect();
+        }
+
+        // Student এর নিজের portal account (profile_type = student)
+        return User::where('tenant_id', $tenantId)
+            ->where('user_status', 'active')
+            ->where('profile_type', 'student')
+            ->whereIn('profile_id', $ids)
+            ->get(['id', 'user_type', 'phone', 'email']);
+    }
+
+    /**
+     * Student দের Guardian/Parent এর user account।
+     */
+    protected function parentUsers(string $tenantId, ?array $studentIds, array $audience): Collection
+    {
+        $studentQuery = Student::query()->where('tenant_id', $tenantId)->where('is_active', true);
+
+        if ($studentIds !== null && $studentIds !== []) {
+            $studentQuery->whereIn('id', $studentIds);
+        } elseif ($studentIds === null) {
+            $classIds = (array) ($audience['class_ids'] ?? []);
+            $sectionIds = (array) ($audience['section_ids'] ?? []);
+
+            if ($classIds !== [] || $sectionIds !== []) {
+                $studentQuery->whereHas('currentAcademic', function ($q) use ($classIds, $sectionIds) {
+                    if ($classIds !== []) {
+                        $q->whereIn('school_class_id', $classIds);
+                    }
+                    if ($sectionIds !== []) {
+                        $q->whereIn('school_section_id', $sectionIds);
+                    }
+                });
+            }
+        }
+
+        $students = $studentQuery->with('parents:id,user_type,phone,email,tenant_id,user_status')->get();
+
+        return $students
+            ->flatMap(fn ($student) => $student->parents)
+            ->filter(fn ($parent) => $parent->tenant_id === $tenantId && $parent->user_status === 'active')
+            ->unique('id')
+            ->values();
+    }
+
+    /**
+     * Recipient-specific variables ({parent_name}, {student_name} ইত্যাদি template এ বসে)।
+     */
+    protected function recipientVariables(User $recipient): array
+    {
+        return [
+            'parent_name' => $recipient->name_bn ?? $recipient->name_en,
+        ];
+    }
+
+    /**
+     * Cooldown — একই recipient এ একই event বারবার যাবে না।
+     */
+    protected function inCooldown(string $userId, string $eventKey, int $cooldownMinutes): bool
+    {
+        if ($cooldownMinutes <= 0) {
+            return false;
+        }
+
+        return SystemNotification::where('recipient_id', $userId)
+            ->where('event_key', $eventKey)
+            ->where('created_at', '>=', now()->subMinutes($cooldownMinutes))
+            ->exists();
+    }
+
+    /**
+     * Quiet hours — রাতের বেলা না গিয়ে window শেষ হওয়ার সময়ে schedule হয়
+     * (high priority bypass)।
+     */
+    protected function applyQuietHours(string $tenantId, NotificationTriggerRule $rule): ?Carbon
+    {
+        $quiet = $rule->quiet_hours;
+
+        if (! is_array($quiet) || ! ($quiet['enabled'] ?? false)) {
+            return null;
+        }
+
+        if ($rule->priority === NotificationTriggerRule::PRIORITY_HIGH) {
+            return null;
+        }
+
+        $start = Carbon::createFromFormat('H:i', (string) ($quiet['start'] ?? '22:00'));
+        $end = Carbon::createFromFormat('H:i', (string) ($quiet['end'] ?? '07:00'));
+        $now = Carbon::now();
+
+        $start->setDateFrom($now);
+        $end->setDateFrom($now);
+
+        // রাত জুড়ে থাকা window (22:00 → 07:00)
+        if ($end->lessThan($start)) {
+            if ($now->lessThan($end)) {
+                return $end->copy(); // ভোরের আগে — window শেষে
+            }
+            if ($now->greaterThanOrEqualTo($start)) {
+                return $end->copy()->addDay();
+            }
+
+            return null;
+        }
+
+        // সাধারণ window (দিনের মধ্যে)
+        if ($now->between($start, $end)) {
+            return $end->copy();
+        }
+
+        return null;
+    }
+}

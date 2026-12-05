@@ -96,7 +96,7 @@ class StaffLeaveService
 
         if ($action === 'deduct') {
             $balance->update([
-                'used_days' => $balance->used_//L_..._used_days + $application->total_days,
+                'used_days' => $balance->used_days + $application->total_days,
                 'remaining_days' => $balance->total_days - ($balance->used_days + $application->total_days),
             ]);
         } else {

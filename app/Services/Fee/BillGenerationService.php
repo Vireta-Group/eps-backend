@@ -15,6 +15,7 @@ use App\Models\StudentFeeBill;
 use App\Models\StudentFeeProfile;
 use App\Models\StudentScholarship;
 use App\Models\TransferCertificate;
+use App\Services\Notifications\NotificationEngine;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\DB;
 
 class BillGenerationService
 {
+    public function __construct(protected NotificationEngine $notifications) {}
     /**
      * Preview bills for a month without saving (generation-এর আগে Preview).
      *
@@ -62,11 +64,41 @@ class BillGenerationService
             }
         });
 
+        if ($generated > 0) {
+            $this->notifyBillsGenerated($tenantId, $billIds, $year, $month);
+        }
+
         return [
             'generated' => $generated,
             'failed' => $computed['failures'],
             'bill_ids' => $billIds,
         ];
+    }
+
+    /**
+     * Central Notification Hub — 'fee.bill.generated' event (Bill Generate → Parent)।
+     * Transaction commit হওয়ার পরে call হয়; controller ও scheduled command দুটো থেকেই চলে।
+     *
+     * @param  array<int, string>  $billIds
+     */
+    protected function notifyBillsGenerated(string $tenantId, array $billIds, int $year, int $month): void
+    {
+        $monthName = Carbon::create($year, $month, 1)->format('F');
+
+        $bills = StudentFeeBill::with('student')
+            ->whereIn('id', $billIds)
+            ->get();
+
+        foreach ($bills as $bill) {
+            $this->notifications->trigger($tenantId, 'fee.bill.generated', [
+                'student_name' => $bill->student?->name_bn ?? $bill->student?->name_en,
+                'month' => $monthName,
+                'amount' => number_format((float) $bill->total_amount, 2),
+                'due_date' => optional($bill->due_date)->format('d-m-Y'),
+            ], [
+                'student_ids' => [$bill->student_id],
+            ]);
+        }
     }
 
     /**

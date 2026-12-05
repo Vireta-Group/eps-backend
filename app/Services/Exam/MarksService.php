@@ -5,14 +5,17 @@ namespace App\Services\Exam;
 use App\Models\ExamResult;
 use App\Models\ExamSchedule;
 use App\Models\GradingSystem;
+use App\Models\Student;
 use App\Models\StudentMark;
+use App\Services\Notifications\NotificationEngine;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class MarksService
 {
     public function __construct(
-        protected GradingService $gradingService
+        protected GradingService $gradingService,
+        protected NotificationEngine $notifications
     ) {}
 
     /**
@@ -119,7 +122,37 @@ class MarksService
             ));
         }
 
+        // Central Notification Hub — 'result.published' (Result Published → Student ও Parent)
+        if ($results->isNotEmpty()) {
+            $this->notifyResultsPublished($tenantId, $examPeriod, $results);
+        }
+
         return $results;
+    }
+
+    /**
+     * Per-student trigger — template variable: {student_name}, {exam_name}, {gpa}।
+     * Parent ও Student দের rule আলাদা (engine দুটোই resolve করে)।
+     *
+     * @param  Collection<int, ExamResult>  $results
+     */
+    protected function notifyResultsPublished(string $tenantId, string $examPeriod, Collection $results): void
+    {
+        $students = Student::whereIn('id', $results->pluck('student_id')->unique())
+            ->get()
+            ->keyBy('id');
+
+        foreach ($results as $result) {
+            $student = $students->get($result->student_id);
+
+            $this->notifications->trigger($tenantId, 'result.published', [
+                'student_name' => $student?->name_bn ?? $student?->name_en,
+                'exam_name' => $examPeriod,
+                'gpa' => (string) $result->total_gpa,
+            ], [
+                'student_ids' => [$result->student_id],
+            ]);
+        }
     }
 
     /**
