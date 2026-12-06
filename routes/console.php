@@ -11,6 +11,9 @@ Artisan::command('inspire', function () {
 // Module 7 (Fee Management): daily auto bill generation, fine updates, reminders, block evaluation
 Schedule::command('fees:process')->dailyAt('01:00');
 
+// Module 8 (Transport Management): document/license/medical expiry alerts (60/30/7 days) + vehicle flagging
+Schedule::command('transport:check-expiry')->dailyAt('06:00');
+
 // Module 26 (System Settings): pending notification dispatch + webhook retries
 Schedule::command('settings:process-notifications')->everyMinute();
 Schedule::command('settings:process-webhook-retries')->everyMinute();

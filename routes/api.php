@@ -45,6 +45,10 @@ use App\Http\Controllers\Api\FeeFineController;
 use App\Http\Controllers\Api\FeeRefundController;
 use App\Http\Controllers\Api\FeeBlockController;
 use App\Http\Controllers\Api\FeeReportController;
+use App\Http\Controllers\Api\TransportVehicleController;
+use App\Http\Controllers\Api\TransportDriverController;
+use App\Http\Controllers\Api\TransportRouteController;
+use App\Http\Controllers\Api\TransportAssignmentController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -558,6 +562,90 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('reports/outstanding', [FeeReportController::class, 'outstanding']);
         Route::get('reports/discounts', [FeeReportController::class, 'discounts']);
         Route::get('reports/financial-summary', [FeeReportController::class, 'financialSummary']);
+    });
+
+    // ── Module 8: Transport Management ─────────────────────────────────
+    Route::prefix('transport')->group(function () {
+
+        // ১. Vehicles
+        Route::get('vehicles', [TransportVehicleController::class, 'index']);
+        Route::get('vehicles/status-summary', [TransportVehicleController::class, 'statusSummary']);
+        Route::post('vehicles', [TransportVehicleController::class, 'store']);
+        Route::get('vehicles/{vehicle}', [TransportVehicleController::class, 'show']);
+        Route::post('vehicles/{vehicle}/update', [TransportVehicleController::class, 'update']);
+        Route::post('vehicles/{vehicle}/delete', [TransportVehicleController::class, 'delete']);
+        Route::post('vehicles/{vehicle}/status', [TransportVehicleController::class, 'changeStatus']);
+        Route::get('vehicles/{vehicle}/status-logs', [TransportVehicleController::class, 'statusLogs']);
+
+        // Vehicle Documents (expiry tracking)
+        Route::get('documents/expiring', [TransportVehicleController::class, 'expiringDocuments']);
+        Route::get('vehicles/{vehicle}/documents', [TransportVehicleController::class, 'indexDocuments']);
+        Route::post('vehicles/{vehicle}/documents', [TransportVehicleController::class, 'storeDocument']);
+        Route::post('vehicle-documents/{document}/update', [TransportVehicleController::class, 'updateDocument']);
+        Route::post('vehicle-documents/{document}/delete', [TransportVehicleController::class, 'deleteDocument']);
+
+        // Vehicle Photos
+        Route::get('vehicles/{vehicle}/photos', [TransportVehicleController::class, 'indexPhotos']);
+        Route::post('vehicles/{vehicle}/photos', [TransportVehicleController::class, 'storePhoto']);
+        Route::post('vehicle-photos/{photo}/delete', [TransportVehicleController::class, 'deletePhoto']);
+
+        // ২. Drivers
+        Route::get('drivers', [TransportDriverController::class, 'index']);
+        Route::post('drivers', [TransportDriverController::class, 'store']);
+        Route::get('drivers/{driver}', [TransportDriverController::class, 'show']);
+        Route::post('drivers/{driver}/update', [TransportDriverController::class, 'update']);
+        Route::post('drivers/{driver}/delete', [TransportDriverController::class, 'delete']);
+
+        // Driver Licenses (renewal history সহ)
+        Route::get('drivers/{driver}/licenses', [TransportDriverController::class, 'indexLicenses']);
+        Route::post('drivers/{driver}/licenses', [TransportDriverController::class, 'storeLicense']);
+        Route::post('driver-licenses/{license}/update', [TransportDriverController::class, 'updateLicense']);
+
+        // Driver Medical Fitness
+        Route::get('drivers/{driver}/medical-certificates', [TransportDriverController::class, 'indexMedicalCertificates']);
+        Route::post('drivers/{driver}/medical-certificates', [TransportDriverController::class, 'storeMedicalCertificate']);
+        Route::post('driver-medical-certificates/{certificate}/update', [TransportDriverController::class, 'updateMedicalCertificate']);
+        Route::post('driver-medical-certificates/{certificate}/delete', [TransportDriverController::class, 'deleteMedicalCertificate']);
+
+        // Helpers (conductor)
+        Route::get('helpers', [TransportDriverController::class, 'indexHelpers']);
+        Route::post('helpers', [TransportDriverController::class, 'storeHelper']);
+        Route::get('helpers/{helper}', [TransportDriverController::class, 'showHelper']);
+        Route::post('helpers/{helper}/update', [TransportDriverController::class, 'updateHelper']);
+        Route::post('helpers/{helper}/delete', [TransportDriverController::class, 'deleteHelper']);
+        Route::post('helpers/{helper}/assign', [TransportDriverController::class, 'assignHelper']);
+        Route::get('helpers/{helper}/assignments', [TransportDriverController::class, 'indexHelperAssignments']);
+
+        // ৩. Routes + Stops + Stop Fees
+        Route::get('routes', [TransportRouteController::class, 'index']);
+        Route::post('routes', [TransportRouteController::class, 'store']);
+        Route::get('routes/{route}', [TransportRouteController::class, 'show']);
+        Route::post('routes/{route}/update', [TransportRouteController::class, 'update']);
+        Route::post('routes/{route}/delete', [TransportRouteController::class, 'delete']);
+
+        Route::get('routes/{route}/stops', [TransportRouteController::class, 'indexStops']);
+        Route::post('routes/{route}/stops', [TransportRouteController::class, 'storeStop']);
+        Route::post('route-stops/{stop}/update', [TransportRouteController::class, 'updateStop']);
+        Route::post('route-stops/{stop}/delete', [TransportRouteController::class, 'deleteStop']);
+        Route::post('routes/{route}/stops/reorder', [TransportRouteController::class, 'reorderStops']);
+
+        Route::get('routes/{route}/stop-fees', [TransportRouteController::class, 'indexStopFees']);
+        Route::post('routes/{route}/stop-fees', [TransportRouteController::class, 'storeStopFees']);
+
+        // Vehicle-Route Assignments (conflict check + emergency swap)
+        Route::get('assignments/vehicles', [TransportAssignmentController::class, 'indexVehicleAssignments']);
+        Route::get('assignments/available', [TransportAssignmentController::class, 'availableForRoute']);
+        Route::post('assignments/vehicles', [TransportAssignmentController::class, 'storeVehicleAssignment']);
+        Route::post('assignments/vehicles/{assignment}/end', [TransportAssignmentController::class, 'endVehicleAssignment']);
+        Route::post('assignments/vehicles/{assignment}/swap', [TransportAssignmentController::class, 'swapVehicle']);
+
+        // ৪. Student Transport Assignments (capacity + waitlist + fee link)
+        Route::get('assignments/students', [TransportAssignmentController::class, 'indexStudentAssignments']);
+        Route::post('assignments/students', [TransportAssignmentController::class, 'storeStudentAssignment']);
+        Route::post('assignments/students/{assignment}/update', [TransportAssignmentController::class, 'updateStudentAssignment']);
+        Route::post('assignments/students/{assignment}/cancel', [TransportAssignmentController::class, 'cancelStudentAssignment']);
+        Route::get('routes/{route}/capacity', [TransportAssignmentController::class, 'routeCapacityReport']);
+        Route::get('routes/{route}/waitlist', [TransportAssignmentController::class, 'routeWaitlist']);
     });
 
     // ── Module 26: System Settings ─────────────────────────────────────
