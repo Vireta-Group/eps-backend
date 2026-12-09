@@ -14,6 +14,15 @@ Schedule::command('fees:process')->dailyAt('01:00');
 // Module 8 (Transport Management): document/license/medical expiry alerts (60/30/7 days) + vehicle flagging
 Schedule::command('transport:check-expiry')->dailyAt('06:00');
 
+// Module 8: monthly rent invoices + overdue alerts + contract expiry
+Schedule::command('transport:generate-rent-invoices')->dailyAt('07:00');
+
+// Module 8: scheduled maintenance due alerts (upcoming 14 days / overdue)
+Schedule::command('transport:check-maintenance-due')->dailyAt('07:30');
+
+// Module 8: monthly vehicle depreciation expense (1st day of month)
+Schedule::command('transport:process-depreciation')->monthlyOn(1, '05:00');
+
 // Module 26 (System Settings): pending notification dispatch + webhook retries
 Schedule::command('settings:process-notifications')->everyMinute();
 Schedule::command('settings:process-webhook-retries')->everyMinute();

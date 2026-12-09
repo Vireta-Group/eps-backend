@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Vehicle extends Model
 {
@@ -54,6 +55,7 @@ class Vehicle extends Model
         'insurance_company',
         'insurance_policy_number',
         'gps_device_id',
+        'expected_mileage_kmpl',
         'status',
         'has_expired_documents',
         'is_demo',
@@ -72,6 +74,7 @@ class Vehicle extends Model
             'purchase_date' => 'date:Y-m-d',
             'purchase_price' => 'decimal:2',
             'current_market_value' => 'decimal:2',
+            'expected_mileage_kmpl' => 'decimal:2',
             'has_expired_documents' => 'boolean',
             'is_demo' => 'boolean',
         ];
@@ -100,5 +103,50 @@ class Vehicle extends Model
     public function routeAssignments(): HasMany
     {
         return $this->hasMany(VehicleRouteAssignment::class, 'vehicle_id');
+    }
+
+    public function maintenanceSchedules(): HasMany
+    {
+        return $this->hasMany(VehicleMaintenanceSchedule::class, 'vehicle_id');
+    }
+
+    public function maintenanceRecords(): HasMany
+    {
+        return $this->hasMany(VehicleMaintenanceRecord::class, 'vehicle_id');
+    }
+
+    public function fuelEntries(): HasMany
+    {
+        return $this->hasMany(FuelEntry::class, 'vehicle_id');
+    }
+
+    public function fuelBudgets(): HasMany
+    {
+        return $this->hasMany(FuelBudget::class, 'vehicle_id');
+    }
+
+    public function trips(): HasMany
+    {
+        return $this->hasMany(TransportTrip::class, 'vehicle_id');
+    }
+
+    public function charterTrips(): HasMany
+    {
+        return $this->hasMany(TransportCharterTrip::class, 'vehicle_id');
+    }
+
+    public function rentContracts(): HasMany
+    {
+        return $this->hasMany(VehicleRentContract::class, 'vehicle_id');
+    }
+
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(TransportExpense::class, 'vehicle_id');
+    }
+
+    public function depreciationSetting(): HasOne
+    {
+        return $this->hasOne(VehicleDepreciationSetting::class, 'vehicle_id');
     }
 }

@@ -49,6 +49,11 @@ use App\Http\Controllers\Api\TransportVehicleController;
 use App\Http\Controllers\Api\TransportDriverController;
 use App\Http\Controllers\Api\TransportRouteController;
 use App\Http\Controllers\Api\TransportAssignmentController;
+use App\Http\Controllers\Api\TransportMaintenanceController;
+use App\Http\Controllers\Api\TransportFuelController;
+use App\Http\Controllers\Api\TransportTripController;
+use App\Http\Controllers\Api\TransportStaffController;
+use App\Http\Controllers\Api\TransportFinanceController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -646,6 +651,80 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('assignments/students/{assignment}/cancel', [TransportAssignmentController::class, 'cancelStudentAssignment']);
         Route::get('routes/{route}/capacity', [TransportAssignmentController::class, 'routeCapacityReport']);
         Route::get('routes/{route}/waitlist', [TransportAssignmentController::class, 'routeWaitlist']);
+
+        // ১. Maintenance (schedule + records + history/analysis)
+        Route::get('maintenance/schedules', [TransportMaintenanceController::class, 'indexSchedules']);
+        Route::post('maintenance/schedules', [TransportMaintenanceController::class, 'storeSchedule']);
+        Route::post('maintenance/schedules/{schedule}/update', [TransportMaintenanceController::class, 'updateSchedule']);
+        Route::post('maintenance/schedules/{schedule}/delete', [TransportMaintenanceController::class, 'deleteSchedule']);
+        Route::get('maintenance/schedules/due', [TransportMaintenanceController::class, 'dueSchedules']);
+        Route::get('maintenance/records', [TransportMaintenanceController::class, 'indexRecords']);
+        Route::post('maintenance/records', [TransportMaintenanceController::class, 'storeRecord']);
+        Route::post('maintenance/records/{record}/complete', [TransportMaintenanceController::class, 'completeRecord']);
+        Route::post('maintenance/records/{record}/delete', [TransportMaintenanceController::class, 'deleteRecord']);
+        Route::get('vehicles/{vehicle}/maintenance-history', [TransportMaintenanceController::class, 'vehicleHistory']);
+
+        // ১. Fuel Management (entries + bulk + approve + efficiency + budget)
+        Route::get('fuel/entries', [TransportFuelController::class, 'index']);
+        Route::post('fuel/entries', [TransportFuelController::class, 'store']);
+        Route::post('fuel/entries/bulk', [TransportFuelController::class, 'storeBulk']);
+        Route::post('fuel/entries/{entry}/approve', [TransportFuelController::class, 'approve']);
+        Route::post('fuel/entries/{entry}/delete', [TransportFuelController::class, 'deleteEntry']);
+        Route::get('fuel/efficiency-report', [TransportFuelController::class, 'efficiencyReport']);
+        Route::get('fuel/budgets', [TransportFuelController::class, 'indexBudgets']);
+        Route::post('fuel/budgets', [TransportFuelController::class, 'storeBudget']);
+
+        // ৫. Daily Trip Management (checklist start/end + GPS + boarding + delay + cancel)
+        Route::get('trips', [TransportTripController::class, 'index']);
+        Route::post('trips/start', [TransportTripController::class, 'start']);
+        Route::post('trips/{trip}/end', [TransportTripController::class, 'end']);
+        Route::post('trips/{trip}/review', [TransportTripController::class, 'review']);
+        Route::post('trips/{trip}/location', [TransportTripController::class, 'recordLocation']);
+        Route::get('trips/{trip}/live-position', [TransportTripController::class, 'livePosition']);
+        Route::get('trips/{trip}/stops/{stop}/students', [TransportTripController::class, 'stopStudents']);
+        Route::post('trips/{trip}/board', [TransportTripController::class, 'boardStudent']);
+        Route::post('trips/{trip}/not-boarded', [TransportTripController::class, 'markNotBoarded']);
+        Route::post('trips/{trip}/drop', [TransportTripController::class, 'dropStudent']);
+        Route::post('trips/{trip}/delay', [TransportTripController::class, 'reportDelay']);
+        Route::post('trips/cancel', [TransportTripController::class, 'cancel']);
+        Route::get('trips/cancellations', [TransportTripController::class, 'cancellations']);
+
+        // ২. Driver Attendance + Salary (payslip generate/pay)
+        Route::get('driver-attendance', [TransportStaffController::class, 'indexAttendance']);
+        Route::post('driver-attendance', [TransportStaffController::class, 'markAttendance']);
+        Route::post('driver-attendance/{attendance}/assign-alternative', [TransportStaffController::class, 'assignAlternativeDriver']);
+        Route::get('driver-salary/components', [TransportStaffController::class, 'indexSalaryComponents']);
+        Route::post('driver-salary/components', [TransportStaffController::class, 'storeSalaryComponent']);
+        Route::get('driver-salary/payslips', [TransportStaffController::class, 'indexPayslips']);
+        Route::post('driver-salary/payslips/generate', [TransportStaffController::class, 'generatePayslip']);
+        Route::post('driver-salary/payslips/{payslip}/pay', [TransportStaffController::class, 'payPayslip']);
+
+        // ৬. Charter Trip + Vehicle Rent Income
+        Route::get('charter-trips', [TransportFinanceController::class, 'indexCharterTrips']);
+        Route::post('charter-trips', [TransportFinanceController::class, 'storeCharterTrip']);
+        Route::post('charter-trips/{charter}/confirm', [TransportFinanceController::class, 'confirmCharterTrip']);
+        Route::post('charter-trips/{charter}/complete', [TransportFinanceController::class, 'completeCharterTrip']);
+        Route::post('charter-trips/{charter}/cancel', [TransportFinanceController::class, 'cancelCharterTrip']);
+        Route::get('rent/contracts', [TransportFinanceController::class, 'indexRentContracts']);
+        Route::post('rent/contracts', [TransportFinanceController::class, 'storeRentContract']);
+        Route::post('rent/contracts/{contract}/end', [TransportFinanceController::class, 'endRentContract']);
+        Route::get('rent/invoices', [TransportFinanceController::class, 'indexRentInvoices']);
+        Route::post('rent/invoices/{invoice}/pay', [TransportFinanceController::class, 'payRentInvoice']);
+
+        // ৭. Expense Ledger + ৮. Depreciation
+        Route::get('expenses', [TransportFinanceController::class, 'indexExpenses']);
+        Route::post('expenses', [TransportFinanceController::class, 'storeExpense']);
+        Route::post('expenses/{expense}/delete', [TransportFinanceController::class, 'deleteExpense']);
+        Route::get('depreciation/settings', [TransportFinanceController::class, 'indexDepreciation']);
+        Route::post('depreciation/settings', [TransportFinanceController::class, 'storeDepreciation']);
+
+        // ৮. P&L Reports (daily / monthly / annual / vehicle / route / dashboard)
+        Route::get('pnl/daily', [TransportFinanceController::class, 'dailyPnl']);
+        Route::get('pnl/monthly', [TransportFinanceController::class, 'monthlyPnl']);
+        Route::get('pnl/annual', [TransportFinanceController::class, 'annualPnl']);
+        Route::get('pnl/vehicles', [TransportFinanceController::class, 'vehiclePnl']);
+        Route::get('pnl/routes', [TransportFinanceController::class, 'routePnl']);
+        Route::get('pnl/dashboard', [TransportFinanceController::class, 'pnlDashboard']);
     });
 
     // ── Module 26: System Settings ─────────────────────────────────────
