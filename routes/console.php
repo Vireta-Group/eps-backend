@@ -23,6 +23,12 @@ Schedule::command('transport:check-maintenance-due')->dailyAt('07:30');
 // Module 8: monthly vehicle depreciation expense (1st day of month)
 Schedule::command('transport:process-depreciation')->monthlyOn(1, '05:00');
 
+// Module 9 (Hostel): out pass late-return escalation (30min/1hr/2hr)
+Schedule::command('hostel:check-out-passes')->everyThirtyMinutes();
+
+// Module 9: auto-close resolved repair requests unconfirmed for 48 hours
+Schedule::command('hostel:auto-close-repairs')->hourly();
+
 // Module 26 (System Settings): pending notification dispatch + webhook retries
 Schedule::command('settings:process-notifications')->everyMinute();
 Schedule::command('settings:process-webhook-retries')->everyMinute();

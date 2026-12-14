@@ -37,8 +37,25 @@ class ExamPaperController extends Controller
     }
 
     /**
+     * Show a single exam paper with its questions.
+     *
+     * @operationId exam.papers.show
+     */
+    public function show(Request $request, ExamPaper $paper): JsonResponse
+    {
+        if ($paper->tenant_id !== $request->user()->tenant->id) {
+            abort(404);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $paper->load(['schedule', 'questions.question.options']),
+        ]);
+    }
+
+    /**
      * Generate an exam paper from the question bank.
-     * 
+     *
      * @operationId exam.papers.generate
      */
     public function generate(Request $request): JsonResponse

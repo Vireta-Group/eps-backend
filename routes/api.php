@@ -54,6 +54,13 @@ use App\Http\Controllers\Api\TransportFuelController;
 use App\Http\Controllers\Api\TransportTripController;
 use App\Http\Controllers\Api\TransportStaffController;
 use App\Http\Controllers\Api\TransportFinanceController;
+use App\Http\Controllers\Api\HostelRoomController;
+use App\Http\Controllers\Api\HostelAdmissionController;
+use App\Http\Controllers\Api\HostelAttendanceController;
+use App\Http\Controllers\Api\HostelVisitorController;
+use App\Http\Controllers\Api\HostelDisciplineController;
+use App\Http\Controllers\Api\HostelMaintenanceController;
+use App\Http\Controllers\Api\HostelFinanceController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -725,6 +732,128 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('pnl/vehicles', [TransportFinanceController::class, 'vehiclePnl']);
         Route::get('pnl/routes', [TransportFinanceController::class, 'routePnl']);
         Route::get('pnl/dashboard', [TransportFinanceController::class, 'pnlDashboard']);
+    });
+
+    // ── Module 9: Hostel / Residential Management ─────────────────────
+    Route::prefix('hostel')->group(function () {
+
+        // ১. Buildings / Floors / Room Types / Rooms / Beds
+        Route::get('buildings', [HostelRoomController::class, 'indexBuildings']);
+        Route::post('buildings', [HostelRoomController::class, 'storeBuilding']);
+        Route::post('buildings/{building}/update', [HostelRoomController::class, 'updateBuilding']);
+        Route::post('buildings/{building}/status', [HostelRoomController::class, 'changeBuildingStatus']);
+        Route::post('buildings/{building}/delete', [HostelRoomController::class, 'deleteBuilding']);
+
+        Route::get('buildings/{building}/floors', [HostelRoomController::class, 'indexFloors']);
+        Route::post('buildings/{building}/floors', [HostelRoomController::class, 'storeFloor']);
+        Route::post('floors/{floor}/update', [HostelRoomController::class, 'updateFloor']);
+
+        Route::get('room-types', [HostelRoomController::class, 'indexRoomTypes']);
+        Route::post('room-types', [HostelRoomController::class, 'storeRoomType']);
+        Route::post('room-types/{roomType}/update', [HostelRoomController::class, 'updateRoomType']);
+
+        Route::get('rooms', [HostelRoomController::class, 'indexRooms']);
+        Route::post('rooms', [HostelRoomController::class, 'storeRoom']);
+        Route::post('rooms/{room}/update', [HostelRoomController::class, 'updateRoom']);
+        Route::get('rooms/{room}/beds', [HostelRoomController::class, 'indexBeds']);
+        Route::post('rooms/{room}/beds', [HostelRoomController::class, 'storeBed']);
+        Route::post('beds/{bed}/update', [HostelRoomController::class, 'updateBed']);
+
+        // Occupancy (color-coded dashboard + available rooms)
+        Route::get('occupancy-report', [HostelRoomController::class, 'occupancyReport']);
+        Route::get('available-rooms', [HostelRoomController::class, 'availableRooms']);
+
+        // ২. Admission (applications + assign + allocation + deposit + room change)
+        Route::post('applications', [HostelAdmissionController::class, 'storeApplication']);
+        Route::get('applications', [HostelAdmissionController::class, 'indexApplications']);
+        Route::post('applications/{application}/review', [HostelAdmissionController::class, 'reviewApplication']);
+        Route::post('applications/assign-seat', [HostelAdmissionController::class, 'assignSeat']);
+        Route::post('applications/batch-allocation-preview', [HostelAdmissionController::class, 'batchAllocationPreview']);
+
+        Route::get('allocations', [HostelAdmissionController::class, 'indexAllocations']);
+        Route::post('allocations', [HostelAdmissionController::class, 'storeAllocation']);
+        Route::post('allocations/{allocation}/vacate', [HostelAdmissionController::class, 'vacateAllocation']);
+
+        Route::get('deposits', [HostelAdmissionController::class, 'indexDeposits']);
+        Route::post('deposits/{deposit}/pay', [HostelAdmissionController::class, 'payDeposit']);
+        Route::post('deposit-refunds', [HostelAdmissionController::class, 'requestRefund']);
+        Route::post('deposit-refunds/{refund}/review', [HostelAdmissionController::class, 'approveRefund']);
+        Route::post('deposit-refunds/{refund}/pay', [HostelAdmissionController::class, 'payRefund']);
+
+        Route::post('room-changes', [HostelAdmissionController::class, 'storeRoomChange']);
+        Route::post('room-changes/{change}/review', [HostelAdmissionController::class, 'approveRoomChange']);
+        Route::get('room-changes', [HostelAdmissionController::class, 'indexRoomChanges']);
+
+        // ৩. Attendance (roll call + out pass)
+        Route::get('roll-calls', [HostelAttendanceController::class, 'indexRollCalls']);
+        Route::post('roll-calls', [HostelAttendanceController::class, 'storeRollCall']);
+        Route::get('roll-calls/{rollCall}/attendances', [HostelAttendanceController::class, 'rollCallAttendances']);
+        Route::get('attendance-report', [HostelAttendanceController::class, 'attendanceReport']);
+
+        Route::post('out-passes', [HostelAttendanceController::class, 'storeOutPass']);
+        Route::get('out-passes', [HostelAttendanceController::class, 'indexOutPasses']);
+        Route::post('out-passes/{outPass}/parent-respond', [HostelAttendanceController::class, 'parentRespondOutPass']);
+        Route::post('out-passes/{outPass}/warden-respond', [HostelAttendanceController::class, 'wardenRespondOutPass']);
+        Route::post('out-passes/{outPass}/mark-out', [HostelAttendanceController::class, 'markOut']);
+        Route::post('out-passes/{outPass}/mark-returned', [HostelAttendanceController::class, 'markReturned']);
+        Route::get('out-passes/late-return-report', [HostelAttendanceController::class, 'lateReturnReport']);
+
+        // ৪. Visitors (entry log + allowed list + blacklist + settings)
+        Route::post('visitors', [HostelVisitorController::class, 'storeVisitor']);
+        Route::get('visitors', [HostelVisitorController::class, 'indexVisitors']);
+        Route::get('visitors/active', [HostelVisitorController::class, 'activeVisitors']);
+        Route::post('visitors/{visitor}/host-respond', [HostelVisitorController::class, 'hostRespond']);
+        Route::post('visitors/{visitor}/exit', [HostelVisitorController::class, 'markExit']);
+        Route::post('visitors/{visitor}/extend', [HostelVisitorController::class, 'extendVisit']);
+
+        Route::get('allowed-visitors', [HostelVisitorController::class, 'indexAllowedVisitors']);
+        Route::post('allowed-visitors', [HostelVisitorController::class, 'storeAllowedVisitor']);
+        Route::post('allowed-visitors/{allowedVisitor}/delete', [HostelVisitorController::class, 'deleteAllowedVisitor']);
+
+        Route::get('visitor-blacklist', [HostelVisitorController::class, 'indexBlacklist']);
+        Route::post('visitor-blacklist', [HostelVisitorController::class, 'storeBlacklist']);
+        Route::post('visitor-blacklist/{blacklist}/remove', [HostelVisitorController::class, 'removeBlacklist']);
+
+        Route::get('settings', [HostelVisitorController::class, 'showSettings']);
+        Route::post('settings', [HostelVisitorController::class, 'updateSettings']);
+
+        // ৫. Discipline (rules + violations + warnings + actions)
+        Route::get('rules', [HostelDisciplineController::class, 'indexRules']);
+        Route::post('rules', [HostelDisciplineController::class, 'storeRule']);
+        Route::post('rules/{rule}/update', [HostelDisciplineController::class, 'updateRule']);
+        Route::post('violations', [HostelDisciplineController::class, 'storeViolation']);
+        Route::get('violations', [HostelDisciplineController::class, 'indexViolations']);
+        Route::post('warnings', [HostelDisciplineController::class, 'issueWarning']);
+        Route::get('warnings', [HostelDisciplineController::class, 'indexWarnings']);
+        Route::post('warnings/{warning}/acknowledge', [HostelDisciplineController::class, 'acknowledgeWarning']);
+        Route::post('disciplinary-actions', [HostelDisciplineController::class, 'storeAction']);
+        Route::get('disciplinary-actions', [HostelDisciplineController::class, 'indexActions']);
+        Route::get('discipline-profile', [HostelDisciplineController::class, 'studentDisciplineProfile']);
+
+        // ৬. Maintenance (repair requests + costs + schedules + inspections)
+        Route::post('repair-requests', [HostelMaintenanceController::class, 'storeRepairRequest']);
+        Route::get('repair-requests', [HostelMaintenanceController::class, 'indexRepairRequests']);
+        Route::post('repair-requests/{repairRequest}/status', [HostelMaintenanceController::class, 'updateRepairStatus']);
+        Route::post('repair-requests/{repairRequest}/confirm', [HostelMaintenanceController::class, 'confirmRepair']);
+        Route::post('repair-costs', [HostelMaintenanceController::class, 'storeRepairCost']);
+        Route::get('repair-cost-report', [HostelMaintenanceController::class, 'repairCostReport']);
+        Route::get('maintenance-schedules', [HostelMaintenanceController::class, 'indexSchedules']);
+        Route::post('maintenance-schedules', [HostelMaintenanceController::class, 'storeSchedule']);
+        Route::post('maintenance-schedules/{schedule}/complete', [HostelMaintenanceController::class, 'completeSchedule']);
+        Route::post('inspections', [HostelMaintenanceController::class, 'storeInspection']);
+        Route::get('inspections', [HostelMaintenanceController::class, 'indexInspections']);
+        Route::get('poor-condition-rooms', [HostelMaintenanceController::class, 'poorConditionRooms']);
+
+        // ৭. Finance (utilities + expenses + P&L)
+        Route::post('utility-bills', [HostelFinanceController::class, 'storeUtilityBill']);
+        Route::get('utility-bills', [HostelFinanceController::class, 'indexUtilityBills']);
+        Route::post('utility-bills/{bill}/pay', [HostelFinanceController::class, 'payUtilityBill']);
+        Route::get('expenses', [HostelFinanceController::class, 'indexExpenses']);
+        Route::post('expenses', [HostelFinanceController::class, 'storeExpense']);
+        Route::post('expenses/{expense}/delete', [HostelFinanceController::class, 'deleteExpense']);
+        Route::get('pnl/monthly', [HostelFinanceController::class, 'monthlyPnl']);
+        Route::get('pnl/buildings', [HostelFinanceController::class, 'buildingPnl']);
+        Route::get('pnl/utility-trend', [HostelFinanceController::class, 'utilityTrend']);
     });
 
     // ── Module 26: System Settings ─────────────────────────────────────
