@@ -704,6 +704,40 @@ class SettingsSeeder extends Seeder
                 'body_template' => '"{book_title}" ফেরত দেওয়ার তারিখ {due_date}। অনুগ্রহ করে সময়মতো ফেরত দিন।',
                 'variables' => ['student_name', 'book_title', 'due_date'],
             ],
+            [
+                // Doc 11 (Library): Digital queue — seat available হলে notification
+                'event_key' => 'library.digital.available',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{member_name}, "{resource_title}" এখন পড়ার জন্য উপলব্ধ। {expires_at} এর মধ্যে গ্রহণ করুন।',
+                'variables' => ['member_name', 'resource_title', 'expires_at'],
+            ],
+            [
+                'event_key' => 'library.digital.available',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Digital Resource Available',
+                'body_template' => '"{resource_title}" এখন পড়ার জন্য উপলব্ধ। {expires_at} এর মধ্যে গ্রহণ করুন।',
+                'variables' => ['member_name', 'resource_title', 'expires_at'],
+            ],
+            [
+                // Doc 11 (Library): Reservation expiry reminder
+                'event_key' => 'library.reservation.expiry',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{member_name}, "{resource_title}" এর রিজার্ভেশন {expires_at} এ শেষ হবে। দ্রুত গ্রহণ করুন।',
+                'variables' => ['member_name', 'resource_title', 'expires_at'],
+            ],
+            [
+                'event_key' => 'library.reservation.expiry',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Reservation Expiry Reminder',
+                'body_template' => '"{resource_title}" এর রিজার্ভেশন {expires_at} এ শেষ হবে। দ্রুত গ্রহণ করুন।',
+                'variables' => ['member_name', 'resource_title', 'expires_at'],
+            ],
         ];
 
         foreach ($templates as $template) {

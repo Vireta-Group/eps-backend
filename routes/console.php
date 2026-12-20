@@ -47,6 +47,9 @@ Schedule::command('canteen:generate-rent-invoices')->dailyAt('07:30');
 // Module 10: monthly resident meal bill generation (previous month, 1st day)
 Schedule::command('canteen:generate-meal-bills')->monthlyOn(1, '06:00');
 
+// Module 11 (Library): digital borrowing/reservation expiry, queue promotion, reminders
+Schedule::command('library:process-digital-access')->everyTenMinutes();
+
 // Module 26 (System Settings): pending notification dispatch + webhook retries
 Schedule::command('settings:process-notifications')->everyMinute();
 Schedule::command('settings:process-webhook-retries')->everyMinute();

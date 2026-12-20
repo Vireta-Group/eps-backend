@@ -74,6 +74,12 @@ use App\Http\Controllers\Api\LibraryCategoryController;
 use App\Http\Controllers\Api\LibraryShelfController;
 use App\Http\Controllers\Api\LibraryBookController;
 use App\Http\Controllers\Api\LibraryCopyController;
+use App\Http\Controllers\Api\LibrarySettingController;
+use App\Http\Controllers\Api\LibraryDigitalResourceController;
+use App\Http\Controllers\Api\LibraryDigitalBorrowingController;
+use App\Http\Controllers\Api\LibraryMemberController;
+use App\Http\Controllers\Api\LibraryPolicyController;
+use App\Http\Controllers\Api\LibraryCardController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -1344,6 +1350,79 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('import-batches/{batch}', [LibraryBookController::class, 'showImportBatch']);
         Route::get('import-batches/{batch}/error-report', [LibraryBookController::class, 'importErrorReport']);
         Route::post('import-batches/{batch}/rollback', [LibraryBookController::class, 'rollbackImportBatch']);
+
+        // ── Phase 2: Digital Resource, Online Reading & Analytics ──
+        Route::get('settings', [LibrarySettingController::class, 'showSettings']);
+        Route::post('settings/update', [LibrarySettingController::class, 'updateSettings']);
+
+        Route::get('digital-resources', [LibraryDigitalResourceController::class, 'indexResources']);
+        Route::get('digital-resources/popular', [LibraryDigitalResourceController::class, 'popularResources']);
+        Route::post('digital-resources', [LibraryDigitalResourceController::class, 'storeResource']);
+        Route::get('digital-resources/{resource}', [LibraryDigitalResourceController::class, 'showResource'])->whereUuid('resource');
+        Route::post('digital-resources/{resource}/update', [LibraryDigitalResourceController::class, 'updateResource'])->whereUuid('resource');
+        Route::post('digital-resources/{resource}/delete', [LibraryDigitalResourceController::class, 'deleteResource'])->whereUuid('resource');
+        Route::get('digital-resources/{resource}/stream', [LibraryDigitalResourceController::class, 'streamResource'])->whereUuid('resource');
+        Route::get('digital-resources/{resource}/reader', [LibraryDigitalResourceController::class, 'readerConfig'])->whereUuid('resource');
+        Route::post('digital-resources/{resource}/reader/start-session', [LibraryDigitalResourceController::class, 'startReading'])->whereUuid('resource');
+        Route::get('digital-resources/{resource}/progress', [LibraryDigitalResourceController::class, 'showProgress'])->whereUuid('resource');
+        Route::post('digital-resources/{resource}/progress', [LibraryDigitalResourceController::class, 'saveReadingProgress'])->whereUuid('resource');
+        Route::get('digital-resources/{resource}/bookmarks', [LibraryDigitalResourceController::class, 'indexBookmarks'])->whereUuid('resource');
+        Route::post('digital-resources/{resource}/bookmarks', [LibraryDigitalResourceController::class, 'storeBookmark'])->whereUuid('resource');
+        Route::get('digital-resources/{resource}/analytics', [LibraryDigitalResourceController::class, 'resourceAnalytics'])->whereUuid('resource');
+        Route::get('digital-resources/{resource}/queue', [LibraryDigitalBorrowingController::class, 'queueStatus'])->whereUuid('resource');
+        Route::post('digital-resources/{resource}/borrow', [LibraryDigitalBorrowingController::class, 'borrowResource'])->whereUuid('resource');
+        Route::post('digital-resources/{resource}/reserve', [LibraryDigitalBorrowingController::class, 'reserveResource'])->whereUuid('resource');
+        Route::get('digital-analytics/overview', [LibraryDigitalResourceController::class, 'overviewAnalytics']);
+
+        Route::post('reading-sessions/{session}/heartbeat', [LibraryDigitalResourceController::class, 'heartbeatSession'])->whereUuid('session');
+        Route::post('reading-sessions/{session}/end', [LibraryDigitalResourceController::class, 'endSession'])->whereUuid('session');
+        Route::post('reading-bookmarks/{bookmark}/update', [LibraryDigitalResourceController::class, 'updateBookmark'])->whereUuid('bookmark');
+        Route::post('reading-bookmarks/{bookmark}/delete', [LibraryDigitalResourceController::class, 'deleteBookmark'])->whereUuid('bookmark');
+
+        // ── Phase 2: Digital Borrowing & Reservation Queue ─────────
+        Route::get('digital-borrowings', [LibraryDigitalBorrowingController::class, 'indexBorrowings']);
+        Route::post('digital-borrowings/{borrowing}/renew', [LibraryDigitalBorrowingController::class, 'renewBorrowing'])->whereUuid('borrowing');
+        Route::post('digital-borrowings/{borrowing}/return', [LibraryDigitalBorrowingController::class, 'returnBorrowing'])->whereUuid('borrowing');
+        Route::get('digital-reservations', [LibraryDigitalBorrowingController::class, 'indexReservations']);
+        Route::post('digital-reservations/{reservation}/cancel', [LibraryDigitalBorrowingController::class, 'cancelReservation'])->whereUuid('reservation');
+
+        // ── Phase 2: Member Management (Policies, Cards, Members) ──
+        Route::get('policies', [LibraryPolicyController::class, 'indexPolicies']);
+        Route::get('policies/defaults', [LibraryPolicyController::class, 'policyDefaults']);
+        Route::post('policies', [LibraryPolicyController::class, 'storePolicy']);
+        Route::get('policies/{policy}', [LibraryPolicyController::class, 'showPolicy'])->whereUuid('policy');
+        Route::post('policies/{policy}/update', [LibraryPolicyController::class, 'updatePolicy'])->whereUuid('policy');
+        Route::post('policies/{policy}/delete', [LibraryPolicyController::class, 'deletePolicy'])->whereUuid('policy');
+
+        Route::get('card-templates', [LibraryCardController::class, 'indexTemplates']);
+        Route::post('card-templates', [LibraryCardController::class, 'storeTemplate']);
+        Route::get('card-templates/{template}', [LibraryCardController::class, 'showTemplate'])->whereUuid('template');
+        Route::post('card-templates/{template}/update', [LibraryCardController::class, 'updateTemplate'])->whereUuid('template');
+        Route::post('card-templates/{template}/delete', [LibraryCardController::class, 'deleteTemplate'])->whereUuid('template');
+        Route::post('card-templates/{template}/default', [LibraryCardController::class, 'setDefaultTemplate'])->whereUuid('template');
+
+        Route::get('members', [LibraryMemberController::class, 'indexMembers']);
+        Route::get('members/identify', [LibraryMemberController::class, 'identify']);
+        Route::post('members', [LibraryMemberController::class, 'storeMember']);
+        Route::get('members/{member}', [LibraryMemberController::class, 'showMember'])->whereUuid('member');
+        Route::post('members/{member}/update', [LibraryMemberController::class, 'updateMember'])->whereUuid('member');
+        Route::post('members/{member}/status', [LibraryMemberController::class, 'updateStatus'])->whereUuid('member');
+        Route::get('members/{member}/status-history', [LibraryMemberController::class, 'statusHistory'])->whereUuid('member');
+        Route::get('members/{member}/dashboard', [LibraryMemberController::class, 'dashboard'])->whereUuid('member');
+        Route::get('members/{member}/limits', [LibraryMemberController::class, 'limits'])->whereUuid('member');
+        Route::post('members/{member}/limit-overrides', [LibraryMemberController::class, 'grantOverride'])->whereUuid('member');
+        Route::post('limit-overrides/{override}/revoke', [LibraryMemberController::class, 'revokeOverride'])->whereUuid('override');
+        Route::get('members/{member}/cards', [LibraryCardController::class, 'memberCards'])->whereUuid('member');
+        Route::post('members/{member}/cards', [LibraryCardController::class, 'issueCard'])->whereUuid('member');
+
+        Route::get('cards', [LibraryCardController::class, 'indexCards']);
+        Route::post('cards/scan', [LibraryCardController::class, 'scanCard']);
+        Route::post('cards/{card}/reissue', [LibraryCardController::class, 'reissueCard'])->whereUuid('card');
+        Route::post('cards/{card}/lost', [LibraryCardController::class, 'markCardLost'])->whereUuid('card');
+        Route::post('cards/{card}/invalidate', [LibraryCardController::class, 'invalidateCard'])->whereUuid('card');
+        Route::get('cards/{card}/print-data', [LibraryCardController::class, 'cardPrintData'])->whereUuid('card');
+        Route::get('cards/{card}/digital-card', [LibraryCardController::class, 'digitalCard'])->whereUuid('card');
+        Route::get('cards/{card}/history', [LibraryCardController::class, 'cardHistory'])->whereUuid('card');
     });
 
     // ── Module 48: Notification & Alert Engine (Central Hub) ────────────
