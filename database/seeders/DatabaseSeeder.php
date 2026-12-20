@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             DemoDataSeeder::class,
             SettingsSeeder::class,
+            CanteenCategorySeeder::class,
         ]);
     }
 }

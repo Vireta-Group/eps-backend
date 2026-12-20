@@ -61,6 +61,15 @@ use App\Http\Controllers\Api\HostelVisitorController;
 use App\Http\Controllers\Api\HostelDisciplineController;
 use App\Http\Controllers\Api\HostelMaintenanceController;
 use App\Http\Controllers\Api\HostelFinanceController;
+use App\Http\Controllers\Api\CanteenMenuController;
+use App\Http\Controllers\Api\CanteenDailyMenuController;
+use App\Http\Controllers\Api\CanteenPriceController;
+use App\Http\Controllers\Api\CanteenWalletController;
+use App\Http\Controllers\Api\CanteenPosController;
+use App\Http\Controllers\Api\CanteenInventoryController;
+use App\Http\Controllers\Api\CanteenVendorController;
+use App\Http\Controllers\Api\CanteenMealController;
+use App\Http\Controllers\Api\CanteenFinanceController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -854,6 +863,235 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('pnl/monthly', [HostelFinanceController::class, 'monthlyPnl']);
         Route::get('pnl/buildings', [HostelFinanceController::class, 'buildingPnl']);
         Route::get('pnl/utility-trend', [HostelFinanceController::class, 'utilityTrend']);
+    });
+
+    // ── Module 10: Canteen Management (Phase 1 — Menu + Pricing) ──────
+    Route::prefix('canteen')->group(function () {
+
+        // ১. Categories (default + custom, reorder, inactive → items hide)
+        Route::get('categories', [CanteenMenuController::class, 'indexCategories']);
+        Route::post('categories', [CanteenMenuController::class, 'storeCategory']);
+        Route::get('categories/{category}', [CanteenMenuController::class, 'showCategory']);
+        Route::post('categories/{category}/update', [CanteenMenuController::class, 'updateCategory']);
+        Route::post('categories/{category}/delete', [CanteenMenuController::class, 'deleteCategory']);
+        Route::post('categories/reorder', [CanteenMenuController::class, 'reorderCategories']);
+
+        // ২. Items (type, food type, unit, dual price, barcode, min stock, bulk)
+        Route::get('items', [CanteenMenuController::class, 'indexItems']);
+        Route::post('items', [CanteenMenuController::class, 'storeItem']);
+        Route::get('items/{item}', [CanteenMenuController::class, 'showItem']);
+        Route::post('items/{item}/update', [CanteenMenuController::class, 'updateItem']);
+        Route::post('items/{item}/delete', [CanteenMenuController::class, 'deleteItem']);
+        Route::post('items/barcode-lookup', [CanteenMenuController::class, 'lookupBarcode']);
+
+        // Item Variants (চা Small/Medium/Large)
+        Route::get('items/{item}/variants', [CanteenMenuController::class, 'indexVariants']);
+        Route::post('items/{item}/variants', [CanteenMenuController::class, 'storeVariant']);
+        Route::post('variants/{variant}/update', [CanteenMenuController::class, 'updateVariant']);
+        Route::post('variants/{variant}/delete', [CanteenMenuController::class, 'deleteVariant']);
+
+        // Nutrition (per serving)
+        Route::get('items/{item}/nutrition', [CanteenMenuController::class, 'showNutrition']);
+        Route::post('items/{item}/nutrition', [CanteenMenuController::class, 'updateNutrition']);
+
+        // Allergens + Student Health Record match alert
+        Route::post('items/{item}/allergens', [CanteenMenuController::class, 'storeAllergen']);
+        Route::post('item-allergens/{allergen}/delete', [CanteenMenuController::class, 'deleteAllergen']);
+        Route::post('items/{item}/allergen-check', [CanteenMenuController::class, 'checkAllergenMatch']);
+
+        // ৩. Daily Menu (publish → notification, update কারণসহ, copy previous day)
+        Route::get('daily-menus', [CanteenDailyMenuController::class, 'indexMenus']);
+        Route::post('daily-menus', [CanteenDailyMenuController::class, 'storeMenu']);
+        Route::get('daily-menus/{menu}', [CanteenDailyMenuController::class, 'showMenu']);
+        Route::post('daily-menus/{menu}/update', [CanteenDailyMenuController::class, 'updateMenu']);
+        Route::post('daily-menus/{menu}/delete', [CanteenDailyMenuController::class, 'deleteMenu']);
+        Route::post('daily-menus/{menu}/items', [CanteenDailyMenuController::class, 'attachMenuItems']);
+        Route::post('daily-menu-items/{menuItem}/delete', [CanteenDailyMenuController::class, 'detachMenuItem']);
+        Route::post('daily-menus/{menu}/publish', [CanteenDailyMenuController::class, 'publishMenu']);
+        Route::post('daily-menus/copy-previous-day', [CanteenDailyMenuController::class, 'copyPreviousDay']);
+        Route::post('daily-menus/populate-from-plan', [CanteenDailyMenuController::class, 'populateFromPlan']);
+
+        // Student App — আজকের Menu (category সাজানো, out-of-stock grayed, allergen)
+        Route::get('today-menu', [CanteenDailyMenuController::class, 'todayMenu']);
+
+        // ৪. Weekly Meal Plan (residential / day-student, publish, archive, estimate)
+        Route::get('weekly-plans', [CanteenDailyMenuController::class, 'indexPlans']);
+        Route::post('weekly-plans', [CanteenDailyMenuController::class, 'storePlan']);
+        Route::get('weekly-plans/{plan}', [CanteenDailyMenuController::class, 'showPlan']);
+        Route::post('weekly-plans/{plan}/update', [CanteenDailyMenuController::class, 'updatePlan']);
+        Route::post('weekly-plans/{plan}/delete', [CanteenDailyMenuController::class, 'deletePlan']);
+        Route::post('weekly-plans/{plan}/publish', [CanteenDailyMenuController::class, 'publishPlan']);
+        Route::post('weekly-plans/{plan}/archive', [CanteenDailyMenuController::class, 'archivePlan']);
+        Route::get('weekly-plans/{plan}/raw-material-estimate', [CanteenDailyMenuController::class, 'planRawMaterialEstimate']);
+
+        // Plan Templates → Weekly Plan generate
+        Route::get('plan-templates', [CanteenDailyMenuController::class, 'indexTemplates']);
+        Route::post('plan-templates', [CanteenDailyMenuController::class, 'storeTemplate']);
+        Route::post('plan-templates/{template}/delete', [CanteenDailyMenuController::class, 'deleteTemplate']);
+        Route::post('plan-templates/generate-plan', [CanteenDailyMenuController::class, 'generatePlanFromTemplate']);
+
+        // ৫. Price Management (effective date, reason, preview, % threshold, history)
+        Route::get('price-changes', [CanteenPriceController::class, 'indexPriceChanges']);
+        Route::post('price-changes', [CanteenPriceController::class, 'storePriceChange']);
+        Route::post('price-changes/{change}/approve', [CanteenPriceController::class, 'approvePriceChange']);
+        Route::post('price-changes/{change}/reject', [CanteenPriceController::class, 'rejectPriceChange']);
+        Route::post('price-changes/apply-due', [CanteenPriceController::class, 'applyDuePriceChanges']);
+        Route::get('items/{item}/price-history', [CanteenPriceController::class, 'itemPriceHistory']);
+        Route::get('items/{item}/effective-price', [CanteenPriceController::class, 'effectivePrice']);
+
+        // Special Pricing (Eid / Anniversary / End of Day discount)
+        Route::get('special-prices', [CanteenPriceController::class, 'indexSpecialPrices']);
+        Route::post('special-prices', [CanteenPriceController::class, 'storeSpecialPrice']);
+        Route::post('special-prices/{special}/delete', [CanteenPriceController::class, 'deleteSpecialPrice']);
+
+        // Combo / Bundle Offer (Lunch Set)
+        Route::get('combos', [CanteenPriceController::class, 'indexCombos']);
+        Route::post('combos', [CanteenPriceController::class, 'storeCombo']);
+        Route::post('combos/{combo}/update', [CanteenPriceController::class, 'updateCombo']);
+        Route::post('combos/{combo}/delete', [CanteenPriceController::class, 'deleteCombo']);
+
+        // ৬. Digital Wallet (auto-create, recharge, auto-recharge, limits, refund)
+        Route::get('wallets', [CanteenWalletController::class, 'indexWallets']);
+        Route::post('wallets/ensure', [CanteenWalletController::class, 'ensureWallet']);
+        Route::post('wallets/lookup', [CanteenWalletController::class, 'lookupWallet']);
+        Route::get('wallets/{wallet}', [CanteenWalletController::class, 'showWallet']);
+        Route::get('wallets/{wallet}/statement', [CanteenWalletController::class, 'walletStatement']);
+        Route::post('wallets/recharge', [CanteenWalletController::class, 'recharge']);
+        Route::post('wallets/auto-recharge', [CanteenWalletController::class, 'setupAutoRecharge']);
+        Route::post('wallets/limits', [CanteenWalletController::class, 'setLimits']);
+        Route::get('wallet-settings', [CanteenWalletController::class, 'showSettings']);
+        Route::post('wallet-settings', [CanteenWalletController::class, 'updateSettings']);
+
+        // Wallet Refund (TC / year-end / close / error)
+        Route::post('wallet-refunds', [CanteenWalletController::class, 'storeRefundRequest']);
+        Route::get('wallet-refunds', [CanteenWalletController::class, 'indexRefunds']);
+        Route::post('wallet-refunds/{refund}/approve', [CanteenWalletController::class, 'approveRefund']);
+        Route::post('wallet-refunds/{refund}/pay', [CanteenWalletController::class, 'payRefund']);
+
+        // ৭. POS (counter sale, mixed/split payment, void, receipt, quick sale, rush mode)
+        Route::post('pos/sales', [CanteenPosController::class, 'storeSale']);
+        Route::post('pos/sales/{sale}/cancel', [CanteenPosController::class, 'cancelSale']);
+        Route::post('pos/sales/{sale}/void', [CanteenPosController::class, 'voidSale']);
+        Route::get('pos/sales/{sale}/receipt', [CanteenPosController::class, 'showReceipt']);
+        Route::post('pos/receipt/verify', [CanteenPosController::class, 'verifyReceiptQr']);
+
+        // Quick Sale Buttons (fast-moving items)
+        Route::get('pos/quick-sale', [CanteenPosController::class, 'indexQuickSale']);
+        Route::post('pos/quick-sale', [CanteenPosController::class, 'storeQuickSaleButton']);
+        Route::post('pos/quick-sale/{button}/delete', [CanteenPosController::class, 'deleteQuickSaleButton']);
+
+        // Dynamic QR (mobile one-time, 5 min validity)
+        Route::post('pos/dynamic-qr', [CanteenPosController::class, 'generateDynamicQr']);
+
+        // ৮. Inventory — Raw Materials (category, unit, min/max stock, perishable)
+        Route::get('raw-materials', [CanteenInventoryController::class, 'indexMaterials']);
+        Route::post('raw-materials', [CanteenInventoryController::class, 'storeMaterial']);
+        Route::get('raw-materials/{material}', [CanteenInventoryController::class, 'showMaterial']);
+        Route::post('raw-materials/{material}/update', [CanteenInventoryController::class, 'updateMaterial']);
+        Route::post('raw-materials/{material}/delete', [CanteenInventoryController::class, 'deleteMaterial']);
+
+        // Stock Entries (batch, mfg/expiry, QC pass/fail, approve, FIFO)
+        Route::get('stock-entries', [CanteenInventoryController::class, 'indexStockEntries']);
+        Route::post('stock-entries', [CanteenInventoryController::class, 'storeStockEntry']);
+        Route::post('stock-entries/{entry}/approve', [CanteenInventoryController::class, 'approveStockEntry']);
+        Route::post('stock-entries/{entry}/reject', [CanteenInventoryController::class, 'rejectStockEntry']);
+
+        // Stock Adjustments (wastage/theft/correction — reason mandatory, approve)
+        Route::get('stock-adjustments', [CanteenInventoryController::class, 'indexAdjustments']);
+        Route::post('stock-adjustments', [CanteenInventoryController::class, 'storeAdjustment']);
+        Route::post('stock-adjustments/{adjustment}/approve', [CanteenInventoryController::class, 'approveAdjustment']);
+        Route::post('stock-adjustments/{adjustment}/reject', [CanteenInventoryController::class, 'rejectAdjustment']);
+
+        // Recipes (ingredients + auto cost) + Production (bulk cook, FIFO deduct)
+        Route::get('recipes', [CanteenInventoryController::class, 'indexRecipes']);
+        Route::post('recipes', [CanteenInventoryController::class, 'storeRecipe']);
+        Route::post('recipes/{recipe}/update', [CanteenInventoryController::class, 'updateRecipe']);
+        Route::post('production-entries', [CanteenInventoryController::class, 'storeProduction']);
+
+        // Variance (Theoretical vs Actual, high variance alert)
+        Route::get('variances', [CanteenInventoryController::class, 'indexVariances']);
+        Route::post('variances', [CanteenInventoryController::class, 'storeVariance']);
+
+        // Purchase Orders (auto draft from low stock, approve, receive → stock)
+        Route::get('purchase-orders', [CanteenInventoryController::class, 'indexPurchaseOrders']);
+        Route::post('purchase-orders/auto-generate', [CanteenInventoryController::class, 'generateAutoPurchaseOrder']);
+        Route::post('purchase-orders/{order}/approve', [CanteenInventoryController::class, 'approvePurchaseOrder']);
+        Route::post('purchase-orders/{order}/receive', [CanteenInventoryController::class, 'receivePurchaseOrder']);
+
+        // Inventory Dashboard (low stock, expiring, stock value, wastage)
+        Route::get('inventory-report', [CanteenInventoryController::class, 'inventoryReport']);
+
+        // ৯. Vendor — Contracts (4 type, terms, renewal, terminate)
+        Route::get('vendor-contracts', [CanteenVendorController::class, 'indexContracts']);
+        Route::post('vendor-contracts', [CanteenVendorController::class, 'storeContract']);
+        Route::get('vendor-contracts/{contract}', [CanteenVendorController::class, 'showContract']);
+        Route::post('vendor-contracts/{contract}/update', [CanteenVendorController::class, 'updateContract']);
+        Route::post('vendor-contracts/{contract}/terminate', [CanteenVendorController::class, 'terminateContract']);
+        Route::post('vendor-contracts/{contract}/renewals', [CanteenVendorController::class, 'storeRenewal']);
+        Route::get('vendor-contracts/{contract}/performance', [CanteenVendorController::class, 'vendorPerformance']);
+
+        // Rent (setup, monthly auto invoice, payment record)
+        Route::post('vendor-contracts/{contract}/rent-setup', [CanteenVendorController::class, 'setupRent']);
+        Route::get('vendor-rent-invoices', [CanteenVendorController::class, 'indexRentInvoices']);
+        Route::post('vendor-rent-invoices/{invoice}/pay', [CanteenVendorController::class, 'payRentInvoice']);
+
+        // Revenue Sharing (POS verify, discrepancy flag, reconciliation)
+        Route::post('vendor-contracts/{contract}/revenue-shares', [CanteenVendorController::class, 'submitRevenueShare']);
+        Route::post('vendor-revenue-shares/{share}/reconcile', [CanteenVendorController::class, 'reconcileRevenueShare']);
+
+        // Complaints (6 type, repeat → contract review)
+        Route::get('vendor-complaints', [CanteenVendorController::class, 'indexComplaints']);
+        Route::post('vendor-complaints', [CanteenVendorController::class, 'storeComplaint']);
+        Route::post('vendor-complaints/{complaint}/notify-vendor', [CanteenVendorController::class, 'notifyVendor']);
+        Route::post('vendor-complaints/{complaint}/respond', [CanteenVendorController::class, 'vendorResponse']);
+        Route::post('vendor-complaints/{complaint}/resolve', [CanteenVendorController::class, 'resolveComplaint']);
+
+        // Hygiene Inspection (8-point checklist, score, repeated failure → termination)
+        Route::get('hygiene-inspections', [CanteenVendorController::class, 'indexInspections']);
+        Route::post('vendor-contracts/{contract}/inspections', [CanteenVendorController::class, 'storeInspection']);
+
+        // ১০. Residential Meal — attendance (QR/manual/fingerprint, miss → notify)
+        Route::post('meal-attendance', [CanteenMealController::class, 'storeAttendance']);
+        Route::get('meal-attendance/count', [CanteenMealController::class, 'mealCountReport']);
+        Route::get('students/{student}/meal-status', [CanteenMealController::class, 'studentMealStatus']);
+        Route::post('meal-attendance/{attendance}/special-served', [CanteenMealController::class, 'markSpecialServed']);
+
+        // Special Diet (profile, kitchen list, change request → approve)
+        Route::post('diet-profiles', [CanteenMealController::class, 'storeDietProfile']);
+        Route::get('kitchen/diet-list', [CanteenMealController::class, 'kitchenDietList']);
+        Route::post('diet-change-requests', [CanteenMealController::class, 'storeDietChangeRequest']);
+        Route::get('diet-change-requests', [CanteenMealController::class, 'indexDietChangeRequests']);
+        Route::post('diet-change-requests/{changeRequest}/review', [CanteenMealController::class, 'reviewDietChangeRequest']);
+
+        // Guest Meal (pre-book/walk-in, cash or host wallet)
+        Route::post('guest-meals', [CanteenMealController::class, 'storeGuestMeal']);
+        Route::get('guest-meals', [CanteenMealController::class, 'indexGuestMeals']);
+        Route::post('guest-meals/{guestMeal}/pay', [CanteenMealController::class, 'payGuestMeal']);
+
+        // Monthly Meal Bill (3 method, confirm → Fee Module)
+        Route::post('meal-bills/generate', [CanteenMealController::class, 'generateMonthBills']);
+        Route::get('meal-bills', [CanteenMealController::class, 'indexMealBills']);
+        Route::get('meal-bills/{bill}', [CanteenMealController::class, 'showMealBill']);
+        Route::post('meal-bills/{bill}/confirm', [CanteenMealController::class, 'confirmMealBill']);
+        Route::get('meal-settings', [CanteenMealController::class, 'showMealSettings']);
+        Route::post('meal-settings', [CanteenMealController::class, 'updateMealSettings']);
+
+        // ১১. P&L — daily, day-end (cash count + discrepancy), expense ledger
+        Route::get('pnl/daily', [CanteenFinanceController::class, 'dailyPnl']);
+        Route::get('reports/daily-sales', [CanteenFinanceController::class, 'dailySalesReport']);
+        Route::post('day-ends', [CanteenFinanceController::class, 'storeDayEnd']);
+        Route::get('day-ends', [CanteenFinanceController::class, 'indexDayEnds']);
+        Route::get('expenses', [CanteenFinanceController::class, 'indexExpenses']);
+        Route::post('expenses', [CanteenFinanceController::class, 'storeExpense']);
+
+        // Item Margin + ABC Analysis + Annual P&L
+        Route::get('reports/item-margins', [CanteenFinanceController::class, 'itemMargins']);
+        Route::get('pnl/annual', [CanteenFinanceController::class, 'annualPnl']);
+
+        // Dashboards — Sales / Wallet / Compliance
+        Route::get('dashboard/sales', [CanteenFinanceController::class, 'salesDashboard']);
+        Route::get('dashboard/wallet', [CanteenFinanceController::class, 'walletDashboard']);
+        Route::get('dashboard/compliance', [CanteenFinanceController::class, 'complianceDashboard']);
     });
 
     // ── Module 26: System Settings ─────────────────────────────────────
