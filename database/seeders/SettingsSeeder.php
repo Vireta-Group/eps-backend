@@ -687,6 +687,23 @@ class SettingsSeeder extends Seeder
                 'body_template' => '{student_name} (special diet) আজকের {meal_type} miss করেছে ({meal_date})।',
                 'variables' => ['student_name', 'meal_type', 'meal_date'],
             ],
+            [
+                // Doc 11 (Library): "Due Date Reminder — Due Date এর ৩ দিন আগে, ১ দিন আগে ও Due Date-এ Reminder"
+                'event_key' => 'library.due',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{student_name}, "{book_title}" বইটি ফেরত দেওয়ার তারিখ {due_date}। সময়মতো ফেরত দিন।',
+                'variables' => ['student_name', 'book_title', 'due_date'],
+            ],
+            [
+                'event_key' => 'library.due',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Book Due Reminder',
+                'body_template' => '"{book_title}" ফেরত দেওয়ার তারিখ {due_date}। অনুগ্রহ করে সময়মতো ফেরত দিন।',
+                'variables' => ['student_name', 'book_title', 'due_date'],
+            ],
         ];
 
         foreach ($templates as $template) {

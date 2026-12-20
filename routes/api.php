@@ -70,6 +70,10 @@ use App\Http\Controllers\Api\CanteenInventoryController;
 use App\Http\Controllers\Api\CanteenVendorController;
 use App\Http\Controllers\Api\CanteenMealController;
 use App\Http\Controllers\Api\CanteenFinanceController;
+use App\Http\Controllers\Api\LibraryCategoryController;
+use App\Http\Controllers\Api\LibraryShelfController;
+use App\Http\Controllers\Api\LibraryBookController;
+use App\Http\Controllers\Api\LibraryCopyController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -1276,6 +1280,70 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/webhooks/{webhook}/deliveries', [WebhookController::class, 'deliveries'])->whereUuid('webhook');
             Route::post('/webhook-deliveries/{delivery}/retry', [WebhookController::class, 'retryDelivery'])->whereUuid('delivery');
         });
+    });
+
+    // ── Module 11: Library Management (Phase 1 — Book Catalog, Copies, Shelves, Import, Barcode/QR) ──
+    Route::prefix('library')->group(function () {
+
+        // Categories (custom hierarchy: Main → Sub → Sub-sub + stats)
+        Route::get('categories', [LibraryCategoryController::class, 'indexCategories']);
+        Route::get('categories/stats', [LibraryCategoryController::class, 'categoryStats']);
+        Route::post('categories', [LibraryCategoryController::class, 'storeCategory']);
+        Route::get('categories/{category}', [LibraryCategoryController::class, 'showCategory']);
+        Route::post('categories/{category}/update', [LibraryCategoryController::class, 'updateCategory']);
+        Route::post('categories/{category}/delete', [LibraryCategoryController::class, 'deleteCategory']);
+
+        // Tags (multiple per book, popular tags, tag cloud)
+        Route::get('tags', [LibraryCategoryController::class, 'indexTags']);
+        Route::post('tags', [LibraryCategoryController::class, 'storeTag']);
+        Route::post('tags/{tag}/update', [LibraryCategoryController::class, 'updateTag']);
+        Route::post('tags/{tag}/delete', [LibraryCategoryController::class, 'deleteTag']);
+
+        // Shelves (Section → Row → Shelf → Position, capacity, Dewey auto suggestion, location label)
+        Route::get('shelves', [LibraryShelfController::class, 'indexShelves']);
+        Route::get('shelves/suggest', [LibraryShelfController::class, 'suggestShelf']);
+        Route::post('shelves', [LibraryShelfController::class, 'storeShelf']);
+        Route::get('shelves/{shelf}', [LibraryShelfController::class, 'showShelf']);
+        Route::post('shelves/{shelf}/update', [LibraryShelfController::class, 'updateShelf']);
+        Route::post('shelves/{shelf}/delete', [LibraryShelfController::class, 'deleteShelf']);
+        Route::get('shelves/{shelf}/label', [LibraryShelfController::class, 'shelfLabel']);
+        Route::get('dewey', [LibraryShelfController::class, 'deweyClasses']);
+
+        // Books (catalog, ISBN validation/Google Books auto-fill, uploads, bulk import)
+        Route::get('books', [LibraryBookController::class, 'indexBooks']);
+        Route::get('books/isbn/validate', [LibraryBookController::class, 'validateIsbn']);
+        Route::get('books/isbn/lookup', [LibraryBookController::class, 'lookupIsbn']);
+        Route::get('books/import-template', [LibraryBookController::class, 'importTemplate']);
+        Route::post('books/import', [LibraryBookController::class, 'importBooks']);
+        Route::post('books/cover-upload', [LibraryBookController::class, 'uploadCover']);
+        Route::post('books/toc-upload', [LibraryBookController::class, 'uploadTableOfContents']);
+        Route::post('books', [LibraryBookController::class, 'storeBook']);
+        Route::get('books/{book}', [LibraryBookController::class, 'showBook']);
+        Route::post('books/{book}/update', [LibraryBookController::class, 'updateBook']);
+        Route::post('books/{book}/delete', [LibraryBookController::class, 'deleteBook']);
+
+        // Copies (multiple copies per title, accession, status summary, history, misplaced)
+        Route::get('books/{book}/copies', [LibraryCopyController::class, 'indexCopies']);
+        Route::get('books/{book}/copies/summary', [LibraryCopyController::class, 'copySummary']);
+        Route::post('books/{book}/copies', [LibraryCopyController::class, 'storeCopy']);
+        Route::get('copies/misplaced', [LibraryCopyController::class, 'misplacedCopies']);
+        Route::get('copies/{copy}', [LibraryCopyController::class, 'showCopy']);
+        Route::post('copies/{copy}/update', [LibraryCopyController::class, 'updateCopy']);
+        Route::post('copies/{copy}/delete', [LibraryCopyController::class, 'deleteCopy']);
+        Route::get('copies/{copy}/history', [LibraryCopyController::class, 'copyHistory']);
+        Route::post('copies/{copy}/barcode', [LibraryCopyController::class, 'regenerateBarcode']);
+        Route::get('copies/{copy}/label', [LibraryCopyController::class, 'copyLabel']);
+        Route::get('copies/{copy}/qr', [LibraryCopyController::class, 'copyQr']);
+
+        // Bulk Labels & Scanner Integration (USB / Bluetooth / Mobile camera)
+        Route::post('labels/bulk', [LibraryCopyController::class, 'bulkLabels']);
+        Route::post('scan', [LibraryCopyController::class, 'scanLookup']);
+
+        // Import Batches (summary, error report, rollback)
+        Route::get('import-batches', [LibraryBookController::class, 'indexImportBatches']);
+        Route::get('import-batches/{batch}', [LibraryBookController::class, 'showImportBatch']);
+        Route::get('import-batches/{batch}/error-report', [LibraryBookController::class, 'importErrorReport']);
+        Route::post('import-batches/{batch}/rollback', [LibraryBookController::class, 'rollbackImportBatch']);
     });
 
     // ── Module 48: Notification & Alert Engine (Central Hub) ────────────
