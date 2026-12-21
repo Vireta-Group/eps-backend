@@ -866,6 +866,15 @@ class SettingsSeeder extends Seeder
                 'body_template' => 'নতুন {expense_type} খরচ ({expense_number}) অনুমোদনের জন্য অপেক্ষমাণ। খাত: {category}, পরিমাণ: {amount} টাকা, তারিখ: {expense_date}। অনুমোদনকারী: {approver_role}, সময়সীমা: {sla_due_at}। বিবরণ: {description}।',
                 'variables' => ['expense_number', 'expense_type', 'category', 'amount', 'expense_date', 'approver_role', 'sla_due_at', 'description'],
             ],
+            [
+                // Doc 12 (Accounting & Finance, Bank Management): Cheque bounced notification to payer
+                'event_key' => 'accounting.cheque.bounced',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'চেক বাউন্স নোটিফিকেশন',
+                'body_template' => 'আপনার প্রদানকৃত চেক #{cheque_number} (পরিমাণ: {amount} টাকা) {bank_name} ব্যাংকে বাউন্স হয়েছে। কারণ: {bounce_reason}। ব্যাংক চার্জ: {bank_charge} টাকা। তারিখ: {bounce_date}।',
+                'variables' => ['cheque_number', 'amount', 'payer_name', 'bank_name', 'bounce_reason', 'bank_charge', 'bounce_date'],
+            ],
         ];
 
         foreach ($templates as $template) {

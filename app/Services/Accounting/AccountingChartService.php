@@ -244,6 +244,9 @@ class AccountingChartService
             'salary_non_teaching' => ['group' => 'expense', 'account_code' => '5012', 'label' => 'Non-Teaching Staff Salary'],
             'salary_part_time' => ['group' => 'expense', 'account_code' => '5013', 'label' => 'Part-time Salary'],
             'salary_contract' => ['group' => 'expense', 'account_code' => '5014', 'label' => 'Contract Staff Payment'],
+
+            // Bank / Cashbook (Phase 3)
+            'miscellaneous_expense' => ['group' => 'expense', 'account_code' => '5019', 'label' => 'Miscellaneous Expense'],
         ];
     }
 

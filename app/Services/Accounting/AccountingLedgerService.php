@@ -4,6 +4,7 @@ namespace App\Services\Accounting;
 
 use App\Models\Account;
 use App\Models\AccountingAlert;
+use App\Models\AccountingDailyCashbook;
 use App\Models\AccountingSalaryExpense;
 use App\Models\AccountingVoucher;
 use App\Models\AccountingVoucherEntry;
@@ -165,6 +166,15 @@ class AccountingLedgerService
             }
         }
 
+        if (AccountingDailyCashbook::where('tenant_id', $tenantId)
+            ->whereDate('cashbook_date', $voucherDate)
+            ->where('status', AccountingDailyCashbook::STATUS_CLOSED)
+            ->exists()) {
+            throw ValidationException::withMessages([
+                'voucher_date' => "Cashbook day {$voucherDate} is closed/locked; no new voucher can be posted for this date.",
+            ]);
+        }
+
         $rawEntries = $data['entries'] ?? [];
         if (! is_array($rawEntries) || count($rawEntries) < 2) {
             throw ValidationException::withMessages(['entries' => 'At least two voucher entries (debit and credit) are required.']);
@@ -229,7 +239,7 @@ class AccountingLedgerService
             ]);
         }
 
-        return DB::transaction(function () use ($tenantId, $type, $voucherDate, $narration, $data, $referenceType, $referenceId, $referenceAction, $normalized, $totalDebit) {
+        $voucher = DB::transaction(function () use ($tenantId, $type, $voucherDate, $narration, $data, $referenceType, $referenceId, $referenceAction, $normalized, $totalDebit) {
             $voucher = AccountingVoucher::create([
                 'tenant_id' => $tenantId,
                 'voucher_number' => $this->nextVoucherNumber($tenantId, $type, $voucherDate),
@@ -264,6 +274,10 @@ class AccountingLedgerService
 
             return $voucher->load(['entries.account']);
         });
+
+        app(AccountingCashbookService::class)->safeCheckMinimumBalance($tenantId, $voucherDate);
+
+        return $voucher;
     }
 
     public function nextVoucherNumber(string $tenantId, string $type, string $date): string

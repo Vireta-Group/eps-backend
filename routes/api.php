@@ -94,6 +94,9 @@ use App\Http\Controllers\Api\AccountingIncomeController;
 use App\Http\Controllers\Api\AccountingExpenseController;
 use App\Http\Controllers\Api\AccountingVendorController;
 use App\Http\Controllers\Api\AccountingPettyCashController;
+use App\Http\Controllers\Api\AccountingBankController;
+use App\Http\Controllers\Api\AccountingChequeController;
+use App\Http\Controllers\Api\AccountingCashbookController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -1735,6 +1738,75 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('petty-cash/replenishments/{replenishment}/reject', [AccountingPettyCashController::class, 'rejectReplenishment'])->whereUuid('replenishment');
         Route::get('petty-cash/reconciliations', [AccountingPettyCashController::class, 'indexReconciliations']);
         Route::post('petty-cash/reconciliations', [AccountingPettyCashController::class, 'storeReconciliation']);
+
+        // Phase 3: Bank Management
+        Route::get('banks/dashboard', [AccountingBankController::class, 'dashboard']);
+        Route::get('banks', [AccountingBankController::class, 'indexBankAccounts']);
+        Route::post('banks', [AccountingBankController::class, 'storeBankAccount']);
+        Route::get('banks/{bankAccount}', [AccountingBankController::class, 'showBankAccount'])->whereUuid('bankAccount');
+        Route::put('banks/{bankAccount}', [AccountingBankController::class, 'updateBankAccount'])->whereUuid('bankAccount');
+        Route::delete('banks/{bankAccount}', [AccountingBankController::class, 'deleteBankAccount'])->whereUuid('bankAccount');
+        Route::get('bank-transactions', [AccountingBankController::class, 'indexTransactions']);
+        Route::post('bank-transactions', [AccountingBankController::class, 'storeTransaction']);
+        Route::get('bank-transactions/{transaction}', [AccountingBankController::class, 'showTransaction'])->whereUuid('transaction');
+        Route::put('bank-transactions/{transaction}', [AccountingBankController::class, 'updateTransaction'])->whereUuid('transaction');
+        Route::delete('bank-transactions/{transaction}', [AccountingBankController::class, 'deleteTransaction'])->whereUuid('transaction');
+        Route::post('bank-transactions/{transaction}/approve', [AccountingBankController::class, 'approveTransaction'])->whereUuid('transaction');
+        Route::post('bank-transactions/{transaction}/reverse', [AccountingBankController::class, 'reverseTransaction'])->whereUuid('transaction');
+        Route::get('bank-statements', [AccountingBankController::class, 'indexStatements']);
+        Route::post('bank-statements/import', [AccountingBankController::class, 'importStatement']);
+        Route::get('bank-statements/{statement}', [AccountingBankController::class, 'showStatement'])->whereUuid('statement');
+        Route::post('bank-statements/{statement}/auto-match', [AccountingBankController::class, 'autoMatchStatement'])->whereUuid('statement');
+        Route::post('bank-statement-lines/{line}/match', [AccountingBankController::class, 'matchStatementLine'])->whereUuid('line');
+        Route::post('bank-statement-lines/{line}/unmatch', [AccountingBankController::class, 'unmatchStatementLine'])->whereUuid('line');
+        Route::get('bank-reconciliations', [AccountingBankController::class, 'indexReconciliations']);
+        Route::get('bank-reconciliations/unreconciled-items', [AccountingBankController::class, 'unreconciledItems']);
+        Route::post('bank-reconciliations', [AccountingBankController::class, 'storeReconciliation']);
+        Route::get('bank-reconciliations/{reconciliation}', [AccountingBankController::class, 'showReconciliation'])->whereUuid('reconciliation');
+        Route::put('bank-reconciliations/{reconciliation}', [AccountingBankController::class, 'updateReconciliation'])->whereUuid('reconciliation');
+        Route::post('bank-reconciliations/{reconciliation}/sync-items', [AccountingBankController::class, 'syncReconciliationItems'])->whereUuid('reconciliation');
+        Route::post('bank-reconciliations/{reconciliation}/items', [AccountingBankController::class, 'addReconciliationItem'])->whereUuid('reconciliation');
+        Route::delete('bank-reconciliations/{reconciliation}/items/{item}', [AccountingBankController::class, 'deleteReconciliationItem'])->whereUuid('reconciliation')->whereUuid('item');
+        Route::post('bank-reconciliations/{reconciliation}/auto-match', [AccountingBankController::class, 'autoMatchReconciliation'])->whereUuid('reconciliation');
+        Route::post('bank-reconciliations/{reconciliation}/lock', [AccountingBankController::class, 'lockReconciliation'])->whereUuid('reconciliation');
+        Route::get('bank-reconciliations/{reconciliation}/report', [AccountingBankController::class, 'reconciliationReport'])->whereUuid('reconciliation');
+
+        // Phase 3: Cheque Management
+        Route::get('cheque-books', [AccountingChequeController::class, 'indexChequeBooks']);
+        Route::post('cheque-books', [AccountingChequeController::class, 'storeChequeBook']);
+        Route::get('cheque-books/{chequeBook}', [AccountingChequeController::class, 'showChequeBook'])->whereUuid('chequeBook');
+        Route::put('cheque-books/{chequeBook}', [AccountingChequeController::class, 'updateChequeBook'])->whereUuid('chequeBook');
+        Route::delete('cheque-books/{chequeBook}', [AccountingChequeController::class, 'deleteChequeBook'])->whereUuid('chequeBook');
+        Route::get('cheque-books/{chequeBook}/next-number', [AccountingChequeController::class, 'nextChequeNumber'])->whereUuid('chequeBook');
+        Route::get('cheque-issues', [AccountingChequeController::class, 'indexChequeIssues']);
+        Route::post('cheque-issues', [AccountingChequeController::class, 'storeChequeIssue']);
+        Route::get('cheque-issues/{chequeIssue}', [AccountingChequeController::class, 'showChequeIssue'])->whereUuid('chequeIssue');
+        Route::post('cheque-issues/{chequeIssue}/deliver', [AccountingChequeController::class, 'deliverChequeIssue'])->whereUuid('chequeIssue');
+        Route::post('cheque-issues/{chequeIssue}/clear', [AccountingChequeController::class, 'clearChequeIssue'])->whereUuid('chequeIssue');
+        Route::post('cheque-issues/{chequeIssue}/bounce', [AccountingChequeController::class, 'bounceChequeIssue'])->whereUuid('chequeIssue');
+        Route::post('cheque-issues/{chequeIssue}/cancel', [AccountingChequeController::class, 'cancelChequeIssue'])->whereUuid('chequeIssue');
+        Route::post('cheque-issues/{chequeIssue}/stale', [AccountingChequeController::class, 'staleChequeIssue'])->whereUuid('chequeIssue');
+        Route::post('cheque-issues/{chequeIssue}/recollect', [AccountingChequeController::class, 'recollectChequeIssue'])->whereUuid('chequeIssue');
+        Route::get('cheque-receipts', [AccountingChequeController::class, 'indexChequeReceipts']);
+        Route::post('cheque-receipts', [AccountingChequeController::class, 'storeChequeReceipt']);
+        Route::get('cheque-receipts/{chequeReceipt}', [AccountingChequeController::class, 'showChequeReceipt'])->whereUuid('chequeReceipt');
+        Route::put('cheque-receipts/{chequeReceipt}', [AccountingChequeController::class, 'updateChequeReceipt'])->whereUuid('chequeReceipt');
+        Route::post('cheque-receipts/{chequeReceipt}/deposit', [AccountingChequeController::class, 'depositChequeReceipt'])->whereUuid('chequeReceipt');
+        Route::post('cheque-receipts/{chequeReceipt}/clear', [AccountingChequeController::class, 'clearChequeReceipt'])->whereUuid('chequeReceipt');
+        Route::post('cheque-receipts/{chequeReceipt}/bounce', [AccountingChequeController::class, 'bounceChequeReceipt'])->whereUuid('chequeReceipt');
+        Route::post('cheque-receipts/{chequeReceipt}/recollect', [AccountingChequeController::class, 'recollectChequeReceipt'])->whereUuid('chequeReceipt');
+
+        // Phase 3: Daily Cashbook
+        Route::get('cashbook/settings', [AccountingCashbookController::class, 'getSettings']);
+        Route::put('cashbook/settings', [AccountingCashbookController::class, 'updateSettings']);
+        Route::get('cashbook/opening-balance', [AccountingCashbookController::class, 'openingBalance']);
+        Route::get('cashbook/days', [AccountingCashbookController::class, 'indexDays']);
+        Route::post('cashbook/days/start', [AccountingCashbookController::class, 'startDay']);
+        Route::get('cashbook/days/{day}', [AccountingCashbookController::class, 'showDay'])->whereUuid('day');
+        Route::get('cashbook/days/{day}/transactions', [AccountingCashbookController::class, 'dayTransactions'])->whereUuid('day');
+        Route::get('cashbook/days/{day}/balance-trend', [AccountingCashbookController::class, 'balanceTrend'])->whereUuid('day');
+        Route::post('cashbook/days/{day}/end', [AccountingCashbookController::class, 'endDay'])->whereUuid('day');
+        Route::get('cashbook/days/{day}/report', [AccountingCashbookController::class, 'dayReport'])->whereUuid('day');
     });
 
     // ── Module 48: Notification & Alert Engine (Central Hub) ────────────

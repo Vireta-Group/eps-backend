@@ -690,6 +690,16 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 12 (Accounting & Finance, Bank Management): Cheque bounced notification to payer
+                'rule_name' => 'Accounting Cheque Bounced - Payer',
+                'event_key' => 'accounting.cheque.bounced',
+                'channels' => ['push'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['accountant', 'school_admin', 'principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {
