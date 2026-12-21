@@ -85,6 +85,7 @@ class AccountingChartService
             ['3106', 'Restricted Fund (Other Restricted)', 'equity', '3000', 'Fund/Equity', 'Restricted Fund', null],
             ['3107', 'Development Fund', 'equity', '3000', 'Fund/Equity', 'Fund', null],
             ['3108', 'Reserve Fund', 'equity', '3000', 'Fund/Equity', 'Fund', null],
+            ['3199', 'Income Summary', 'equity', '3000', 'Fund/Equity', 'Closing', null],
 
             // ── Income (4000-4999) ──────────────────────────────────
             ['4000', 'Income', 'income', null, null, null, null],
@@ -113,6 +114,7 @@ class AccountingChartService
             ['4010', 'Bank Interest Income', 'income', '4000', 'Other Income', 'Bank Interest', null],
             ['4050', 'Event Income', 'income', '4000', 'Other Income', 'Event', null],
             ['4090', 'Other Income', 'income', '4000', 'Other Income', 'Other', null],
+            ['4095', 'Gain on Disposal of Fixed Assets', 'income', '4000', 'Other Income', 'Gain on Disposal', null],
 
             // ── Expense (5000-5999) ─────────────────────────────────
             ['5000', 'Expense', 'expense', null, null, null, null],
@@ -146,6 +148,7 @@ class AccountingChartService
             ['5017', 'Provident Fund Contribution', 'expense', '5000', 'Salary Expense', 'PF Contribution', null],
             ['5018', 'Gratuity Expense', 'expense', '5000', 'Salary Expense', 'Gratuity', null],
             ['5019', 'Miscellaneous Expense', 'expense', '5000', 'Administrative Expense', 'Miscellaneous', null],
+            ['5095', 'Loss on Disposal of Fixed Assets', 'expense', '5000', 'Administrative Expense', 'Loss on Disposal', null],
         ];
     }
 
@@ -247,6 +250,12 @@ class AccountingChartService
 
             // Bank / Cashbook (Phase 3)
             'miscellaneous_expense' => ['group' => 'expense', 'account_code' => '5019', 'label' => 'Miscellaneous Expense'],
+
+            // Final Accounts / Fixed Assets (Phase 4)
+            'income_summary' => ['group' => 'equity', 'account_code' => '3199', 'label' => 'Income Summary'],
+            'gain_on_disposal' => ['group' => 'income', 'account_code' => '4095', 'label' => 'Gain on Disposal of Fixed Assets'],
+            'loss_on_disposal' => ['group' => 'expense', 'account_code' => '5095', 'label' => 'Loss on Disposal of Fixed Assets'],
+            'accumulated_depreciation' => ['group' => 'asset', 'account_code' => '1290', 'label' => 'Accumulated Depreciation'],
         ];
     }
 

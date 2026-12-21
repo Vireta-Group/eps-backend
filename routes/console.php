@@ -65,6 +65,9 @@ Schedule::command('accounting:process-recurring-expenses')->dailyAt('05:50');
 // Module 12 (Accounting & Finance): expense approval SLA overdue + vendor payment overdue alerts
 Schedule::command('accounting:check-due-alerts')->dailyAt('06:00');
 
+// Module 12 (Accounting & Finance): monthly fixed asset depreciation posting + fully depreciated alerts
+Schedule::command('accounting:post-depreciation')->monthlyOn(1, '05:55');
+
 // Module 26 (System Settings): pending notification dispatch + webhook retries
 Schedule::command('settings:process-notifications')->everyMinute();
 Schedule::command('settings:process-webhook-retries')->everyMinute();

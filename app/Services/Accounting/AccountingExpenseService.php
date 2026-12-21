@@ -397,6 +397,8 @@ class AccountingExpenseService
 
         if (! $autoApprove) {
             $this->notifyApprover($expense);
+        } else {
+            app(AccountingBudgetService::class)->notifyBudgetUsage($expense);
         }
 
         if ($expenseType === AccountingExpense::TYPE_UTILITY) {
@@ -567,11 +569,17 @@ class AccountingExpenseService
             ? AccountingApprovalLevel::where('tenant_id', $expense->tenant_id)->where('id', $expense->approval_level_id)->first()
             : $this->resolveApprovalLevel($expense->tenant_id, (float) $expense->amount);
 
-        return DB::transaction(function () use ($expense, $userId, $remarks, $level) {
-            $updated = $this->applyApproval($expense, $userId ?: null, $remarks, $level?->level_order);
+        // Over-budget approval needs Principal/Admin authority or an approved budget exception.
+        app(AccountingBudgetService::class)->assertOverBudgetApproval($expense, $userId);
 
-            return $updated->fresh($this->expenseRelations());
+        $updated = DB::transaction(function () use ($expense, $userId, $remarks, $level) {
+            return $this->applyApproval($expense, $userId ?: null, $remarks, $level?->level_order);
         });
+
+        $fresh = $updated->fresh($this->expenseRelations());
+        app(AccountingBudgetService::class)->notifyBudgetUsage($fresh);
+
+        return $fresh;
     }
 
     public function rejectExpense(AccountingExpense $expense, ?string $userId, string $reason): AccountingExpense

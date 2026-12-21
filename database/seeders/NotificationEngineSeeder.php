@@ -700,6 +700,36 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 12 (Accounting & Finance 9): Budget 80% - Warning Notification (Department Head)
+                'rule_name' => 'Accounting Budget Warning 80% - Department Head',
+                'event_key' => 'accounting.budget.warning',
+                'channels' => ['push'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['department_head', 'accountant']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 12 (Accounting & Finance 9): Budget 90% - Alert (Department Head + Admin)
+                'rule_name' => 'Accounting Budget Alert 90% - Department Head and Admin',
+                'event_key' => 'accounting.budget.alert',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['department_head', 'accountant', 'school_admin']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 12 (Accounting & Finance 9): Budget 100%+ - Critical Alert (Admin + Principal)
+                'rule_name' => 'Accounting Budget Critical 100% - Admin and Principal',
+                'event_key' => 'accounting.budget.critical',
+                'channels' => ['sms', 'push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'tenant_admin']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {

@@ -875,6 +875,57 @@ class SettingsSeeder extends Seeder
                 'body_template' => 'আপনার প্রদানকৃত চেক #{cheque_number} (পরিমাণ: {amount} টাকা) {bank_name} ব্যাংকে বাউন্স হয়েছে। কারণ: {bounce_reason}। ব্যাংক চার্জ: {bank_charge} টাকা। তারিখ: {bounce_date}।',
                 'variables' => ['cheque_number', 'amount', 'payer_name', 'bank_name', 'bounce_reason', 'bank_charge', 'bounce_date'],
             ],
+            [
+                // Doc 12 (Accounting & Finance 9): Budget 80% warning to department head
+                'event_key' => 'accounting.budget.warning',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Budget Warning (80%)',
+                'body_template' => '{department} - {budget_title}: {account_name} ({account_code}) for {fiscal_year} ({month}) has reached {threshold}% warning level ({usage_percent}%). Budget {budget_amount}, Actual {actual_amount}. Please monitor spending.',
+                'variables' => ['budget_title', 'department', 'account_name', 'account_code', 'fiscal_year', 'month', 'budget_amount', 'actual_amount', 'usage_percent', 'threshold', 'variance', 'message'],
+            ],
+            [
+                // Doc 12 (Accounting & Finance 9): Budget 90% alert to department head + admin
+                'event_key' => 'accounting.budget.alert',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Budget Alert (90%)',
+                'body_template' => '{department} - {budget_title}: {account_name} ({account_code}) for {fiscal_year} ({month}) has reached {threshold}% alert level ({usage_percent}%). Budget {budget_amount}, Actual {actual_amount}. Keep spending under control.',
+                'variables' => ['budget_title', 'department', 'account_name', 'account_code', 'fiscal_year', 'month', 'budget_amount', 'actual_amount', 'usage_percent', 'threshold', 'variance', 'message'],
+            ],
+            [
+                'event_key' => 'accounting.budget.alert',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Budget Alert (90%) - {budget_title}',
+                'body_template' => '{department} - {budget_title}: {account_name} ({account_code}) for {fiscal_year} ({month}) has reached {threshold}% alert level ({usage_percent}%). Budget {budget_amount}, Actual {actual_amount}.',
+                'variables' => ['budget_title', 'department', 'account_name', 'account_code', 'fiscal_year', 'month', 'budget_amount', 'actual_amount', 'usage_percent', 'threshold', 'variance', 'message'],
+            ],
+            [
+                // Doc 12 (Accounting & Finance 9): Budget 100%+ critical alert to admin + principal
+                'event_key' => 'accounting.budget.critical',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Budget Critical Alert (100%+)',
+                'body_template' => '{department} - {budget_title}: {account_name} ({account_code}) for {fiscal_year} ({month}) has exceeded {threshold}% level ({usage_percent}%). Budget {budget_amount}, Actual {actual_amount}. Immediate action required.',
+                'variables' => ['budget_title', 'department', 'account_name', 'account_code', 'fiscal_year', 'month', 'budget_amount', 'actual_amount', 'usage_percent', 'threshold', 'variance', 'message'],
+            ],
+            [
+                'event_key' => 'accounting.budget.critical',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Budget Critical Alert',
+                'body_template' => '{budget_title} ({month}): {account_name} budget usage {usage_percent}% (Budget {budget_amount}, Actual {actual_amount}). Immediate action required.',
+                'variables' => ['budget_title', 'department', 'account_name', 'account_code', 'fiscal_year', 'month', 'budget_amount', 'actual_amount', 'usage_percent', 'threshold', 'variance', 'message'],
+            ],
+            [
+                'event_key' => 'accounting.budget.critical',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Budget Critical Alert (100%+) - {budget_title}',
+                'body_template' => '{department} - {budget_title}: {account_name} ({account_code}) for {fiscal_year} ({month}) has exceeded {threshold}% level ({usage_percent}%). Budget {budget_amount}, Actual {actual_amount}. Immediate management action is required.',
+                'variables' => ['budget_title', 'department', 'account_name', 'account_code', 'fiscal_year', 'month', 'budget_amount', 'actual_amount', 'usage_percent', 'threshold', 'variance', 'message'],
+            ],
         ];
 
         foreach ($templates as $template) {

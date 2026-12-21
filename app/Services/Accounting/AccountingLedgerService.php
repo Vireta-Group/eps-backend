@@ -5,9 +5,11 @@ namespace App\Services\Accounting;
 use App\Models\Account;
 use App\Models\AccountingAlert;
 use App\Models\AccountingDailyCashbook;
+use App\Models\AccountingMonthClosing;
 use App\Models\AccountingSalaryExpense;
 use App\Models\AccountingVoucher;
 use App\Models\AccountingVoucherEntry;
+use App\Models\AccountingYearClosing;
 use App\Models\AccountMapping;
 use App\Models\CanteenPosSale;
 use App\Models\CanteenPosSalePayment;
@@ -163,6 +165,30 @@ class AccountingLedgerService
                 ->first();
             if ($existing) {
                 return $existing->load(['entries.account']);
+            }
+        }
+
+        if (! (bool) ($data['bypass_period_lock'] ?? false)) {
+            $periodMonth = Carbon::parse($voucherDate)->format('Y-m');
+            $monthClosed = AccountingMonthClosing::where('tenant_id', $tenantId)
+                ->where('period_month', $periodMonth)
+                ->where('status', AccountingMonthClosing::STATUS_CLOSED)
+                ->exists();
+            if ($monthClosed) {
+                throw ValidationException::withMessages([
+                    'voucher_date' => "Accounting period {$periodMonth} is closed; no new voucher can be posted for this date.",
+                ]);
+            }
+
+            $yearClosed = AccountingYearClosing::where('tenant_id', $tenantId)
+                ->where('status', AccountingYearClosing::STATUS_CLOSED)
+                ->whereDate('period_start', '<=', $voucherDate)
+                ->whereDate('period_end', '>=', $voucherDate)
+                ->exists();
+            if ($yearClosed) {
+                throw ValidationException::withMessages([
+                    'voucher_date' => "Fiscal year of {$voucherDate} is closed; no new voucher can be posted for this date.",
+                ]);
             }
         }
 

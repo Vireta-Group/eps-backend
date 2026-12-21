@@ -97,6 +97,13 @@ use App\Http\Controllers\Api\AccountingPettyCashController;
 use App\Http\Controllers\Api\AccountingBankController;
 use App\Http\Controllers\Api\AccountingChequeController;
 use App\Http\Controllers\Api\AccountingCashbookController;
+use App\Http\Controllers\Api\AccountingMonthlyController;
+use App\Http\Controllers\Api\AccountingTrialBalanceController;
+use App\Http\Controllers\Api\AccountingAnnualController;
+use App\Http\Controllers\Api\AccountingBudgetController;
+use App\Http\Controllers\Api\AccountingFixedAssetController;
+use App\Http\Controllers\Api\AccountingAuditorController;
+use App\Http\Controllers\Api\AccountingReportController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -1807,6 +1814,135 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('cashbook/days/{day}/balance-trend', [AccountingCashbookController::class, 'balanceTrend'])->whereUuid('day');
         Route::post('cashbook/days/{day}/end', [AccountingCashbookController::class, 'endDay'])->whereUuid('day');
         Route::get('cashbook/days/{day}/report', [AccountingCashbookController::class, 'dayReport'])->whereUuid('day');
+
+        // Phase 4: Monthly Accounts
+        Route::get('monthly/income-statement', [AccountingMonthlyController::class, 'incomeStatement']);
+        Route::get('monthly/comparative', [AccountingMonthlyController::class, 'comparative']);
+        Route::get('monthly/expense-summary', [AccountingMonthlyController::class, 'expenseSummary']);
+        Route::get('monthly/checklist', [AccountingMonthlyController::class, 'checklist']);
+        Route::post('monthly/close', [AccountingMonthlyController::class, 'close']);
+        Route::get('monthly/closings', [AccountingMonthlyController::class, 'closings']);
+        Route::get('monthly/closings/{closing}/logs', [AccountingMonthlyController::class, 'closingLogs'])->whereUuid('closing');
+        Route::post('monthly/closings/{closing}/reopen', [AccountingMonthlyController::class, 'reopen'])->whereUuid('closing');
+        Route::get('monthly/closings/{closing}', [AccountingMonthlyController::class, 'showClosing'])->whereUuid('closing');
+
+        // Phase 4: Trial Balance
+        Route::get('trial-balance', [AccountingTrialBalanceController::class, 'index']);
+        Route::get('trial-balance/comparative', [AccountingTrialBalanceController::class, 'comparative']);
+        Route::get('trial-balance/errors', [AccountingTrialBalanceController::class, 'errors']);
+
+        // Phase 4: Annual Final Accounts
+        Route::get('annual/income-statement', [AccountingAnnualController::class, 'incomeStatement']);
+        Route::get('annual/balance-sheet', [AccountingAnnualController::class, 'balanceSheet']);
+        Route::get('annual/cash-flow', [AccountingAnnualController::class, 'cashFlow']);
+        Route::get('annual/checklist', [AccountingAnnualController::class, 'checklist']);
+        Route::post('annual/close', [AccountingAnnualController::class, 'close']);
+        Route::get('annual/closings', [AccountingAnnualController::class, 'closings']);
+        Route::get('annual/closings/{closing}/audit-package', [AccountingAnnualController::class, 'auditPackage'])->whereUuid('closing');
+        Route::get('annual/closings/{closing}', [AccountingAnnualController::class, 'showClosing'])->whereUuid('closing');
+
+        // Phase 4: Budget Management
+        Route::get('budgets', [AccountingBudgetController::class, 'index']);
+        Route::post('budgets', [AccountingBudgetController::class, 'store']);
+        Route::get('budgets/summary', [AccountingBudgetController::class, 'summary']);
+        Route::get('budgets/calendar', [AccountingBudgetController::class, 'calendar']);
+        Route::get('budgets/budget-vs-actual', [AccountingBudgetController::class, 'budgetVsActual']);
+        Route::post('budgets/check-alerts', [AccountingBudgetController::class, 'checkAlerts']);
+        Route::get('budgets/revisions', [AccountingBudgetController::class, 'revisions']);
+        Route::post('budgets/revisions/{revision}/approve', [AccountingBudgetController::class, 'approveRevision'])->whereUuid('revision');
+        Route::post('budgets/revisions/{revision}/reject', [AccountingBudgetController::class, 'rejectRevision'])->whereUuid('revision');
+        Route::get('budgets/exceptions', [AccountingBudgetController::class, 'exceptions']);
+        Route::post('budgets/exceptions', [AccountingBudgetController::class, 'storeException']);
+        Route::post('budgets/exceptions/{exception}/approve', [AccountingBudgetController::class, 'approveException'])->whereUuid('exception');
+        Route::post('budgets/exceptions/{exception}/reject', [AccountingBudgetController::class, 'rejectException'])->whereUuid('exception');
+        Route::post('budgets/{budget}/consolidate', [AccountingBudgetController::class, 'consolidate'])->whereUuid('budget');
+        Route::post('budgets/{budget}/approve', [AccountingBudgetController::class, 'approve'])->whereUuid('budget');
+        Route::post('budgets/{budget}/reject', [AccountingBudgetController::class, 'reject'])->whereUuid('budget');
+        Route::get('budgets/{budget}/snapshot', [AccountingBudgetController::class, 'snapshot'])->whereUuid('budget');
+        Route::get('budgets/{budget}/calendar', [AccountingBudgetController::class, 'budgetCalendar'])->whereUuid('budget');
+        Route::post('budgets/{budget}/revisions', [AccountingBudgetController::class, 'requestRevision'])->whereUuid('budget');
+        Route::get('budgets/{budget}', [AccountingBudgetController::class, 'show'])->whereUuid('budget');
+        Route::put('budgets/{budget}', [AccountingBudgetController::class, 'update'])->whereUuid('budget');
+        Route::delete('budgets/{budget}', [AccountingBudgetController::class, 'destroy'])->whereUuid('budget');
+
+        // Phase 4: Fixed Asset Management
+        Route::get('asset-categories', [AccountingFixedAssetController::class, 'indexCategories']);
+        Route::post('asset-categories', [AccountingFixedAssetController::class, 'storeCategory']);
+        Route::get('asset-categories/{category}', [AccountingFixedAssetController::class, 'showCategory'])->whereUuid('category');
+        Route::put('asset-categories/{category}', [AccountingFixedAssetController::class, 'updateCategory'])->whereUuid('category');
+        Route::delete('asset-categories/{category}', [AccountingFixedAssetController::class, 'destroyCategory'])->whereUuid('category');
+        Route::get('assets', [AccountingFixedAssetController::class, 'indexAssets']);
+        Route::post('assets', [AccountingFixedAssetController::class, 'storeAsset']);
+        Route::get('assets/next-code', [AccountingFixedAssetController::class, 'nextCode']);
+        Route::get('assets/summary', [AccountingFixedAssetController::class, 'summary']);
+        Route::get('assets/schedule', [AccountingFixedAssetController::class, 'schedule']);
+        Route::get('assets/fully-depreciated', [AccountingFixedAssetController::class, 'fullyDepreciated']);
+        Route::get('assets/lost-report', [AccountingFixedAssetController::class, 'lostReport']);
+        Route::post('assets/depreciation/post', [AccountingFixedAssetController::class, 'postDepreciation']);
+        Route::get('depreciation', [AccountingFixedAssetController::class, 'indexDepreciation']);
+        Route::get('assets/{asset}/label', [AccountingFixedAssetController::class, 'label'])->whereUuid('asset');
+        Route::get('assets/{asset}/depreciation-preview', [AccountingFixedAssetController::class, 'depreciationPreview'])->whereUuid('asset');
+        Route::get('assets/{asset}/depreciation-history', [AccountingFixedAssetController::class, 'depreciationHistory'])->whereUuid('asset');
+        Route::post('assets/{asset}/disposals', [AccountingFixedAssetController::class, 'storeDisposal'])->whereUuid('asset');
+        Route::post('assets/{asset}/transfers', [AccountingFixedAssetController::class, 'storeTransfer'])->whereUuid('asset');
+        Route::post('assets/{asset}/checkouts', [AccountingFixedAssetController::class, 'storeCheckout'])->whereUuid('asset');
+        Route::get('assets/{asset}', [AccountingFixedAssetController::class, 'showAsset'])->whereUuid('asset');
+        Route::put('assets/{asset}', [AccountingFixedAssetController::class, 'updateAsset'])->whereUuid('asset');
+        Route::delete('assets/{asset}', [AccountingFixedAssetController::class, 'destroyAsset'])->whereUuid('asset');
+        Route::get('disposals', [AccountingFixedAssetController::class, 'indexDisposals']);
+        Route::get('disposals/{disposal}', [AccountingFixedAssetController::class, 'showDisposal'])->whereUuid('disposal');
+        Route::post('disposals/{disposal}/approve', [AccountingFixedAssetController::class, 'approveDisposal'])->whereUuid('disposal');
+        Route::post('disposals/{disposal}/reject', [AccountingFixedAssetController::class, 'rejectDisposal'])->whereUuid('disposal');
+        Route::get('transfers', [AccountingFixedAssetController::class, 'indexTransfers']);
+        Route::get('transfers/{transfer}', [AccountingFixedAssetController::class, 'showTransfer'])->whereUuid('transfer');
+        Route::post('transfers/{transfer}/approve', [AccountingFixedAssetController::class, 'approveTransfer'])->whereUuid('transfer');
+        Route::post('transfers/{transfer}/reject', [AccountingFixedAssetController::class, 'rejectTransfer'])->whereUuid('transfer');
+        Route::get('checkouts', [AccountingFixedAssetController::class, 'indexCheckouts']);
+        Route::post('checkouts/{checkout}/checkin', [AccountingFixedAssetController::class, 'checkin'])->whereUuid('checkout');
+        Route::get('audits', [AccountingFixedAssetController::class, 'indexAudits']);
+        Route::post('audits', [AccountingFixedAssetController::class, 'storeAudit']);
+        Route::get('audits/{audit}', [AccountingFixedAssetController::class, 'showAudit'])->whereUuid('audit');
+        Route::post('audits/{audit}/scan', [AccountingFixedAssetController::class, 'scanAuditItem'])->whereUuid('audit');
+        Route::get('audits/{audit}/report', [AccountingFixedAssetController::class, 'auditReport'])->whereUuid('audit');
+        Route::post('audits/{audit}/complete', [AccountingFixedAssetController::class, 'completeAudit'])->whereUuid('audit');
+
+        // Phase 4: Auditor Access (admin)
+        Route::get('auditor-accesses', [AccountingAuditorController::class, 'indexAccesses']);
+        Route::post('auditor-accesses', [AccountingAuditorController::class, 'storeAccess']);
+        Route::post('auditor-accesses/{access}/revoke', [AccountingAuditorController::class, 'revokeAccess'])->whereUuid('access');
+        Route::get('auditor-accesses/{access}/activity', [AccountingAuditorController::class, 'accessActivity'])->whereUuid('access');
+        Route::get('auditor-accesses/{access}/notes', [AccountingAuditorController::class, 'accessNotes'])->whereUuid('access');
+        Route::get('auditor-accesses/{access}', [AccountingAuditorController::class, 'showAccess'])->whereUuid('access');
+
+        // Phase 4: Auditor Portal (read-only)
+        Route::get('auditor/me', [AccountingAuditorController::class, 'me']);
+        Route::get('auditor/income-statement', [AccountingAuditorController::class, 'incomeStatement']);
+        Route::get('auditor/balance-sheet', [AccountingAuditorController::class, 'balanceSheet']);
+        Route::get('auditor/cash-flow', [AccountingAuditorController::class, 'cashFlow']);
+        Route::get('auditor/trial-balance', [AccountingAuditorController::class, 'trialBalance']);
+        Route::get('auditor/vouchers', [AccountingAuditorController::class, 'vouchers']);
+        Route::get('auditor/vouchers/{voucher}', [AccountingAuditorController::class, 'showVoucher'])->whereUuid('voucher');
+        Route::get('auditor/bank-statements', [AccountingAuditorController::class, 'bankStatements']);
+        Route::get('auditor/supporting-documents', [AccountingAuditorController::class, 'supportingDocuments']);
+        Route::get('auditor/notes', [AccountingAuditorController::class, 'notes']);
+        Route::post('auditor/notes', [AccountingAuditorController::class, 'storeNote']);
+
+        // Phase 4: Reporting & Analytics
+        Route::get('reports/dashboard', [AccountingReportController::class, 'dashboard']);
+        Route::get('reports/daily-cashbook', [AccountingReportController::class, 'dailyCashbook']);
+        Route::get('reports/weekly-summary', [AccountingReportController::class, 'weeklySummary']);
+        Route::get('reports/monthly-profit-loss', [AccountingReportController::class, 'monthlyProfitLoss']);
+        Route::get('reports/monthly-balance-sheet', [AccountingReportController::class, 'monthlyBalanceSheet']);
+        Route::get('reports/cash-flow', [AccountingReportController::class, 'cashFlow']);
+        Route::get('reports/budget-vs-actual', [AccountingReportController::class, 'budgetVsActual']);
+        Route::get('reports/trial-balance', [AccountingReportController::class, 'trialBalance']);
+        Route::get('reports/vendor-aging', [AccountingReportController::class, 'vendorAging']);
+        Route::get('reports/bank-reconciliations', [AccountingReportController::class, 'bankReconciliations']);
+        Route::get('reports/bank-reconciliations/{reconciliation}', [AccountingReportController::class, 'bankReconciliationStatement'])->whereUuid('reconciliation');
+        Route::get('reports/executive-summary', [AccountingReportController::class, 'executiveSummary']);
+        Route::get('reports/department-cost', [AccountingReportController::class, 'departmentCost']);
+        Route::get('reports/yoy-comparison', [AccountingReportController::class, 'yoyComparison']);
+        Route::get('reports/kpi-dashboard', [AccountingReportController::class, 'kpiDashboard']);
     });
 
     // ── Module 48: Notification & Alert Engine (Central Hub) ────────────
