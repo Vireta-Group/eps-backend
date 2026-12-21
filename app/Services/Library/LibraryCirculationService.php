@@ -26,6 +26,8 @@ class LibraryCirculationService
 
     public const EVENT_RESERVATION_AVAILABLE = 'library.reservation.available';
 
+    public const EVENT_RESERVATION_CONFIRMED = 'library.reservation.confirmed';
+
     public const EVENT_OVERDUE = 'library.overdue';
 
     public const EVENT_DUE = 'library.due';
@@ -618,7 +620,28 @@ class LibraryCirculationService
 
         $this->promoteReservations($book->id, $settings);
 
-        return $reservation->fresh(['book', 'member', 'copy']);
+        $reservation = $reservation->fresh(['book', 'member', 'copy']);
+
+        if ($reservation->status === LibraryReservation::STATUS_WAITING) {
+            $maxDue = LibraryIssue::where('tenant_id', $member->tenant_id)
+                ->where('book_id', $book->id)
+                ->where('status', LibraryIssue::STATUS_ISSUED)
+                ->max('due_date');
+            $estimated = $maxDue
+                ? Carbon::parse($maxDue)->startOfDay()
+                    ->addDays(max(0, (int) $reservation->queue_position - 1) * 14)
+                    ->toDateString()
+                : null;
+
+            $this->members->notifyMember($member, self::EVENT_RESERVATION_CONFIRMED, [
+                'book_title' => $book->displayTitle(),
+                'resource_title' => $book->displayTitle(),
+                'queue_position' => (int) $reservation->queue_position,
+                'estimated_available_date' => $estimated ?? now()->toDateString(),
+            ]);
+        }
+
+        return $reservation;
     }
 
     /**

@@ -188,6 +188,21 @@ class LibraryMember extends Model
         return $this->hasMany(LibraryLostBook::class, 'member_id')->orderByDesc('reported_at');
     }
 
+    public function readingLists(): HasMany
+    {
+        return $this->hasMany(LibraryReadingList::class, 'member_id')->orderByDesc('created_at');
+    }
+
+    public function bookReviews(): HasMany
+    {
+        return $this->hasMany(LibraryBookReview::class, 'member_id')->orderByDesc('created_at');
+    }
+
+    public function searchHistories(): HasMany
+    {
+        return $this->hasMany(LibrarySearchHistory::class, 'member_id')->orderByDesc('created_at');
+    }
+
     public function displayName(): string
     {
         return $this->name_bn ?: ($this->name_en ?: $this->member_id);

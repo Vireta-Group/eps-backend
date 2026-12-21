@@ -790,6 +790,23 @@ class SettingsSeeder extends Seeder
                 'variables' => ['member_name', 'book_title', 'expires_at'],
             ],
             [
+                // Doc 11 (Library): Reservation confirmation — queue position + estimated available date
+                'event_key' => 'library.reservation.confirmed',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{member_name}, "{book_title}" রিজার্ভেশন নিশ্চিত হয়েছে। আপনার Queue Position: {queue_position}। আনুমানিক পাওয়ার তারিখ: {estimated_available_date}।',
+                'variables' => ['member_name', 'book_title', 'queue_position', 'estimated_available_date'],
+            ],
+            [
+                'event_key' => 'library.reservation.confirmed',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Reservation Confirmed',
+                'body_template' => '"{book_title}" বইটির জন্য আপনার Reservation নিশ্চিত হয়েছে। Queue Position: {queue_position}। আনুমানিক পাওয়ার তারিখ: {estimated_available_date}। কপি পাওয়া গেলে জানিয়ে দেওয়া হবে।',
+                'variables' => ['member_name', 'book_title', 'queue_position', 'estimated_available_date'],
+            ],
+            [
                 // Doc 11 (Library): Daily overdue notification (max 7 days)
                 'event_key' => 'library.overdue',
                 'channel' => 'sms',

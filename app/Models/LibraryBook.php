@@ -109,6 +109,36 @@ class LibraryBook extends Model
         return $this->hasMany(LibraryBookCopy::class, 'book_id');
     }
 
+    public function issues(): HasMany
+    {
+        return $this->hasMany(LibraryIssue::class, 'book_id');
+    }
+
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(LibraryReservation::class, 'book_id');
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(LibraryBookReview::class, 'book_id')->orderByDesc('created_at');
+    }
+
+    public function weedingRecommendations(): HasMany
+    {
+        return $this->hasMany(LibraryWeedingRecommendation::class, 'book_id');
+    }
+
+    public function purchaseRecommendations(): HasMany
+    {
+        return $this->hasMany(LibraryPurchaseRecommendation::class, 'book_id');
+    }
+
+    public function readingListItems(): HasMany
+    {
+        return $this->hasMany(LibraryReadingListItem::class, 'book_id');
+    }
+
     public function displayTitle(): string
     {
         return $this->title_en ?: ($this->title_bn ?: 'Untitled');

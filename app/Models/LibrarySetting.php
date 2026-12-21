@@ -33,6 +33,10 @@ class LibrarySetting extends Model
         'reservation_reminder_hours',
         'waive_librarian_max_amount',
         'lost_processing_fee',
+        'depreciation_rate_percent',
+        'low_stock_threshold',
+        'weeding_no_issue_years',
+        'opac_public_enabled',
         'updated_by',
     ];
 
@@ -54,6 +58,10 @@ class LibrarySetting extends Model
             'reservation_reminder_hours' => 'integer',
             'waive_librarian_max_amount' => 'decimal:2',
             'lost_processing_fee' => 'decimal:2',
+            'depreciation_rate_percent' => 'decimal:2',
+            'low_stock_threshold' => 'integer',
+            'weeding_no_issue_years' => 'integer',
+            'opac_public_enabled' => 'boolean',
         ];
     }
 
@@ -89,6 +97,10 @@ class LibrarySetting extends Model
         'reservation_reminder_hours' => 24,
         'waive_librarian_max_amount' => null,
         'lost_processing_fee' => 0,
+        'depreciation_rate_percent' => 10,
+        'low_stock_threshold' => 2,
+        'weeding_no_issue_years' => 5,
+        'opac_public_enabled' => true,
     ];
 
     public static function forTenant(string $tenantId): self

@@ -82,6 +82,12 @@ use App\Http\Controllers\Api\LibraryPolicyController;
 use App\Http\Controllers\Api\LibraryCardController;
 use App\Http\Controllers\Api\LibraryCirculationController;
 use App\Http\Controllers\Api\LibraryFineController;
+use App\Http\Controllers\Api\LibraryInventoryController;
+use App\Http\Controllers\Api\LibraryAssetController;
+use App\Http\Controllers\Api\LibraryOpacController;
+use App\Http\Controllers\Api\LibraryMemberActivityController;
+use App\Http\Controllers\Api\LibraryReportController;
+use App\Http\Controllers\Api\LibraryPublicOpacController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -1471,6 +1477,104 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('damage-disputes/{dispute}/review', [LibraryFineController::class, 'reviewDamageDispute'])->whereUuid('dispute');
 
         Route::get('members/{member}/fine-statement', [LibraryFineController::class, 'memberStatement'])->whereUuid('member');
+
+        // ── Phase 4: Inventory Management (Stock Verification, Weeding, Withdrawal, Purchase, Asset Valuation) ──
+        Route::prefix('inventory')->group(function () {
+            // Stock Verification
+            Route::get('stock-verifications', [LibraryInventoryController::class, 'indexVerifications']);
+            Route::get('stock-verifications/schedule', [LibraryInventoryController::class, 'verificationSchedule']);
+            Route::post('stock-verifications', [LibraryInventoryController::class, 'storeVerification']);
+            Route::get('stock-verifications/{verification}', [LibraryInventoryController::class, 'showVerification'])->whereUuid('verification');
+            Route::post('stock-verifications/{verification}/start', [LibraryInventoryController::class, 'startVerification'])->whereUuid('verification');
+            Route::post('stock-verifications/{verification}/scan', [LibraryInventoryController::class, 'scanVerification'])->whereUuid('verification');
+            Route::post('stock-verifications/{verification}/complete', [LibraryInventoryController::class, 'completeVerification'])->whereUuid('verification');
+            Route::get('stock-verifications/{verification}/discrepancy-report', [LibraryInventoryController::class, 'verificationDiscrepancyReport'])->whereUuid('verification');
+            Route::post('stock-verifications/{verification}/archive', [LibraryInventoryController::class, 'archiveVerification'])->whereUuid('verification');
+            Route::post('stock-verifications/{verification}/items/{item}/resolve', [LibraryInventoryController::class, 'resolveVerificationItem'])->whereUuid('verification')->whereUuid('item');
+
+            // Weeding
+            Route::get('weeding', [LibraryInventoryController::class, 'indexWeeding']);
+            Route::post('weeding/generate', [LibraryInventoryController::class, 'generateWeeding']);
+            Route::get('weeding/{recommendation}', [LibraryInventoryController::class, 'showWeeding'])->whereUuid('recommendation');
+            Route::post('weeding/{recommendation}/review', [LibraryInventoryController::class, 'reviewWeeding'])->whereUuid('recommendation');
+
+            // Withdrawal / Disposal
+            Route::get('withdrawals', [LibraryInventoryController::class, 'indexWithdrawals']);
+            Route::get('withdrawals/archive', [LibraryInventoryController::class, 'withdrawalArchive']);
+            Route::post('withdrawals', [LibraryInventoryController::class, 'storeWithdrawal']);
+            Route::get('withdrawals/{withdrawal}', [LibraryInventoryController::class, 'showWithdrawal'])->whereUuid('withdrawal');
+            Route::post('withdrawals/{withdrawal}/record-income', [LibraryInventoryController::class, 'recordDisposalIncome'])->whereUuid('withdrawal');
+
+            // Purchase Recommendations
+            Route::get('purchase-recommendations', [LibraryInventoryController::class, 'indexPurchaseRecommendations']);
+            Route::get('purchase-recommendations/report', [LibraryInventoryController::class, 'purchaseRecommendationReport']);
+            Route::post('purchase-recommendations/generate', [LibraryInventoryController::class, 'generatePurchaseRecommendations']);
+            Route::post('purchase-recommendations', [LibraryInventoryController::class, 'storePurchaseRecommendation']);
+            Route::get('purchase-recommendations/{recommendation}', [LibraryInventoryController::class, 'showPurchaseRecommendation'])->whereUuid('recommendation');
+            Route::post('purchase-recommendations/{recommendation}/dismiss', [LibraryInventoryController::class, 'dismissRecommendation'])->whereUuid('recommendation');
+
+            // Purchase Requests
+            Route::get('purchase-requests', [LibraryInventoryController::class, 'indexPurchaseRequests']);
+            Route::post('purchase-requests', [LibraryInventoryController::class, 'storePurchaseRequest']);
+            Route::get('purchase-requests/{purchaseRequest}', [LibraryInventoryController::class, 'showPurchaseRequest'])->whereUuid('purchaseRequest');
+            Route::post('purchase-requests/{purchaseRequest}/approve', [LibraryInventoryController::class, 'approvePurchaseRequest'])->whereUuid('purchaseRequest');
+            Route::post('purchase-requests/{purchaseRequest}/reject', [LibraryInventoryController::class, 'rejectPurchaseRequest'])->whereUuid('purchaseRequest');
+            Route::post('purchase-requests/{purchaseRequest}/receive', [LibraryInventoryController::class, 'receivePurchaseRequest'])->whereUuid('purchaseRequest');
+        });
+
+        // Asset Valuation / Depreciation / Annual Asset Report
+        Route::prefix('assets')->group(function () {
+            Route::get('valuation', [LibraryAssetController::class, 'valuation']);
+            Route::get('depreciation', [LibraryAssetController::class, 'depreciation']);
+            Route::get('annual-report', [LibraryAssetController::class, 'annualReport']);
+            Route::get('annual-records', [LibraryAssetController::class, 'indexAnnualRecords']);
+            Route::post('annual-records', [LibraryAssetController::class, 'generateAnnualRecord']);
+            Route::get('annual-records/{record}', [LibraryAssetController::class, 'showAnnualRecord'])->whereUuid('record');
+            Route::post('annual-records/{record}/mark-recorded', [LibraryAssetController::class, 'markAnnualRecordRecorded'])->whereUuid('record');
+        });
+
+        // ── Phase 4: OPAC (Online Public Access Catalog) ──
+        Route::prefix('opac')->group(function () {
+            Route::get('search', [LibraryOpacController::class, 'search']);
+            Route::get('suggest', [LibraryOpacController::class, 'suggest']);
+            Route::get('popular-searches', [LibraryOpacController::class, 'popularSearches']);
+            Route::get('search-history', [LibraryOpacController::class, 'searchHistory']);
+
+            Route::get('books/{book}', [LibraryOpacController::class, 'showBook'])->whereUuid('book');
+            Route::get('books/{book}/reviews', [LibraryOpacController::class, 'listReviews'])->whereUuid('book');
+            Route::post('books/{book}/reviews', [LibraryOpacController::class, 'upsertReview'])->whereUuid('book');
+            Route::get('books/{book}/similar', [LibraryOpacController::class, 'similarBooks'])->whereUuid('book');
+            Route::get('books/{book}/reservation-info', [LibraryOpacController::class, 'reservationInfo'])->whereUuid('book');
+            Route::post('books/{book}/reserve', [LibraryOpacController::class, 'reserveBook'])->whereUuid('book');
+            Route::post('reservations/{reservation}/cancel', [LibraryOpacController::class, 'cancelReservation'])->whereUuid('reservation');
+
+            // Reading Lists
+            Route::get('reading-lists', [LibraryOpacController::class, 'indexReadingLists']);
+            Route::post('reading-lists', [LibraryOpacController::class, 'storeReadingList']);
+            Route::get('reading-lists/{list}', [LibraryOpacController::class, 'showReadingList'])->whereUuid('list');
+            Route::post('reading-lists/{list}/update', [LibraryOpacController::class, 'updateReadingList'])->whereUuid('list');
+            Route::delete('reading-lists/{list}', [LibraryOpacController::class, 'deleteReadingList'])->whereUuid('list');
+            Route::post('reading-lists/{list}/books', [LibraryOpacController::class, 'addBookToList'])->whereUuid('list');
+            Route::delete('reading-lists/{list}/books/{book}', [LibraryOpacController::class, 'removeBookFromList'])->whereUuid('list')->whereUuid('book');
+
+            // Reading Statistics, Achievement Badges, Borrowing History & Member Fine Dashboard
+            Route::get('reading-stats', [LibraryMemberActivityController::class, 'readingStats']);
+            Route::get('badges', [LibraryMemberActivityController::class, 'badges']);
+            Route::post('badges', [LibraryMemberActivityController::class, 'storeBadge']);
+            Route::delete('badges/{badge}', [LibraryMemberActivityController::class, 'deleteBadge'])->whereUuid('badge');
+            Route::get('borrowing-history', [LibraryMemberActivityController::class, 'borrowingHistory']);
+            Route::get('borrowing-history/export', [LibraryMemberActivityController::class, 'borrowingHistoryExport']);
+            Route::get('fines', [LibraryMemberActivityController::class, 'fines']);
+        });
+
+        // ── Phase 4: Reporting & Analytics ──
+        Route::prefix('reports')->group(function () {
+            Route::get('circulation', [LibraryReportController::class, 'circulation']);
+            Route::get('collection', [LibraryReportController::class, 'collection']);
+            Route::get('members', [LibraryReportController::class, 'members']);
+            Route::get('financial', [LibraryReportController::class, 'financial']);
+            Route::get('usage', [LibraryReportController::class, 'usage']);
+        });
     });
 
     // ── Module 48: Notification & Alert Engine (Central Hub) ────────────
@@ -1499,6 +1603,17 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/unsubscribes/{unsubscribe}/resubscribe', [NotificationEngineController::class, 'resubscribe'])->whereUuid('unsubscribe');
     });
 
+});
+
+// Module 11: Public OPAC (School Website) — tenant slug/UUID দিয়ে resolve হয়,
+// LibrarySetting::opac_public_enabled true হলে guest users search/detail দেখতে পারবে
+Route::prefix('public/library/{tenant}/opac')->group(function () {
+    Route::get('search', [LibraryPublicOpacController::class, 'search']);
+    Route::get('suggest', [LibraryPublicOpacController::class, 'suggest']);
+    Route::get('popular-searches', [LibraryPublicOpacController::class, 'popularSearches']);
+    Route::get('books/{book}', [LibraryPublicOpacController::class, 'showBook'])->whereUuid('book');
+    Route::get('books/{book}/reviews', [LibraryPublicOpacController::class, 'bookReviews'])->whereUuid('book');
+    Route::get('books/{book}/similar', [LibraryPublicOpacController::class, 'similarBooks'])->whereUuid('book');
 });
 
 // Third-party API key gateway — X-Api-Key header দিয়ে authenticate হয়,

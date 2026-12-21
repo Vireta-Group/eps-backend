@@ -50,6 +50,10 @@ class LibrarySettingController extends Controller
             'reservation_reminder_hours' => ['sometimes', 'integer', 'min:1', 'max:720'],
             'waive_librarian_max_amount' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:1000000'],
             'lost_processing_fee' => ['sometimes', 'numeric', 'min:0', 'max:100000'],
+            'depreciation_rate_percent' => ['sometimes', 'numeric', 'min:0', 'max:100'],
+            'low_stock_threshold' => ['sometimes', 'integer', 'min:0', 'max:1000'],
+            'weeding_no_issue_years' => ['sometimes', 'integer', 'min:1', 'max:50'],
+            'opac_public_enabled' => ['sometimes', 'boolean'],
         ]);
 
         $settings->update($validated + ['updated_by' => $request->user()->id]);

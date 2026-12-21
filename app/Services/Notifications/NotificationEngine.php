@@ -40,6 +40,7 @@ class NotificationEngine
         ['event_key' => 'library.book.issued', 'label' => 'Library - Book Issued', 'channels' => ['sms', 'push']],
         ['event_key' => 'library.book.renewed', 'label' => 'Library - Book Renewed', 'channels' => ['sms', 'push']],
         ['event_key' => 'library.reservation.available', 'label' => 'Library - Reserved Book Available', 'channels' => ['sms', 'push']],
+        ['event_key' => 'library.reservation.confirmed', 'label' => 'Library - Reservation Confirmed (Queue)', 'channels' => ['sms', 'push']],
         ['event_key' => 'library.overdue', 'label' => 'Library - Overdue Book Reminder', 'channels' => ['sms', 'push']],
         ['event_key' => 'library.overdue.admin', 'label' => 'Library - Overdue Admin Alert (7 Days)', 'channels' => ['push', 'email']],
         ['event_key' => 'library.overdue.parent', 'label' => 'Library - Overdue Parent Alert (14 Days)', 'channels' => ['sms', 'push']],

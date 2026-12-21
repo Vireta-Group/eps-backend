@@ -141,6 +141,15 @@ class NotificationEngineSeeder extends Seeder
                 'quiet_hours' => ['enabled' => false],
             ],
             [
+                'rule_name' => 'Library Reservation Confirmed',
+                'event_key' => 'library.reservation.confirmed',
+                'channels' => ['sms', 'push'],
+                'audience' => ['type' => 'students'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
                 'rule_name' => 'Library Overdue Book Reminder',
                 'event_key' => 'library.overdue',
                 'channels' => ['sms', 'push'],
