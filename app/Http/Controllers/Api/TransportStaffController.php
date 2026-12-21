@@ -13,6 +13,7 @@ use App\Models\TransportTrip;
 use App\Models\User;
 use App\Models\VehicleRouteAssignment;
 use App\Services\Notifications\NotificationEngine;
+use App\Services\Accounting\AccountingLedgerService;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -360,6 +361,9 @@ class TransportStaffController extends Controller
             'payment_method' => $validated['payment_method'],
             'payment_reference' => $validated['payment_reference'] ?? null,
         ]);
+
+        $payslip->refresh();
+        app(AccountingLedgerService::class)->safeRecordDriverPayslipPayment($payslip);
 
         return response()->json([
             'status' => 'success',

@@ -222,6 +222,28 @@ class AccountingChartService
             'fee_advance' => ['group' => 'liability', 'account_code' => '2104', 'label' => 'Student Fee Advance'],
             'retained_surplus' => ['group' => 'equity', 'account_code' => '3102', 'label' => 'Retained Surplus'],
             'opening_capital' => ['group' => 'equity', 'account_code' => '3101', 'label' => 'Opening Capital/Fund'],
+
+            // Expense Management (Phase 2 — salary, utility, maintenance, petty cash)
+            'pf_contribution_expense' => ['group' => 'expense', 'account_code' => '5017', 'label' => 'Provident Fund Contribution'],
+            'pf_payable' => ['group' => 'liability', 'account_code' => '2203', 'label' => 'Provident Fund Payable'],
+            'other_payable' => ['group' => 'liability', 'account_code' => '2109', 'label' => 'Other Payable'],
+            'petty_cash' => ['group' => 'asset', 'account_code' => '1112', 'label' => 'Petty Cash Fund'],
+            'legal_expense' => ['group' => 'expense', 'account_code' => '5016', 'label' => 'Legal & Professional Fee'],
+            'utility_electricity' => ['group' => 'expense', 'account_code' => '5021', 'label' => 'Electricity Bill'],
+            'utility_water' => ['group' => 'expense', 'account_code' => '5022', 'label' => 'Water Bill'],
+            'utility_gas' => ['group' => 'expense', 'account_code' => '5023', 'label' => 'Gas Bill'],
+            'utility_internet' => ['group' => 'expense', 'account_code' => '5024', 'label' => 'Internet Bill'],
+            'utility_phone' => ['group' => 'expense', 'account_code' => '5025', 'label' => 'Phone Bill'],
+            'maintenance_building' => ['group' => 'expense', 'account_code' => '5041', 'label' => 'Building Maintenance'],
+            'maintenance_equipment' => ['group' => 'expense', 'account_code' => '5042', 'label' => 'Equipment Repair'],
+            'maintenance_vehicle' => ['group' => 'expense', 'account_code' => '5043', 'label' => 'Vehicle Maintenance'],
+            'maintenance_it' => ['group' => 'expense', 'account_code' => '5044', 'label' => 'Computer & IT Maintenance'],
+            'maintenance_furniture' => ['group' => 'expense', 'account_code' => '5045', 'label' => 'Furniture Repair'],
+            'maintenance_plumbing_electrical' => ['group' => 'expense', 'account_code' => '5046', 'label' => 'Plumbing & Electrical'],
+            'salary_teaching' => ['group' => 'expense', 'account_code' => '5011', 'label' => 'Teaching Staff Salary'],
+            'salary_non_teaching' => ['group' => 'expense', 'account_code' => '5012', 'label' => 'Non-Teaching Staff Salary'],
+            'salary_part_time' => ['group' => 'expense', 'account_code' => '5013', 'label' => 'Part-time Salary'],
+            'salary_contract' => ['group' => 'expense', 'account_code' => '5014', 'label' => 'Contract Staff Payment'],
         ];
     }
 

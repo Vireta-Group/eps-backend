@@ -8,6 +8,7 @@ use App\Models\Teacher;
 use App\Models\TeacherPayslip;
 use App\Models\TeacherSalary;
 use App\Services\TeacherAttendanceService;
+use App\Services\Accounting\AccountingLedgerService;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -411,6 +412,9 @@ class SalaryController extends Controller
             'transaction_id' => $validated['transaction_id'] ?? null,
             'remarks' => $validated['remarks'] ?? null,
         ]);
+
+        $payslip->refresh();
+        app(AccountingLedgerService::class)->safeRecordTeacherPayslipPayment($payslip);
 
         return response()->json([
             'status' => 'success',

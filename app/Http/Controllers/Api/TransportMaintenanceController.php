@@ -8,6 +8,7 @@ use App\Models\Vehicle;
 use App\Models\VehicleMaintenanceRecord;
 use App\Models\VehicleMaintenanceSchedule;
 use App\Models\VehicleStatusLog;
+use App\Services\Accounting\AccountingExpenseService;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -288,6 +289,16 @@ class TransportMaintenanceController extends Controller
                 }
             }
         });
+
+        try {
+            app(AccountingExpenseService::class)->safeLinkVehicleMaintenance($record->fresh());
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Vehicle maintenance accounting link failed', [
+                'tenant_id' => $record->tenant_id,
+                'maintenance_record_id' => $record->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         return response()->json([
             'status' => 'success',

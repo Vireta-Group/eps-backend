@@ -857,6 +857,15 @@ class SettingsSeeder extends Seeder
                 'body_template' => '{student_name} এর "{book_title}" বইটি {overdue_days} দিন Overdue। জরিমানা: {fine_amount} টাকা। অনুগ্রহ করে দ্রুত ফেরত দিন।',
                 'variables' => ['student_name', 'book_title', 'due_date', 'overdue_days', 'fine_amount'],
             ],
+            [
+                // Doc 12 (Accounting & Finance §3): Expense approval flow — push notification to approver
+                'event_key' => 'accounting.expense.approval_requested',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'খরচ অনুমোদনের অনুরোধ',
+                'body_template' => 'নতুন {expense_type} খরচ ({expense_number}) অনুমোদনের জন্য অপেক্ষমাণ। খাত: {category}, পরিমাণ: {amount} টাকা, তারিখ: {expense_date}। অনুমোদনকারী: {approver_role}, সময়সীমা: {sla_due_at}। বিবরণ: {description}।',
+                'variables' => ['expense_number', 'expense_type', 'category', 'amount', 'expense_date', 'approver_role', 'sla_due_at', 'description'],
+            ],
         ];
 
         foreach ($templates as $template) {

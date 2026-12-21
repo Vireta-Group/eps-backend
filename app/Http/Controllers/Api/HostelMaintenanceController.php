@@ -11,6 +11,7 @@ use App\Models\HostelRoom;
 use App\Models\HostelRoomInspection;
 use App\Models\HostelMaintenanceSchedule;
 use App\Services\Notifications\NotificationEngine;
+use App\Services\Accounting\AccountingExpenseService;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -216,6 +217,16 @@ class HostelMaintenanceController extends Controller
 
             return $cost;
         });
+
+        try {
+            app(AccountingExpenseService::class)->safeLinkHostelRepairCost($cost);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Hostel repair accounting link failed', [
+                'tenant_id' => $tenant->id,
+                'repair_cost_id' => $cost->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         return response()->json([
             'status' => 'success',

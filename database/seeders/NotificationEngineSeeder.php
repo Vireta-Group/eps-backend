@@ -680,6 +680,16 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 12 (Accounting & Finance §3): Expense approval workflow — push notification to approver
+                'rule_name' => 'Accounting Expense Approval Requested — Approver',
+                'event_key' => 'accounting.expense.approval_requested',
+                'channels' => ['push'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['accountant', 'school_admin', 'principal', 'managing_committee']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {

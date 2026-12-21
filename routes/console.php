@@ -59,6 +59,12 @@ Schedule::command('library:refresh-recommendations')->monthlyOn(1, '05:30');
 // Module 12 (Accounting & Finance): process due recurring incomes (auto-post or reminder)
 Schedule::command('accounting:process-recurring')->dailyAt('05:45');
 
+// Module 12 (Accounting & Finance): process due recurring expenses (auto-post or due alert)
+Schedule::command('accounting:process-recurring-expenses')->dailyAt('05:50');
+
+// Module 12 (Accounting & Finance): expense approval SLA overdue + vendor payment overdue alerts
+Schedule::command('accounting:check-due-alerts')->dailyAt('06:00');
+
 // Module 26 (System Settings): pending notification dispatch + webhook retries
 Schedule::command('settings:process-notifications')->everyMinute();
 Schedule::command('settings:process-webhook-retries')->everyMinute();

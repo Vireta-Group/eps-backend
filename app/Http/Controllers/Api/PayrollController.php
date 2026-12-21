@@ -9,6 +9,7 @@ use App\Models\TaxSlab;
 use App\Models\Employee;
 use App\Models\Teacher;
 use App\Services\Payroll\PayrollService;
+use App\Services\Accounting\AccountingLedgerService;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -104,6 +105,9 @@ class PayrollController extends Controller
             'status' => 'locked',
             'locked_at' => now(),
         ]);
+
+        $process->refresh();
+        app(AccountingLedgerService::class)->safeRecordPayrollProcessAccrual($process);
 
         return response()->json([
             'status' => 'success',

@@ -4,6 +4,7 @@ namespace App\Services\Accounting;
 
 use App\Models\Account;
 use App\Models\AccountingAlert;
+use App\Models\AccountingSalaryExpense;
 use App\Models\AccountingVoucher;
 use App\Models\AccountingVoucherEntry;
 use App\Models\AccountMapping;
@@ -11,10 +12,15 @@ use App\Models\CanteenPosSale;
 use App\Models\CanteenPosSalePayment;
 use App\Models\CanteenVendorRentInvoice;
 use App\Models\CanteenVendorRevenueShare;
+use App\Models\DriverPayslip;
+use App\Models\Employee;
 use App\Models\FeePayment;
 use App\Models\FeeRefund;
 use App\Models\HostelDepositRefund;
 use App\Models\HostelSecurityDeposit;
+use App\Models\PayrollProcess;
+use App\Models\Teacher;
+use App\Models\TeacherPayslip;
 use App\Models\TransportCharterTrip;
 use App\Models\TransportRentInvoice;
 use Carbon\Carbon;
@@ -902,5 +908,478 @@ class AccountingLedgerService
                 'prepared_by' => $refund->paid_by ?? $refund->created_by,
             ]);
         });
+    }
+
+    // ── Salary hooks (Expense Management — auto salary recording) ───
+
+    public function safeRecordPayrollProcessAccrual(PayrollProcess $process): ?AccountingVoucher
+    {
+        return $this->safeForTenant($process->tenant_id, function () use ($process) {
+            $process->loadMissing('entries');
+            $entries = $process->entries;
+            if ($entries->isEmpty()) {
+                return null;
+            }
+
+            $tenantId = $process->tenant_id;
+            $expenseDate = Carbon::parse($process->locked_at ?? $process->processed_at ?? now())->toDateString();
+
+            $byStaffType = [];
+            $salaryRows = [];
+            $totalGross = 0.0;
+            $totalPf = 0.0;
+            $totalTax = 0.0;
+            $totalOther = 0.0;
+            $totalNet = 0.0;
+
+            foreach ($entries as $entry) {
+                $gross = round((float) $entry->gross_salary, 2);
+                if ($gross <= 0) {
+                    continue;
+                }
+
+                $deductions = is_array($entry->deductions) ? $entry->deductions : [];
+                $pf = round((float) ($deductions['PF'] ?? $deductions['PF_CONTRIBUTION'] ?? $deductions['provident_fund'] ?? $deductions['Provident Fund'] ?? 0), 2);
+                $pf = round(min(max($pf, 0), $gross), 2);
+                $tax = round(max((float) $entry->tax_amount, 0), 2);
+                $totalDeductions = round((float) $entry->total_deductions, 2);
+                $other = round(max($totalDeductions - $pf - $tax, 0), 2);
+                $net = round((float) $entry->net_salary, 2);
+
+                $staffType = $this->resolveSalaryStaffType($tenantId, (string) $entry->staff_type, $entry->staff_id);
+                $department = $this->resolveSalaryDepartment($tenantId, (string) $entry->staff_type, $entry->staff_id);
+
+                $byStaffType[$staffType] = round(($byStaffType[$staffType] ?? 0) + max($gross - $pf, 0), 2);
+                $totalGross += $gross;
+                $totalPf += $pf;
+                $totalTax += $tax;
+                $totalOther += $other;
+                $totalNet += $net;
+
+                $salaryRows[] = [
+                    'staff_type' => $staffType,
+                    'staff_id' => $entry->staff_id,
+                    'department' => $department,
+                    'gross_amount' => $gross,
+                    'pf_amount' => $pf,
+                    'tax_amount' => $tax,
+                    'other_deductions' => $other,
+                    'net_amount' => $net,
+                ];
+            }
+
+            $totalGross = round($totalGross, 2);
+            $totalPf = round($totalPf, 2);
+            $totalTax = round($totalTax, 2);
+            $totalOther = round($totalOther, 2);
+            $totalNet = round($totalNet, 2);
+            if ($totalGross <= 0) {
+                return null;
+            }
+
+            $this->rebalanceSalaryCredits($totalGross, $totalNet, $totalPf, $totalTax, $totalOther);
+
+            $voucherEntries = [];
+            foreach ($byStaffType as $staffType => $amount) {
+                if ($amount <= 0) {
+                    continue;
+                }
+                $mappingKey = match ($staffType) {
+                    AccountingSalaryExpense::STAFF_PART_TIME => 'salary_part_time',
+                    AccountingSalaryExpense::STAFF_CONTRACT => 'salary_contract',
+                    AccountingSalaryExpense::STAFF_NON_TEACHING => 'salary_non_teaching',
+                    default => 'salary_teaching',
+                };
+                $account = $this->resolveAccount($tenantId, $mappingKey, 'expense');
+                $voucherEntries[] = [
+                    'account_id' => $account->id,
+                    'debit' => round($amount, 2),
+                    'credit' => 0,
+                    'description' => 'Salary accrual - '.str_replace('_', ' ', $staffType).' staff',
+                ];
+            }
+
+            if ($totalPf > 0) {
+                $pfExpense = $this->resolveAccount($tenantId, 'pf_contribution_expense', 'expense');
+                $voucherEntries[] = [
+                    'account_id' => $pfExpense->id,
+                    'debit' => $totalPf,
+                    'credit' => 0,
+                    'description' => 'Employer PF contribution - payroll '.$process->month.'/'.$process->year,
+                ];
+            }
+
+            $this->appendSalaryCreditEntries(
+                $voucherEntries,
+                $tenantId,
+                $totalNet,
+                $totalPf,
+                $totalTax,
+                $totalOther,
+                'payroll '.$process->month.'/'.$process->year
+            );
+
+            if (count($voucherEntries) < 2) {
+                return null;
+            }
+
+            $voucher = $this->postVoucher([
+                'tenant_id' => $tenantId,
+                'voucher_type' => AccountingVoucher::TYPE_JOURNAL,
+                'voucher_date' => $expenseDate,
+                'narration' => 'Salary accrual - payroll '.$process->month.'/'.$process->year,
+                'module' => 'payroll',
+                'reference_type' => 'payroll_process',
+                'reference_id' => $process->id,
+                'reference_action' => 'accrue',
+                'entries' => $voucherEntries,
+                'created_by' => $process->processed_by,
+                'prepared_by' => $process->processed_by,
+            ]);
+
+            foreach ($salaryRows as $row) {
+                AccountingSalaryExpense::updateOrCreate(
+                    [
+                        'tenant_id' => $tenantId,
+                        'source_type' => 'payroll_process',
+                        'source_id' => $process->id,
+                        'staff_id' => $row['staff_id'],
+                    ],
+                    $row + [
+                        'expense_date' => $expenseDate,
+                        'voucher_id' => $voucher->id,
+                    ]
+                );
+            }
+
+            return $voucher;
+        });
+    }
+
+    public function safeRecordTeacherPayslipPayment(TeacherPayslip $payslip): ?AccountingVoucher
+    {
+        return $this->safeForTenant($payslip->tenant_id, function () use ($payslip) {
+            $tenantId = $payslip->tenant_id;
+            $gross = round((float) $payslip->gross_pay, 2);
+            if ($gross <= 0) {
+                return null;
+            }
+
+            $teacher = Teacher::where('tenant_id', $tenantId)->where('id', $payslip->teacher_id)->first();
+            $deductions = is_array($payslip->deductions) ? $payslip->deductions : [];
+            $pf = round(min(max((float) ($deductions['provident_fund'] ?? 0), 0), $gross), 2);
+            $tax = round(max((float) ($deductions['tax'] ?? 0), 0), 2);
+            $totalDeductions = round((float) $payslip->total_deductions, 2);
+            $other = round(max($totalDeductions - $pf - $tax, 0), 2);
+            $net = round((float) $payslip->net_pay, 2);
+
+            $this->rebalanceSalaryCredits($gross, $net, $pf, $tax, $other);
+
+            $staffType = $this->resolveSalaryStaffType($tenantId, 'teacher', $payslip->teacher_id, $teacher?->employment_type);
+            $categoryKey = match ($staffType) {
+                AccountingSalaryExpense::STAFF_PART_TIME => 'salary_part_time',
+                AccountingSalaryExpense::STAFF_CONTRACT => 'salary_contract',
+                default => 'salary_teaching',
+            };
+
+            $expenseDate = Carbon::parse($payslip->payment_date ?? now())->toDateString();
+            $periodLabel = $payslip->month.'/'.$payslip->year;
+            $voucherEntries = [];
+
+            $expenseAmount = round($gross - $pf, 2);
+            if ($expenseAmount > 0) {
+                $expenseAccount = $this->resolveAccount($tenantId, $categoryKey, 'expense');
+                $voucherEntries[] = [
+                    'account_id' => $expenseAccount->id,
+                    'debit' => $expenseAmount,
+                    'credit' => 0,
+                    'description' => 'Teacher salary - '.$periodLabel,
+                ];
+            }
+            if ($pf > 0) {
+                $pfExpense = $this->resolveAccount($tenantId, 'pf_contribution_expense', 'expense');
+                $voucherEntries[] = [
+                    'account_id' => $pfExpense->id,
+                    'debit' => $pf,
+                    'credit' => 0,
+                    'description' => 'Provident fund contribution - '.$periodLabel,
+                ];
+            }
+
+            $this->appendSalaryCreditEntries($voucherEntries, $tenantId, $net, $pf, $tax, $other, $periodLabel);
+
+            if (count($voucherEntries) < 2) {
+                return null;
+            }
+
+            $accrual = $this->postVoucher([
+                'tenant_id' => $tenantId,
+                'voucher_type' => AccountingVoucher::TYPE_JOURNAL,
+                'voucher_date' => $expenseDate,
+                'narration' => 'Teacher salary accrual - '.$periodLabel,
+                'module' => 'salary',
+                'reference_type' => 'teacher_payslip',
+                'reference_id' => $payslip->id,
+                'reference_action' => 'accrue',
+                'entries' => $voucherEntries,
+                'created_by' => $payslip->created_by,
+                'prepared_by' => $payslip->created_by,
+            ]);
+
+            $paymentVoucher = null;
+            if ($net > 0) {
+                $salaryPayable = $this->resolveAccount($tenantId, 'salary_payable', 'liability');
+                $deposit = $this->depositAccountFor($tenantId, $payslip->payment_method);
+                $paymentVoucher = $this->postVoucher([
+                    'tenant_id' => $tenantId,
+                    'voucher_type' => AccountingVoucher::TYPE_PAYMENT,
+                    'voucher_date' => $expenseDate,
+                    'narration' => 'Teacher salary payment - '.$periodLabel,
+                    'module' => 'salary',
+                    'reference_type' => 'teacher_payslip',
+                    'reference_id' => $payslip->id,
+                    'reference_action' => 'pay',
+                    'entries' => [
+                        [
+                            'account_id' => $salaryPayable->id,
+                            'debit' => $net,
+                            'credit' => 0,
+                            'description' => 'Salary payable settled - '.$periodLabel,
+                        ],
+                        [
+                            'account_id' => $deposit->id,
+                            'debit' => 0,
+                            'credit' => $net,
+                            'description' => 'Salary paid via '.($payslip->payment_method ?: 'cash'),
+                        ],
+                    ],
+                    'created_by' => $payslip->created_by,
+                    'prepared_by' => $payslip->created_by,
+                ]);
+            }
+
+            AccountingSalaryExpense::updateOrCreate(
+                [
+                    'tenant_id' => $tenantId,
+                    'source_type' => 'teacher_payslip',
+                    'source_id' => $payslip->id,
+                    'staff_id' => $payslip->teacher_id,
+                ],
+                [
+                    'staff_type' => $staffType,
+                    'department' => $teacher?->department,
+                    'gross_amount' => $gross,
+                    'pf_amount' => $pf,
+                    'tax_amount' => $tax,
+                    'other_deductions' => $other,
+                    'net_amount' => $net,
+                    'expense_date' => $expenseDate,
+                    'paid_date' => $expenseDate,
+                    'voucher_id' => $accrual->id,
+                    'payment_voucher_id' => $paymentVoucher?->id,
+                ]
+            );
+
+            return $paymentVoucher ?? $accrual;
+        });
+    }
+
+    public function safeRecordDriverPayslipPayment(DriverPayslip $payslip): ?AccountingVoucher
+    {
+        return $this->safeForTenant($payslip->tenant_id, function () use ($payslip) {
+            $tenantId = $payslip->tenant_id;
+            $gross = round((float) $payslip->gross_salary, 2);
+            if ($gross <= 0) {
+                return null;
+            }
+
+            $totalDeductions = round((float) $payslip->total_deductions, 2);
+            $pf = 0.0;
+            $tax = 0.0;
+            $other = round(max($totalDeductions, 0), 2);
+            $net = round((float) $payslip->net_salary, 2);
+            $this->rebalanceSalaryCredits($gross, $net, $pf, $tax, $other);
+
+            $expenseDate = Carbon::parse($payslip->paid_at ?? now())->toDateString();
+            $periodLabel = $payslip->payslip_month.'/'.$payslip->payslip_year;
+            $voucherEntries = [];
+
+            $expenseAccount = $this->resolveAccount($tenantId, 'salary_non_teaching', 'expense');
+            $voucherEntries[] = [
+                'account_id' => $expenseAccount->id,
+                'debit' => $gross,
+                'credit' => 0,
+                'description' => 'Driver salary - '.($payslip->payslip_number ?: $periodLabel),
+            ];
+
+            $this->appendSalaryCreditEntries($voucherEntries, $tenantId, $net, $pf, $tax, $other, $periodLabel);
+
+            if (count($voucherEntries) < 2) {
+                return null;
+            }
+
+            $accrual = $this->postVoucher([
+                'tenant_id' => $tenantId,
+                'voucher_type' => AccountingVoucher::TYPE_JOURNAL,
+                'voucher_date' => $expenseDate,
+                'narration' => 'Driver salary accrual - '.($payslip->payslip_number ?: $periodLabel),
+                'module' => 'transport',
+                'reference_type' => 'driver_payslip',
+                'reference_id' => $payslip->id,
+                'reference_action' => 'accrue',
+                'entries' => $voucherEntries,
+                'created_by' => $payslip->paid_by ?? $payslip->created_by,
+                'prepared_by' => $payslip->paid_by ?? $payslip->created_by,
+            ]);
+
+            $paymentVoucher = null;
+            if ($net > 0) {
+                $salaryPayable = $this->resolveAccount($tenantId, 'salary_payable', 'liability');
+                $deposit = $this->depositAccountFor($tenantId, $payslip->payment_method);
+                $paymentVoucher = $this->postVoucher([
+                    'tenant_id' => $tenantId,
+                    'voucher_type' => AccountingVoucher::TYPE_PAYMENT,
+                    'voucher_date' => $expenseDate,
+                    'narration' => 'Driver salary payment - '.($payslip->payslip_number ?: $periodLabel),
+                    'module' => 'transport',
+                    'reference_type' => 'driver_payslip',
+                    'reference_id' => $payslip->id,
+                    'reference_action' => 'pay',
+                    'entries' => [
+                        [
+                            'account_id' => $salaryPayable->id,
+                            'debit' => $net,
+                            'credit' => 0,
+                            'description' => 'Salary payable settled - '.$periodLabel,
+                        ],
+                        [
+                            'account_id' => $deposit->id,
+                            'debit' => 0,
+                            'credit' => $net,
+                            'description' => 'Salary paid via '.($payslip->payment_method ?: 'cash'),
+                        ],
+                    ],
+                    'created_by' => $payslip->paid_by ?? $payslip->created_by,
+                    'prepared_by' => $payslip->paid_by ?? $payslip->created_by,
+                ]);
+            }
+
+            AccountingSalaryExpense::updateOrCreate(
+                [
+                    'tenant_id' => $tenantId,
+                    'source_type' => 'driver_payslip',
+                    'source_id' => $payslip->id,
+                    'staff_id' => $payslip->driver_id,
+                ],
+                [
+                    'staff_type' => AccountingSalaryExpense::STAFF_NON_TEACHING,
+                    'department' => 'Transport',
+                    'gross_amount' => $gross,
+                    'pf_amount' => $pf,
+                    'tax_amount' => $tax,
+                    'other_deductions' => $other,
+                    'net_amount' => $net,
+                    'expense_date' => $expenseDate,
+                    'paid_date' => $expenseDate,
+                    'voucher_id' => $accrual->id,
+                    'payment_voucher_id' => $paymentVoucher?->id,
+                ]
+            );
+
+            return $paymentVoucher ?? $accrual;
+        });
+    }
+
+    /**
+     * Clip/rebalance salary credit components so their total always equals gross.
+     */
+    private function rebalanceSalaryCredits(float $gross, float &$net, float &$pf, float &$tax, float &$other): void
+    {
+        $gross = round(max($gross, 0), 2);
+        $pf = round(min(max($pf, 0), $gross), 2);
+        $remaining = round($gross - $pf, 2);
+        $tax = round(min(max($tax, 0), $remaining), 2);
+        $remaining = round($remaining - $tax, 2);
+        $other = round(min(max($other, 0), $remaining), 2);
+        $remaining = round($remaining - $other, 2);
+        $net = round(min(max($net, 0), $remaining), 2);
+        $remaining = round($remaining - $net, 2);
+
+        if ($remaining > 0) {
+            $other = round($other + $remaining, 2);
+        }
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $voucherEntries
+     */
+    private function appendSalaryCreditEntries(
+        array &$voucherEntries,
+        string $tenantId,
+        float $net,
+        float $pf,
+        float $tax,
+        float $other,
+        string $periodLabel
+    ): void {
+        $creditLines = [
+            ['key' => 'salary_payable', 'amount' => $net, 'label' => 'Net salary payable'],
+            ['key' => 'pf_payable', 'amount' => $pf, 'label' => 'PF payable'],
+            ['key' => 'tax_payable', 'amount' => $tax, 'label' => 'Salary tax (TDS) payable'],
+            ['key' => 'other_payable', 'amount' => $other, 'label' => 'Other salary deductions payable'],
+        ];
+
+        foreach ($creditLines as $line) {
+            if ($line['amount'] <= 0) {
+                continue;
+            }
+            $account = $this->resolveAccount($tenantId, $line['key'], 'liability');
+            $voucherEntries[] = [
+                'account_id' => $account->id,
+                'debit' => 0,
+                'credit' => round($line['amount'], 2),
+                'description' => $line['label'].' - '.$periodLabel,
+            ];
+        }
+    }
+
+    private function resolveSalaryStaffType(string $tenantId, string $staffType, ?string $staffId, ?string $employmentType = null): string
+    {
+        $employment = strtolower(trim((string) $employmentType));
+        if ($employment === '' && $staffId) {
+            if ($staffType === 'teacher') {
+                $employment = strtolower(trim((string) Teacher::where('tenant_id', $tenantId)->where('id', $staffId)->value('employment_type')));
+            } elseif ($staffType === 'employee') {
+                $employment = strtolower(trim((string) Employee::where('tenant_id', $tenantId)->where('id', $staffId)->value('employment_type')));
+            }
+        }
+
+        if (str_contains($employment, 'part')) {
+            return AccountingSalaryExpense::STAFF_PART_TIME;
+        }
+        if (str_contains($employment, 'contract')) {
+            return AccountingSalaryExpense::STAFF_CONTRACT;
+        }
+
+        return $staffType === 'teacher'
+            ? AccountingSalaryExpense::STAFF_TEACHING
+            : AccountingSalaryExpense::STAFF_NON_TEACHING;
+    }
+
+    private function resolveSalaryDepartment(string $tenantId, string $staffType, ?string $staffId): ?string
+    {
+        if (! $staffId) {
+            return null;
+        }
+
+        if ($staffType === 'teacher') {
+            $department = Teacher::where('tenant_id', $tenantId)->where('id', $staffId)->value('department');
+
+            return $department !== null && $department !== '' ? (string) $department : null;
+        }
+
+        $employee = Employee::with('department:id,name_en')->where('tenant_id', $tenantId)->where('id', $staffId)->first();
+
+        return $employee?->department?->name_en;
     }
 }
