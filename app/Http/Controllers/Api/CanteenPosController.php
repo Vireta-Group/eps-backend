@@ -16,6 +16,7 @@ use App\Models\CanteenWallet;
 use App\Models\CanteenWalletLimit;
 use App\Models\CanteenWalletTransaction;
 use App\Models\Student;
+use App\Services\Accounting\AccountingLedgerService;
 use App\Services\Notifications\NotificationEngine;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
@@ -27,7 +28,7 @@ use Illuminate\Validation\Rule;
 #[Group('Canteen Management')]
 class CanteenPosController extends Controller
 {
-    public function __construct(protected NotificationEngine $notifications) {}
+    public function __construct(protected NotificationEngine $notifications, protected AccountingLedgerService $ledger) {}
 
     private const MEAL_WINDOWS = [
         'breakfast' => ['07:00', '10:00'],
@@ -368,6 +369,8 @@ class CanteenPosController extends Controller
             return $sale;
         });
 
+        $this->ledger->safeRecordCanteenSale($sale->fresh());
+
         // ── Post-payment side effects ──
         $walletPayments = collect($payments)->where('method', 'wallet');
 
@@ -416,6 +419,7 @@ class CanteenPosController extends Controller
         }
 
         $sale->update(['status' => CanteenPosSale::STATUS_CANCELLED]);
+        $this->ledger->safeReverseCanteenSale($sale->fresh(), 'cancel', 'Sale cancelled', $request->user()->id);
 
         return response()->json([
             'status' => 'success',
@@ -476,6 +480,8 @@ class CanteenPosController extends Controller
 
             $sale->update(['status' => CanteenPosSale::STATUS_VOIDED]);
         });
+
+        $this->ledger->safeReverseCanteenSale($sale->fresh(), 'void', $validated['reason'], $request->user()->id);
 
         return response()->json([
             'status' => 'success',

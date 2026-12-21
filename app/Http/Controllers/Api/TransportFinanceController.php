@@ -14,6 +14,7 @@ use App\Models\TransportTrip;
 use App\Models\Vehicle;
 use App\Models\VehicleDepreciationSetting;
 use App\Models\VehicleRentContract;
+use App\Services\Accounting\AccountingLedgerService;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,10 @@ use Illuminate\Validation\Rule;
 #[Group('Transport Management', description: 'Vehicles, drivers, routes, trips, fuel, maintenance, and transport finance.', weight: 80)]
 class TransportFinanceController extends Controller
 {
+    public function __construct(protected AccountingLedgerService $ledger)
+    {
+    }
+
     // ── Section 6: Charter Trip Income ────────────────────────────
 
     public function indexCharterTrips(Request $request): JsonResponse
@@ -177,10 +182,13 @@ class TransportFinanceController extends Controller
             'payment_status' => $paidTotal >= $agreed ? 'paid' : ($paidTotal > 0 ? 'partial' : 'unpaid'),
         ]);
 
+        $charter = $charter->fresh();
+        $this->ledger->safeRecordTransportCharterTrip($charter);
+
         return response()->json([
             'status' => 'success',
             'message' => 'Charter completed. Income recorded.',
-            'data' => $charter->fresh(),
+            'data' => $charter,
         ]);
     }
 
@@ -323,6 +331,8 @@ class TransportFinanceController extends Controller
             'paid_at' => now(),
             'payment_method' => $validated['payment_method'],
         ]);
+
+        $this->ledger->safeRecordTransportRentInvoice($invoice->fresh());
 
         return response()->json([
             'status' => 'success',

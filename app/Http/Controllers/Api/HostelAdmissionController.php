@@ -17,6 +17,7 @@ use App\Models\Student;
 use App\Models\StudentFeeBill;
 use App\Models\StudentFeeProfile;
 use App\Models\User;
+use App\Services\Accounting\AccountingLedgerService;
 use App\Services\Notifications\NotificationEngine;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
@@ -28,7 +29,7 @@ use Illuminate\Validation\Rule;
 #[Group('Hostel Management', description: 'Hostel buildings, rooms, beds, admission, attendance, visitors, discipline, maintenance, and finance.', weight: 90)]
 class HostelAdmissionController extends Controller
 {
-    public function __construct(protected NotificationEngine $notifications) {}
+    public function __construct(protected NotificationEngine $notifications, protected AccountingLedgerService $ledger) {}
 
     // ── Seat Application ──────────────────────────────────────────
 
@@ -480,6 +481,8 @@ class HostelAdmissionController extends Controller
             HostelAllocation::where('id', $deposit->allocation_id)->update(['security_deposit_status' => 'paid']);
         }
 
+        $this->ledger->safeRecordHostelDeposit($deposit->fresh());
+
         return response()->json([
             'status' => 'success',
             'message' => 'Security deposit paid. Receipt generated.',
@@ -616,6 +619,8 @@ class HostelAdmissionController extends Controller
                     : HostelSecurityDeposit::STATUS_PARTIALLY_REFUNDED,
             ]);
         });
+
+        $this->ledger->safeRecordHostelDepositRefund($refund->fresh());
 
         return response()->json([
             'status' => 'success',

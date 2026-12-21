@@ -10,6 +10,7 @@ use App\Models\PaymentAllocation;
 use App\Models\Student;
 use App\Models\StudentFeeBill;
 use App\Models\Tenant;
+use App\Services\Accounting\AccountingLedgerService;
 use App\Services\Notifications\NotificationEngine;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -18,7 +19,8 @@ class PaymentService
 {
     public function __construct(
         protected BlockService $blocks,
-        protected NotificationEngine $notifications
+        protected NotificationEngine $notifications,
+        protected AccountingLedgerService $ledger
     ) {
     }
 
@@ -81,6 +83,7 @@ class PaymentService
 
         $payment = $payment->fresh(['allocations.bill', 'student']);
         $this->notifyPaymentReceived($payment);
+        $this->ledger->safeRecordFeePayment($payment);
 
         return $payment;
     }
@@ -163,6 +166,7 @@ class PaymentService
 
         $payment = $payment->fresh(['allocations.bill', 'student']);
         $this->notifyPaymentReceived($payment);
+        $this->ledger->safeRecordFeePayment($payment);
 
         return $payment;
     }
@@ -207,6 +211,7 @@ class PaymentService
 
         $payment = $payment->fresh(['allocations.bill', 'student']);
         $this->notifyPaymentReceived($payment);
+        $this->ledger->safeRecordFeePayment($payment);
 
         return $payment;
     }
@@ -268,7 +273,10 @@ class PaymentService
             ]);
         });
 
-        return $payment->fresh(['allocations.bill', 'student']);
+        $payment = $payment->fresh(['allocations.bill', 'student']);
+        $this->ledger->safeReverseFeePayment($payment, $reason, $userId);
+
+        return $payment;
     }
 
     /**

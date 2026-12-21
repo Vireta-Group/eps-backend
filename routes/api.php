@@ -88,6 +88,9 @@ use App\Http\Controllers\Api\LibraryOpacController;
 use App\Http\Controllers\Api\LibraryMemberActivityController;
 use App\Http\Controllers\Api\LibraryReportController;
 use App\Http\Controllers\Api\LibraryPublicOpacController;
+use App\Http\Controllers\Api\AccountController;
+use App\Http\Controllers\Api\AccountingVoucherController;
+use App\Http\Controllers\Api\AccountingIncomeController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -1575,6 +1578,73 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('financial', [LibraryReportController::class, 'financial']);
             Route::get('usage', [LibraryReportController::class, 'usage']);
         });
+    });
+
+    // ── Module 12: Accounting & Finance ─────────────────────────────────
+    Route::prefix('accounting')->group(function () {
+        // Settings (code ranges)
+        Route::get('settings', [AccountController::class, 'settings']);
+        Route::put('settings', [AccountController::class, 'updateSettings']);
+
+        // Chart of Accounts
+        Route::get('accounts', [AccountController::class, 'indexAccounts']);
+        Route::get('accounts/next-code', [AccountController::class, 'nextCode']);
+        Route::post('accounts', [AccountController::class, 'storeAccount']);
+        Route::get('accounts/{account}', [AccountController::class, 'showAccount'])->whereUuid('account');
+        Route::put('accounts/{account}', [AccountController::class, 'updateAccount'])->whereUuid('account');
+        Route::delete('accounts/{account}', [AccountController::class, 'deleteAccount'])->whereUuid('account');
+        Route::post('accounts/{account}/merge', [AccountController::class, 'mergeAccount'])->whereUuid('account');
+
+        // Account Mappings
+        Route::get('mappings', [AccountController::class, 'indexMappings']);
+        Route::put('mappings/{mappingKey}', [AccountController::class, 'updateMapping']);
+
+        // Alerts
+        Route::get('alerts', [AccountController::class, 'indexAlerts']);
+        Route::post('alerts/read-all', [AccountController::class, 'markAllAlertsRead']);
+        Route::post('alerts/{alert}/read', [AccountController::class, 'markAlertRead'])->whereUuid('alert');
+
+        // Vouchers (double-entry)
+        Route::get('vouchers', [AccountingVoucherController::class, 'index']);
+        Route::post('vouchers', [AccountingVoucherController::class, 'store']);
+        Route::get('vouchers/{voucher}', [AccountingVoucherController::class, 'show'])->whereUuid('voucher');
+        Route::post('vouchers/{voucher}/reverse', [AccountingVoucherController::class, 'reverse'])->whereUuid('voucher');
+
+        // Income entries
+        Route::get('income', [AccountingIncomeController::class, 'index']);
+        Route::post('income', [AccountingIncomeController::class, 'store']);
+        Route::get('income/reports/fee-summary', [AccountingIncomeController::class, 'feeSummary']);
+        Route::get('income/reports/transport', [AccountingIncomeController::class, 'transportReport']);
+        Route::get('income/reports/canteen', [AccountingIncomeController::class, 'canteenReport']);
+        Route::get('income/reports/hostel', [AccountingIncomeController::class, 'hostelReport']);
+        Route::get('income/reports/bank-interest', [AccountingIncomeController::class, 'bankInterestReport']);
+        Route::get('income/reports/event', [AccountingIncomeController::class, 'eventReport']);
+        Route::get('income/reports/custom-category', [AccountingIncomeController::class, 'customCategoryReport']);
+        Route::get('income/reports/grant-utilization', [AccountingIncomeController::class, 'grantUtilizationReport']);
+        Route::post('income/{entry}/utilization', [AccountingIncomeController::class, 'updateGrantUtilization'])->whereUuid('entry');
+        Route::get('income/{entry}/acknowledgement', [AccountingIncomeController::class, 'acknowledgement'])->whereUuid('entry');
+        Route::get('income/{entry}', [AccountingIncomeController::class, 'show'])->whereUuid('entry');
+
+        // Custom income categories
+        Route::get('income-categories', [AccountingIncomeController::class, 'indexCategories']);
+        Route::post('income-categories', [AccountingIncomeController::class, 'storeCategory']);
+        Route::put('income-categories/{category}', [AccountingIncomeController::class, 'updateCategory'])->whereUuid('category');
+
+        // Restricted funds
+        Route::get('restricted-funds/report', [AccountingIncomeController::class, 'fundReport']);
+        Route::get('restricted-funds', [AccountingIncomeController::class, 'indexFunds']);
+        Route::post('restricted-funds', [AccountingIncomeController::class, 'storeFund']);
+        Route::get('restricted-funds/{fund}', [AccountingIncomeController::class, 'showFund'])->whereUuid('fund');
+        Route::put('restricted-funds/{fund}', [AccountingIncomeController::class, 'updateFund'])->whereUuid('fund');
+        Route::post('restricted-funds/{fund}/usages', [AccountingIncomeController::class, 'recordFundUsage'])->whereUuid('fund');
+
+        // Recurring incomes
+        Route::get('recurring-incomes/dashboard', [AccountingIncomeController::class, 'recurringDashboard']);
+        Route::get('recurring-incomes/upcoming', [AccountingIncomeController::class, 'upcomingRecurring']);
+        Route::post('recurring-incomes/process', [AccountingIncomeController::class, 'processRecurring']);
+        Route::get('recurring-incomes', [AccountingIncomeController::class, 'indexRecurring']);
+        Route::post('recurring-incomes', [AccountingIncomeController::class, 'storeRecurring']);
+        Route::put('recurring-incomes/{recurring}', [AccountingIncomeController::class, 'updateRecurring'])->whereUuid('recurring');
     });
 
     // ── Module 48: Notification & Alert Engine (Central Hub) ────────────

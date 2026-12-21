@@ -56,6 +56,9 @@ Schedule::command('library:process-overdue')->dailyAt('06:15');
 // Module 11 (Library): auto-generate weeding + purchase recommendations (monthly)
 Schedule::command('library:refresh-recommendations')->monthlyOn(1, '05:30');
 
+// Module 12 (Accounting & Finance): process due recurring incomes (auto-post or reminder)
+Schedule::command('accounting:process-recurring')->dailyAt('05:45');
+
 // Module 26 (System Settings): pending notification dispatch + webhook retries
 Schedule::command('settings:process-notifications')->everyMinute();
 Schedule::command('settings:process-webhook-retries')->everyMinute();

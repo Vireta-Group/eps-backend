@@ -9,12 +9,17 @@ use App\Models\FeePayment;
 use App\Models\FeeRefund;
 use App\Models\Student;
 use App\Models\StudentFeeBill;
+use App\Services\Accounting\AccountingLedgerService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class RefundService
 {
+    public function __construct(protected AccountingLedgerService $ledger)
+    {
+    }
+
     /**
      * TC refund calculation (TC Issue হলে Refund Calculation):
      * advance fee for remaining days + refundable heads − outstanding − fines − damage − penalty.
@@ -220,7 +225,10 @@ class RefundService
             ]);
         });
 
-        return $refund->fresh();
+        $refund = $refund->fresh();
+        $this->ledger->safeRecordFeeRefund($refund);
+
+        return $refund;
     }
 
     protected function nextRefundNumber(string $tenantId): string

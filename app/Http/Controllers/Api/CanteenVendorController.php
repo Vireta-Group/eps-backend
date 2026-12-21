@@ -12,6 +12,7 @@ use App\Models\CanteenVendorRenewal;
 use App\Models\CanteenVendorRentInvoice;
 use App\Models\CanteenVendorRentSetting;
 use App\Models\CanteenVendorRevenueShare;
+use App\Services\Accounting\AccountingLedgerService;
 use App\Services\Notifications\NotificationEngine;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
@@ -24,7 +25,7 @@ use Illuminate\Validation\Rule;
 #[Group('Canteen Management')]
 class CanteenVendorController extends Controller
 {
-    public function __construct(protected NotificationEngine $notifications) {}
+    public function __construct(protected NotificationEngine $notifications, protected AccountingLedgerService $ledger) {}
 
     // ── ১. Vendor Contract ───────────────────────────────────────
 
@@ -323,6 +324,8 @@ class CanteenVendorController extends Controller
             'payment_reference' => $validated['payment_reference'] ?? null,
         ]);
 
+        $this->ledger->safeRecordCanteenVendorRent($invoice->fresh());
+
         return response()->json([
             'status' => 'success',
             'message' => 'Rent payment recorded.',
@@ -424,6 +427,8 @@ class CanteenVendorController extends Controller
             'status' => CanteenVendorRevenueShare::STATUS_INVOICED,
             'reconciled_at' => now(),
         ]);
+
+        $this->ledger->safeRecordCanteenRevenueShare($share->fresh());
 
         return response()->json([
             'status' => 'success',
