@@ -80,6 +80,8 @@ use App\Http\Controllers\Api\LibraryDigitalBorrowingController;
 use App\Http\Controllers\Api\LibraryMemberController;
 use App\Http\Controllers\Api\LibraryPolicyController;
 use App\Http\Controllers\Api\LibraryCardController;
+use App\Http\Controllers\Api\LibraryCirculationController;
+use App\Http\Controllers\Api\LibraryFineController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -1423,6 +1425,52 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('cards/{card}/print-data', [LibraryCardController::class, 'cardPrintData'])->whereUuid('card');
         Route::get('cards/{card}/digital-card', [LibraryCardController::class, 'digitalCard'])->whereUuid('card');
         Route::get('cards/{card}/history', [LibraryCardController::class, 'cardHistory'])->whereUuid('card');
+
+        // ── Phase 3: Issue/Return, Renewal, Reservation/Hold, Overdue, Lost Book ──
+        Route::get('issues', [LibraryCirculationController::class, 'indexIssues']);
+        Route::get('issues/overdue', [LibraryCirculationController::class, 'overdueList']);
+        Route::get('issues/overdue-reports', [LibraryCirculationController::class, 'overdueReports']);
+        Route::post('issues', [LibraryCirculationController::class, 'issueBook']);
+        Route::get('issues/{issue}', [LibraryCirculationController::class, 'showIssue'])->whereUuid('issue');
+        Route::get('issues/{issue}/receipt', [LibraryCirculationController::class, 'issueReceiptData'])->whereUuid('issue');
+        Route::post('issues/{issue}/return', [LibraryCirculationController::class, 'returnBook'])->whereUuid('issue');
+        Route::post('issues/{issue}/renew', [LibraryCirculationController::class, 'renewIssue'])->whereUuid('issue');
+        Route::post('issues/{issue}/lost', [LibraryCirculationController::class, 'markLost'])->whereUuid('issue');
+
+        Route::get('members/{member}/issues', [LibraryCirculationController::class, 'memberIssues'])->whereUuid('member');
+        Route::get('members/{member}/borrowing-eligibility', [LibraryCirculationController::class, 'eligibility'])->whereUuid('member');
+        Route::post('members/{member}/borrowing-privilege', [LibraryCirculationController::class, 'updateBorrowingPrivilege'])->whereUuid('member');
+
+        Route::get('reservations', [LibraryCirculationController::class, 'indexReservations']);
+        Route::post('reservations', [LibraryCirculationController::class, 'reserveBook']);
+        Route::post('reservations/{reservation}/cancel', [LibraryCirculationController::class, 'cancelReservation'])->whereUuid('reservation');
+        Route::post('reservations/{reservation}/hold', [LibraryCirculationController::class, 'updateHold'])->whereUuid('reservation');
+        Route::get('books/{book}/queue', [LibraryCirculationController::class, 'queueStatus'])->whereUuid('book');
+
+        Route::get('lost-books', [LibraryCirculationController::class, 'indexLostBooks']);
+        Route::post('lost-books/{lostBook}/recover', [LibraryCirculationController::class, 'recoverLost'])->whereUuid('lostBook');
+
+        // ── Phase 3: Fine Management (Overdue/Damage/Lost, Payment, Waiver, Dispute) ──
+        Route::get('fines', [LibraryFineController::class, 'indexFines']);
+        Route::get('fines/dashboard', [LibraryFineController::class, 'dashboard']);
+        Route::get('fines/reports/monthly-waivers', [LibraryFineController::class, 'monthlyWaiverReport']);
+        Route::get('fines/{fine}', [LibraryFineController::class, 'showFine'])->whereUuid('fine');
+        Route::post('fines/{fine}/payments', [LibraryFineController::class, 'recordPayment'])->whereUuid('fine');
+        Route::post('fines/{fine}/waivers', [LibraryFineController::class, 'recordWaiver'])->whereUuid('fine');
+        Route::post('fines/{fine}/disputes', [LibraryFineController::class, 'createDispute'])->whereUuid('fine');
+
+        Route::get('fine-payments', [LibraryFineController::class, 'indexPayments']);
+        Route::get('fine-payments/{payment}/receipt', [LibraryFineController::class, 'paymentReceipt'])->whereUuid('payment');
+        Route::get('fine-waivers', [LibraryFineController::class, 'indexWaivers']);
+        Route::post('fine-waivers/{waiver}/approve', [LibraryFineController::class, 'approveWaiver'])->whereUuid('waiver');
+        Route::post('fine-waivers/{waiver}/reject', [LibraryFineController::class, 'rejectWaiver'])->whereUuid('waiver');
+
+        Route::get('damage-assessments', [LibraryFineController::class, 'indexDamageAssessments']);
+        Route::get('damage-assessments/{assessment}', [LibraryFineController::class, 'showDamageAssessment'])->whereUuid('assessment');
+        Route::get('damage-disputes', [LibraryFineController::class, 'indexDamageDisputes']);
+        Route::post('damage-disputes/{dispute}/review', [LibraryFineController::class, 'reviewDamageDispute'])->whereUuid('dispute');
+
+        Route::get('members/{member}/fine-statement', [LibraryFineController::class, 'memberStatement'])->whereUuid('member');
     });
 
     // ── Module 48: Notification & Alert Engine (Central Hub) ────────────

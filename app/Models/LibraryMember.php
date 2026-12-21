@@ -62,6 +62,11 @@ class LibraryMember extends Model
         'membership_expiry_date',
         'status',
         'status_reason',
+        'borrowing_suspended',
+        'borrowing_suspended_at',
+        'borrowing_suspended_until',
+        'borrowing_suspend_reason',
+        'borrowing_suspended_by',
         'is_demo',
         'created_by',
     ];
@@ -71,6 +76,9 @@ class LibraryMember extends Model
         return [
             'membership_start_date' => 'date:Y-m-d',
             'membership_expiry_date' => 'date:Y-m-d',
+            'borrowing_suspended' => 'boolean',
+            'borrowing_suspended_at' => 'datetime',
+            'borrowing_suspended_until' => 'datetime',
             'is_demo' => 'boolean',
         ];
     }
@@ -160,6 +168,26 @@ class LibraryMember extends Model
         return $this->hasMany(LibraryReadingProgress::class, 'member_id');
     }
 
+    public function issues(): HasMany
+    {
+        return $this->hasMany(LibraryIssue::class, 'member_id')->orderByDesc('issued_at');
+    }
+
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(LibraryReservation::class, 'member_id')->orderByDesc('reserved_at');
+    }
+
+    public function fines(): HasMany
+    {
+        return $this->hasMany(LibraryFine::class, 'member_id')->orderByDesc('created_at');
+    }
+
+    public function lostBooks(): HasMany
+    {
+        return $this->hasMany(LibraryLostBook::class, 'member_id')->orderByDesc('reported_at');
+    }
+
     public function displayName(): string
     {
         return $this->name_bn ?: ($this->name_en ?: $this->member_id);
@@ -168,5 +196,14 @@ class LibraryMember extends Model
     public function isActive(): bool
     {
         return $this->status === self::STATUS_ACTIVE;
+    }
+
+    public function hasActiveBorrowingSuspension(): bool
+    {
+        if (! $this->borrowing_suspended) {
+            return false;
+        }
+
+        return $this->borrowing_suspended_until === null || $this->borrowing_suspended_until->isFuture();
     }
 }

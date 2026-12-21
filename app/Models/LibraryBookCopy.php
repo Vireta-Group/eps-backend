@@ -110,6 +110,11 @@ class LibraryBookCopy extends Model
         return $this->hasMany(LibraryCopyHistory::class, 'copy_id')->orderByDesc('created_at');
     }
 
+    public function issues(): HasMany
+    {
+        return $this->hasMany(LibraryIssue::class, 'copy_id')->orderByDesc('issued_at');
+    }
+
     public function isMisplaced(): bool
     {
         return $this->shelf_id !== null

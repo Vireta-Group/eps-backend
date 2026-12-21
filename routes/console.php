@@ -50,6 +50,9 @@ Schedule::command('canteen:generate-meal-bills')->monthlyOn(1, '06:00');
 // Module 11 (Library): digital borrowing/reservation expiry, queue promotion, reminders
 Schedule::command('library:process-digital-access')->everyTenMinutes();
 
+// Module 11 (Library): overdue flagging, fine sync, due/overdue reminders, hold expiry/promotion
+Schedule::command('library:process-overdue')->dailyAt('06:15');
+
 // Module 26 (System Settings): pending notification dispatch + webhook retries
 Schedule::command('settings:process-notifications')->everyMinute();
 Schedule::command('settings:process-webhook-retries')->everyMinute();

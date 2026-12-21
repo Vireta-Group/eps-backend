@@ -23,6 +23,16 @@ class LibrarySetting extends Model
         'digital_reservation_expiry_days',
         'digital_default_simultaneous_access',
         'digital_default_time_limit_minutes',
+        'due_date_calculation',
+        'extend_due_date_for_holidays',
+        'fine_calculation_method',
+        'fine_cap_type',
+        'fine_max_fixed',
+        'fine_book_price_cap_percent',
+        'reservation_hold_days',
+        'reservation_reminder_hours',
+        'waive_librarian_max_amount',
+        'lost_processing_fee',
         'updated_by',
     ];
 
@@ -37,6 +47,13 @@ class LibrarySetting extends Model
             'digital_reservation_expiry_days' => 'integer',
             'digital_default_simultaneous_access' => 'integer',
             'digital_default_time_limit_minutes' => 'integer',
+            'extend_due_date_for_holidays' => 'boolean',
+            'fine_max_fixed' => 'decimal:2',
+            'fine_book_price_cap_percent' => 'decimal:2',
+            'reservation_hold_days' => 'integer',
+            'reservation_reminder_hours' => 'integer',
+            'waive_librarian_max_amount' => 'decimal:2',
+            'lost_processing_fee' => 'decimal:2',
         ];
     }
 
@@ -62,6 +79,16 @@ class LibrarySetting extends Model
         'digital_reservation_expiry_days' => 3,
         'digital_default_simultaneous_access' => 1,
         'digital_default_time_limit_minutes' => null,
+        'due_date_calculation' => 'calendar',
+        'extend_due_date_for_holidays' => true,
+        'fine_calculation_method' => 'calendar',
+        'fine_cap_type' => 'fixed',
+        'fine_max_fixed' => 500,
+        'fine_book_price_cap_percent' => 50,
+        'reservation_hold_days' => 3,
+        'reservation_reminder_hours' => 24,
+        'waive_librarian_max_amount' => null,
+        'lost_processing_fee' => 0,
     ];
 
     public static function forTenant(string $tenantId): self

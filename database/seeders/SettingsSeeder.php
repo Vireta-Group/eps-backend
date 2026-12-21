@@ -738,6 +738,108 @@ class SettingsSeeder extends Seeder
                 'body_template' => '"{resource_title}" এর রিজার্ভেশন {expires_at} এ শেষ হবে। দ্রুত গ্রহণ করুন।',
                 'variables' => ['member_name', 'resource_title', 'expires_at'],
             ],
+            [
+                // Doc 11 (Library): Issue confirmation — "বই Issue হয়েছে: [Title]. Return করুন: [Date] এর মধ্যে।"
+                'event_key' => 'library.book.issued',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{student_name}, "{book_title}" ইস্যু হয়েছে। {due_date} এর মধ্যে ফেরত দিন।',
+                'variables' => ['student_name', 'book_title', 'due_date'],
+            ],
+            [
+                'event_key' => 'library.book.issued',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Book Issued',
+                'body_template' => '"{book_title}" (Accession: {accession_number}) ইস্যু হয়েছে। ফেরত দেওয়ার তারিখ: {due_date}। জরিমানা: {fine_per_day} টাকা/দিন।',
+                'variables' => ['student_name', 'book_title', 'issue_date', 'due_date', 'accession_number', 'fine_per_day'],
+            ],
+            [
+                // Doc 11 (Library): Renewal confirmation
+                'event_key' => 'library.book.renewed',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{student_name}, "{book_title}" রিনিউ হয়েছে। নতুন ফেরত তারিখ: {due_date}।',
+                'variables' => ['student_name', 'book_title', 'due_date'],
+            ],
+            [
+                'event_key' => 'library.book.renewed',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Book Renewed',
+                'body_template' => '"{book_title}" রিনিউ করা হয়েছে। নতুন ফেরত তারিখ: {due_date}।',
+                'variables' => ['student_name', 'book_title', 'due_date'],
+            ],
+            [
+                // Doc 11 (Library): Reserved book available — "আপনার Reserved বই [Title] পাওয়া যাচ্ছে। [X] দিনের মধ্যে নিন।"
+                'event_key' => 'library.reservation.available',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{member_name}, আপনার Reserved বই "{book_title}" পাওয়া যাচ্ছে। {expires_at} এর মধ্যে সংগ্রহ করুন।',
+                'variables' => ['member_name', 'book_title', 'expires_at'],
+            ],
+            [
+                'event_key' => 'library.reservation.available',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Reserved Book Available',
+                'body_template' => 'আপনার Reserved বই "{book_title}" পাওয়া যাচ্ছে। {expires_at} এর মধ্যে সংগ্রহ করুন।',
+                'variables' => ['member_name', 'book_title', 'expires_at'],
+            ],
+            [
+                // Doc 11 (Library): Daily overdue notification (max 7 days)
+                'event_key' => 'library.overdue',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{student_name}, "{book_title}" বইটি {overdue_days} দিন Overdue। জরিমানা: {fine_amount} টাকা। দ্রুত ফেরত দিন।',
+                'variables' => ['student_name', 'book_title', 'due_date', 'overdue_days', 'fine_amount'],
+            ],
+            [
+                'event_key' => 'library.overdue',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Book Overdue',
+                'body_template' => '"{book_title}" বইটি {overdue_days} দিন Overdue। জরিমানা: {fine_amount} টাকা। দ্রুত ফেরত দিন।',
+                'variables' => ['student_name', 'book_title', 'due_date', 'overdue_days', 'fine_amount'],
+            ],
+            [
+                // Doc 11 (Library): 7 days overdue — Admin Alert
+                'event_key' => 'library.overdue.admin',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Overdue Book Alert (7 Days)',
+                'body_template' => 'সদস্য {member_name} ({member_id}) এর "{book_title}" বইটি {overdue_days} দিন Overdue। জরিমানা: {fine_amount} টাকা।',
+                'variables' => ['member_name', 'member_id', 'book_title', 'due_date', 'overdue_days', 'fine_amount', 'accession_number'],
+            ],
+            [
+                'event_key' => 'library.overdue.admin',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Library Overdue Book Alert (7 Days)',
+                'body_template' => 'সদস্য {member_name} ({member_id}) এর "{book_title}" (Accession: {accession_number}) বইটি {overdue_days} দিন Overdue। জরিমানা: {fine_amount} টাকা।',
+                'variables' => ['member_name', 'member_id', 'book_title', 'due_date', 'overdue_days', 'fine_amount', 'accession_number'],
+            ],
+            [
+                // Doc 11 (Library): 14 days overdue — Parent notification (student)
+                'event_key' => 'library.overdue.parent',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{student_name} এর "{book_title}" বইটি {overdue_days} দিন Overdue। জরিমানা: {fine_amount} টাকা। অনুগ্রহ করে দ্রুত ফেরত দিন।',
+                'variables' => ['student_name', 'book_title', 'due_date', 'overdue_days', 'fine_amount'],
+            ],
+            [
+                'event_key' => 'library.overdue.parent',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Overdue Book Notification',
+                'body_template' => '{student_name} এর "{book_title}" বইটি {overdue_days} দিন Overdue। জরিমানা: {fine_amount} টাকা। অনুগ্রহ করে দ্রুত ফেরত দিন।',
+                'variables' => ['student_name', 'book_title', 'due_date', 'overdue_days', 'fine_amount'],
+            ],
         ];
 
         foreach ($templates as $template) {

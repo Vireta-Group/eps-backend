@@ -408,12 +408,39 @@ class LibraryMemberService
             ->whereIn('status', ['waiting', 'available'])
             ->count();
 
+        $activePhysicalBorrowings = \App\Models\LibraryIssue::where('tenant_id', $member->tenant_id)
+            ->where('member_id', $member->id)
+            ->where('status', \App\Models\LibraryIssue::STATUS_ISSUED)
+            ->count();
+
+        $overdueBooks = \App\Models\LibraryIssue::where('tenant_id', $member->tenant_id)
+            ->where('member_id', $member->id)
+            ->where('status', \App\Models\LibraryIssue::STATUS_ISSUED)
+            ->where('due_date', '<', now()->toDateString())
+            ->count();
+
+        $outstandingFine = round((float) \App\Models\LibraryFine::where('tenant_id', $member->tenant_id)
+            ->where('member_id', $member->id)
+            ->whereIn('status', [\App\Models\LibraryFine::STATUS_PENDING, \App\Models\LibraryFine::STATUS_PARTIAL])
+            ->sum('balance_amount'), 2);
+
+        $borrowingSuspended = $member->hasActiveBorrowingSuspension();
+
         $blockers = [];
         if (! $member->isActive()) {
             $blockers[] = 'Member status is '.$member->status.($member->status_reason ? ' ('.$member->status_reason.')' : '').'.';
         }
         if ($member->membership_expiry_date && $member->membership_expiry_date->copy()->endOfDay()->isPast()) {
             $blockers[] = 'Membership expired on '.$member->membership_expiry_date->toDateString().'.';
+        }
+        if ($borrowingSuspended) {
+            $blockers[] = 'Borrowing privilege is suspended'.($member->borrowing_suspend_reason ? ': '.$member->borrowing_suspend_reason : '').'.';
+        }
+        if ($overdueBooks > 0) {
+            $blockers[] = 'Member has '.$overdueBooks.' overdue book(s).';
+        }
+        if ($outstandingFine > 0.009) {
+            $blockers[] = 'Member has outstanding fine of '.number_format($outstandingFine, 2).'.';
         }
 
         return [
@@ -422,9 +449,11 @@ class LibraryMemberService
             'remaining_digital_borrowings' => max(0, $policy['max_digital_borrowings'] - $activeDigitalBorrowings),
             'active_reservations' => $activeReservations,
             'remaining_reservations' => max(0, $policy['max_reservations'] - $activeReservations),
-            // Physical borrowings & fines are wired in Phase 3 (Issue/Return & Fine Management).
-            'active_physical_borrowings' => 0,
-            'outstanding_fine' => 0.0,
+            'active_physical_borrowings' => $activePhysicalBorrowings,
+            'remaining_physical_borrowings' => max(0, $policy['max_books'] - $activePhysicalBorrowings),
+            'overdue_books' => $overdueBooks,
+            'outstanding_fine' => $outstandingFine,
+            'borrowing_suspended' => $borrowingSuspended,
             'blockers' => $blockers,
         ];
     }
@@ -460,8 +489,21 @@ class LibraryMemberService
                 ->where('due_at', '>', now())
                 ->count();
 
-            if ($activeBorrowings > 0) {
-                throw new InvalidArgumentException('Member has '.$activeBorrowings.' active borrowed item(s). Return all borrowed items and clear dues before making the member inactive.');
+            $activePhysicalBorrowings = \App\Models\LibraryIssue::where('tenant_id', $member->tenant_id)
+                ->where('member_id', $member->id)
+                ->where('status', \App\Models\LibraryIssue::STATUS_ISSUED)
+                ->count();
+
+            if ($activeBorrowings > 0 || $activePhysicalBorrowings > 0) {
+                throw new InvalidArgumentException('Member has '.($activeBorrowings + $activePhysicalBorrowings).' active borrowed item(s). Return all borrowed items and clear dues before making the member inactive.');
+            }
+
+            $outstandingFine = (float) \App\Models\LibraryFine::where('tenant_id', $member->tenant_id)
+                ->where('member_id', $member->id)
+                ->whereIn('status', [\App\Models\LibraryFine::STATUS_PENDING, \App\Models\LibraryFine::STATUS_PARTIAL])
+                ->sum('balance_amount');
+            if ($outstandingFine > 0.009) {
+                throw new InvalidArgumentException('Member has outstanding fine of '.number_format($outstandingFine, 2).'. Clear dues before making the member inactive.');
             }
         }
 

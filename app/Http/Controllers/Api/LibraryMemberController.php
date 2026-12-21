@@ -7,8 +7,11 @@ use App\Http\Controllers\Controller;
 use App\Models\LibraryCard;
 use App\Models\LibraryDigitalBorrowing;
 use App\Models\LibraryDigitalReservation;
+use App\Models\LibraryFine;
+use App\Models\LibraryIssue;
 use App\Models\LibraryLimitOverride;
 use App\Models\LibraryMember;
+use App\Models\LibraryReservation;
 use App\Models\SchoolClass;
 use App\Models\SchoolSection;
 use App\Models\User;
@@ -50,6 +53,9 @@ class LibraryMemberController extends Controller
             ->withCount([
                 'digitalBorrowings as active_digital_borrowings_count' => fn ($q) => $q->where('status', 'active')->where('due_at', '>', now()),
                 'digitalReservations as active_reservations_count' => fn ($q) => $q->whereIn('status', ['waiting', 'available']),
+                'issues as active_physical_borrowings_count' => fn ($q) => $q->where('status', 'issued'),
+                'reservations as active_physical_reservations_count' => fn ($q) => $q->whereIn('status', ['waiting', 'held']),
+                'fines as outstanding_fines_count' => fn ($q) => $q->whereIn('status', ['pending', 'partial']),
             ]);
 
         foreach (['member_type', 'status', 'class_id', 'section_id', 'department'] as $filter) {
@@ -523,6 +529,37 @@ class LibraryMemberController extends Controller
             ->where('member_id', $member->id)
             ->count();
 
+        $activePhysicalIssues = LibraryIssue::where('tenant_id', $member->tenant_id)
+            ->where('member_id', $member->id)
+            ->where('status', LibraryIssue::STATUS_ISSUED)
+            ->with(['book:id,title_bn,title_en', 'copy:id,accession_number,barcode,condition,status,purchase_price'])
+            ->orderBy('due_date')
+            ->get();
+
+        $physicalReservations = LibraryReservation::where('tenant_id', $member->tenant_id)
+            ->where('member_id', $member->id)
+            ->whereIn('status', LibraryReservation::ACTIVE_STATUSES)
+            ->with(['book:id,title_bn,title_en', 'copy:id,accession_number,barcode'])
+            ->orderByDesc('reserved_at')
+            ->get();
+
+        $totalPhysicalBorrowings = LibraryIssue::where('tenant_id', $member->tenant_id)
+            ->where('member_id', $member->id)
+            ->count();
+        $returnedPhysicalBorrowings = LibraryIssue::where('tenant_id', $member->tenant_id)
+            ->where('member_id', $member->id)
+            ->where('status', LibraryIssue::STATUS_RETURNED)
+            ->count();
+
+        $outstandingFine = round((float) LibraryFine::where('tenant_id', $member->tenant_id)
+            ->where('member_id', $member->id)
+            ->whereIn('status', [LibraryFine::STATUS_PENDING, LibraryFine::STATUS_PARTIAL])
+            ->sum('balance_amount'), 2);
+        $outstandingFinesCount = LibraryFine::where('tenant_id', $member->tenant_id)
+            ->where('member_id', $member->id)
+            ->whereIn('status', [LibraryFine::STATUS_PENDING, LibraryFine::STATUS_PARTIAL])
+            ->count();
+
         $limits = $this->members->limitsSummary($member);
 
         return response()->json([
@@ -537,6 +574,10 @@ class LibraryMemberController extends Controller
                     'photo_path' => $member->photo_path,
                     'status' => $member->status,
                     'status_reason' => $member->status_reason,
+                    'borrowing_suspended' => $member->hasActiveBorrowingSuspension(),
+                    'borrowing_suspended_at' => $member->borrowing_suspended_at?->toIso8601String(),
+                    'borrowing_suspended_until' => $member->borrowing_suspended_until?->toIso8601String(),
+                    'borrowing_suspend_reason' => $member->borrowing_suspend_reason,
                     'class_name' => $member->schoolClass?->class_name,
                     'section_name' => $member->section?->section_name,
                     'roll_number' => $member->roll_number,
@@ -553,18 +594,32 @@ class LibraryMemberController extends Controller
                     'due_at' => $b->due_at?->toIso8601String(),
                     'days_remaining' => $b->due_at ? max(0, (int) now()->diffInDays($b->due_at, false)) : null,
                 ])->values(),
-                // Physical borrowed copies will be included once Issue/Return (Phase 3) is wired.
-                'current_borrowed_physical_books' => [],
+                'current_borrowed_physical_books' => $activePhysicalIssues->map(fn (LibraryIssue $issue) => [
+                    'issue_id' => $issue->id,
+                    'issue_number' => $issue->issue_number,
+                    'book_id' => $issue->book_id,
+                    'copy_id' => $issue->copy_id,
+                    'book_title' => $issue->book?->displayTitle(),
+                    'accession_number' => $issue->copy?->accession_number,
+                    'issue_date' => $issue->issue_date?->toDateString(),
+                    'due_date' => $issue->due_date?->toDateString(),
+                    'days_remaining' => $issue->due_date ? (int) now()->startOfDay()->diffInDays($issue->due_date->copy()->startOfDay(), false) : null,
+                    'overdue_days' => max(0, (int) $issue->due_date?->copy()->startOfDay()->diffInDays(now()->startOfDay()) ?? 0),
+                    'renewal_count' => $issue->renewal_count,
+                    'max_renewals' => $issue->max_renewals,
+                    'fine_per_day' => (float) $issue->fine_per_day,
+                ])->values(),
                 'reservations' => $activeReservations,
                 'reservation_status' => [
                     'active_count' => $activeReservations->count(),
                     'waiting' => $activeReservations->where('status', 'waiting')->count(),
                     'available' => $activeReservations->where('status', 'available')->count(),
                 ],
+                'physical_reservations' => $physicalReservations,
                 'outstanding_fine' => [
-                    'amount' => 0.0,
+                    'amount' => $outstandingFine,
+                    'fines_count' => $outstandingFinesCount,
                     'currency' => $request->user()->tenant->currency ?? 'BDT',
-                    'note' => 'Physical fine module (Fine Management) is wired in Phase 3.',
                 ],
                 'borrowing_history_summary' => [
                     'total_digital_borrowings' => $totalBorrowings,
@@ -572,7 +627,10 @@ class LibraryMemberController extends Controller
                     'returned' => $returnedBorrowings,
                     'expired' => $expiredBorrowings,
                     'total_reservations' => $totalReservations,
-                    'total_physical_borrowings' => 0,
+                    'total_physical_borrowings' => $totalPhysicalBorrowings,
+                    'active_physical' => $activePhysicalIssues->count(),
+                    'returned_physical' => $returnedPhysicalBorrowings,
+                    'active_physical_reservations' => $physicalReservations->count(),
                 ],
                 'reading_statistics' => $this->digital->memberReadingStats($member),
                 'limits' => $limits,

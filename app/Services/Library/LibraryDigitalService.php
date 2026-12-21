@@ -53,6 +53,10 @@ class LibraryDigitalService
             return ['allowed' => false, 'reason' => 'Membership has expired.'];
         }
 
+        if ($member->hasActiveBorrowingSuspension()) {
+            return ['allowed' => false, 'reason' => 'Borrowing privilege is suspended'.($member->borrowing_suspend_reason ? ': '.$member->borrowing_suspend_reason : '').'.'];
+        }
+
         if (! $resource->is_active) {
             return ['allowed' => false, 'reason' => 'This digital resource is inactive.'];
         }
