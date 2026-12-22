@@ -242,6 +242,36 @@ class Event extends Model
         return $this->hasMany(EventVolunteerRole::class, 'event_id')->orderBy('sort_order');
     }
 
+    public function registrationForm(): HasOne
+    {
+        return $this->hasOne(EventRegistrationForm::class, 'event_id');
+    }
+
+    public function participants(): HasMany
+    {
+        return $this->hasMany(EventParticipant::class, 'event_id')->orderBy('registered_at');
+    }
+
+    public function entryPasses(): HasMany
+    {
+        return $this->hasMany(EventEntryPass::class, 'event_id');
+    }
+
+    public function entryGates(): HasMany
+    {
+        return $this->hasMany(EventEntryGate::class, 'event_id')->orderBy('name');
+    }
+
+    public function attendanceLogs(): HasMany
+    {
+        return $this->hasMany(EventAttendanceLog::class, 'event_id')->orderByDesc('scanned_at');
+    }
+
+    public function communications(): HasMany
+    {
+        return $this->hasMany(EventCommunication::class, 'event_id')->orderByDesc('created_at');
+    }
+
     public function isApproved(): bool
     {
         return $this->approval_status === self::APPROVAL_APPROVED

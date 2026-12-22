@@ -1016,6 +1016,213 @@ class SettingsSeeder extends Seeder
                 'body_template' => '{message} Event: {event_name} ({event_code}). Checklist: {checklist_title} ({checklist_type}). Completed: {completed_items}/{total_items} ({completion_percent}%). Incomplete: {incomplete_count} item(s).',
                 'variables' => ['event_name', 'event_code', 'checklist_title', 'checklist_type', 'completion_percent', 'completed_items', 'total_items', 'incomplete_count', 'message'],
             ],
+            [
+                // Doc 15 (Event Management 2): Registration confirmed (email)
+                'event_key' => 'event.registration.confirmed',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Registration Confirmed - {event_name}',
+                'body_template' => 'Dear {participant_name}, your registration for {event_name} ({event_code}) is confirmed. Registration Number: {registration_number}. Event Date: {event_date}. Venue: {venue}. Entry Pass: {entry_pass}. Pass QR/Code: {entry_pass_qr}. {instructions} Cancellation Policy: {cancellation_policy}',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'participant_type', 'event_date', 'venue', 'entry_pass', 'entry_pass_qr', 'instructions', 'cancellation_policy', 'payment_status', 'payment_amount', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Registration confirmed (sms)
+                'event_key' => 'event.registration.confirmed',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{participant_name}, your registration for {event_name} is confirmed. Reg No: {registration_number}. Pass: {entry_pass}. Date: {event_date}. Venue: {venue}.',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'participant_type', 'event_date', 'venue', 'entry_pass', 'entry_pass_qr', 'instructions', 'cancellation_policy', 'payment_status', 'payment_amount', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Registration confirmed (app push)
+                'event_key' => 'event.registration.confirmed',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Registration Confirmed',
+                'body_template' => 'Your registration for {event_name} is confirmed. Reg No: {registration_number}. Entry Pass: {entry_pass}. Date: {event_date}. Venue: {venue}.',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'participant_type', 'event_date', 'venue', 'entry_pass', 'entry_pass_qr', 'instructions', 'cancellation_policy', 'payment_status', 'payment_amount', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Waiting list (sms)
+                'event_key' => 'event.registration.waitlisted',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{participant_name}, {event_name} is full. You are on the waiting list (position {waiting_position}). Reg No: {registration_number}.',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'waiting_position', 'event_date', 'venue', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Waiting list (app push)
+                'event_key' => 'event.registration.waitlisted',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Added to Waiting List',
+                'body_template' => '{event_name} is full. You are on the waiting list (position {waiting_position}). Reg No: {registration_number}.',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'waiting_position', 'event_date', 'venue', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Waiting list seat offered (email)
+                'event_key' => 'event.registration.waitlist_offered',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Seat Available - Confirm Your Registration for {event_name}',
+                'body_template' => 'Dear {participant_name}, a seat is available for {event_name} ({event_code}). Please confirm your waiting list registration (Reg No: {registration_number}) before {deadline}. {message}',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'deadline', 'waiting_position', 'event_date', 'venue', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Waiting list seat offered (sms)
+                'event_key' => 'event.registration.waitlist_offered',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{participant_name}, a seat is available for {event_name}. Confirm Reg No {registration_number} before {deadline}.',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'deadline', 'waiting_position', 'event_date', 'venue', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Waiting list seat offered (app push)
+                'event_key' => 'event.registration.waitlist_offered',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Waiting List Seat Available',
+                'body_template' => 'A seat is available for {event_name}. Please confirm Reg No {registration_number} before {deadline}.',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'deadline', 'waiting_position', 'event_date', 'venue', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Registration cancelled (email)
+                'event_key' => 'event.registration.cancelled',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Registration Cancelled - {event_name}',
+                'body_template' => 'Dear {participant_name}, your registration {registration_number} for {event_name} ({event_code}) has been cancelled. {message}',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'cancellation_policy', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Registration cancelled (sms)
+                'event_key' => 'event.registration.cancelled',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => 'Your registration {registration_number} for {event_name} has been cancelled. {message}',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'cancellation_policy', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Registration cancelled (app push)
+                'event_key' => 'event.registration.cancelled',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Registration Cancelled',
+                'body_template' => 'Your registration {registration_number} for {event_name} has been cancelled. {message}',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'cancellation_policy', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Participant communication - update (email)
+                'event_key' => 'event.communication.update',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'Dear {participant_name}, {message} Event: {event_name} ({event_code}). Reg No: {registration_number}.',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Participant communication - update (sms)
+                'event_key' => 'event.communication.update',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{event_name}: {message} Reg No: {registration_number}.',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Participant communication - update (app push)
+                'event_key' => 'event.communication.update',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Event: {event_name}.',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Participant communication - reminder (email)
+                'event_key' => 'event.communication.reminder',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'Dear {participant_name}, reminder for {event_name}: {message} Event Date: {event_date}. Venue: {venue}. Reg No: {registration_number}.',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Participant communication - reminder (sms)
+                'event_key' => 'event.communication.reminder',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => 'Reminder - {event_name}: {message}',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Participant communication - reminder (app push)
+                'event_key' => 'event.communication.reminder',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'Reminder for {event_name}: {message}',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Participant communication - cancellation (email)
+                'event_key' => 'event.communication.cancellation',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'Dear {participant_name}, {event_name} ({event_code}) cancellation notice: {message} Reg No: {registration_number}.',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Participant communication - cancellation (sms)
+                'event_key' => 'event.communication.cancellation',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{event_name} cancellation: {message}',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Participant communication - cancellation (app push)
+                'event_key' => 'event.communication.cancellation',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{event_name} cancellation notice: {message}',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Participant communication - change notification (email)
+                'event_key' => 'event.communication.change',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'Dear {participant_name}, there is a change for {event_name} ({event_code}): {message} Reg No: {registration_number}.',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Participant communication - change notification (sms)
+                'event_key' => 'event.communication.change',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{event_name} change: {message}',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 2): Participant communication - change notification (app push)
+                'event_key' => 'event.communication.change',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{event_name} change notice: {message}',
+                'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'subject', 'message'],
+            ],
         ];
 
         foreach ($templates as $template) {

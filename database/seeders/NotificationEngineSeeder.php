@@ -790,6 +790,86 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 15 (Event Management 2): Registration confirmed (email + SMS + app notification)
+                'rule_name' => 'Event Registration Confirmed',
+                'event_key' => 'event.registration.confirmed',
+                'channels' => ['email', 'sms', 'push'],
+                'audience' => ['type' => 'students'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 2): Capacity full - waiting list
+                'rule_name' => 'Event Registration Waitlisted',
+                'event_key' => 'event.registration.waitlisted',
+                'channels' => ['sms', 'push'],
+                'audience' => ['type' => 'students'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 2): Waiting list auto notify when seat available
+                'rule_name' => 'Event Waiting List Seat Offered',
+                'event_key' => 'event.registration.waitlist_offered',
+                'channels' => ['email', 'sms', 'push'],
+                'audience' => ['type' => 'students'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 2): Registration cancelled
+                'rule_name' => 'Event Registration Cancelled',
+                'event_key' => 'event.registration.cancelled',
+                'channels' => ['email', 'sms', 'push'],
+                'audience' => ['type' => 'students'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 2): Participant group communication - update
+                'rule_name' => 'Event Participant Communication Update',
+                'event_key' => 'event.communication.update',
+                'channels' => ['email', 'sms', 'push'],
+                'audience' => ['type' => 'students'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 2): Participant communication - reminder
+                'rule_name' => 'Event Participant Communication Reminder',
+                'event_key' => 'event.communication.reminder',
+                'channels' => ['email', 'sms', 'push'],
+                'audience' => ['type' => 'students'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 2): Participant communication - cancellation
+                'rule_name' => 'Event Participant Communication Cancellation',
+                'event_key' => 'event.communication.cancellation',
+                'channels' => ['email', 'sms', 'push'],
+                'audience' => ['type' => 'students'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 2): Participant communication - event change
+                'rule_name' => 'Event Participant Communication Change',
+                'event_key' => 'event.communication.change',
+                'channels' => ['email', 'sms', 'push'],
+                'audience' => ['type' => 'students'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {

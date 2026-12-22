@@ -5,7 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Api\Concerns\InteractsWithEvents;
 use App\Http\Controllers\Controller;
 use App\Models\Event;
+use App\Models\EventAttendanceLog;
 use App\Models\EventCommitteeMember;
+use App\Models\EventCommunication;
+use App\Models\EventEntryPass;
+use App\Models\EventParticipant;
 use App\Models\EventTask;
 use App\Models\EventMilestone;
 use App\Services\Event\EventBudgetService;
@@ -104,6 +108,25 @@ class EventController extends Controller
                     'title' => $definition['title'],
                     'item_count' => array_sum(array_map('count', $definition['sections'])),
                 ])->values(),
+                'participant_types' => collect(EventParticipant::TYPES)->map(fn ($label, $key) => ['value' => $key, 'label' => $label])->values(),
+                'participant_statuses' => EventParticipant::STATUSES,
+                'registration_sources' => EventParticipant::SOURCES,
+                'payment_statuses' => EventParticipant::PAYMENT_STATUSES,
+                'attendance_statuses' => EventParticipant::ATTENDANCE_STATUSES,
+                'food_preferences' => EventParticipant::FOOD_PREFERENCES,
+                'pass_types' => collect(EventEntryPass::TYPES)->map(fn ($label, $key) => [
+                    'value' => $key,
+                    'label' => $label,
+                    'color' => EventEntryPass::COLORS[$key] ?? '#64748b',
+                    'access_levels' => EventEntryPass::ACCESS_LEVELS[$key] ?? [],
+                ])->values(),
+                'pass_statuses' => EventEntryPass::STATUSES,
+                'scan_results' => collect(EventAttendanceLog::RESULTS)->map(fn ($key) => [
+                    'value' => $key,
+                    'color' => EventAttendanceLog::COLORS[$key] ?? '#64748b',
+                ])->values(),
+                'communication_channels' => EventCommunication::CHANNELS,
+                'communication_types' => EventCommunication::TYPES,
             ],
         ]);
     }

@@ -109,6 +109,9 @@ use App\Http\Controllers\Api\EventBudgetController;
 use App\Http\Controllers\Api\EventTaskController;
 use App\Http\Controllers\Api\EventTimelineController;
 use App\Http\Controllers\Api\EventChecklistController;
+use App\Http\Controllers\Api\EventRegistrationController;
+use App\Http\Controllers\Api\EventEntryPassController;
+use App\Http\Controllers\Api\PublicEventRegistrationController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -2039,6 +2042,56 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('{event}/checklists/{checklist}/items/{item}/delete', [EventChecklistController::class, 'itemDelete'])->whereUuid(['event', 'checklist', 'item']);
     });
 
+    // Module 15: Event Management (Phase 2: Event Registration, Entry Pass & Attendance)
+    Route::prefix('events')->group(function () {
+        // Registration form & share
+        Route::get('{event}/registration-form', [EventRegistrationController::class, 'formShow'])->whereUuid('event');
+        Route::post('{event}/registration-form', [EventRegistrationController::class, 'formSave'])->whereUuid('event');
+        Route::get('{event}/registration-form/share', [EventRegistrationController::class, 'formShare'])->whereUuid('event');
+
+        // Internal registration & participant management (static paths first)
+        Route::get('{event}/registrations/prefill', [EventRegistrationController::class, 'prefill'])->whereUuid('event');
+        Route::post('{event}/registrations/one-click', [EventRegistrationController::class, 'oneClick'])->whereUuid('event');
+        Route::post('{event}/registrations/class-bulk', [EventRegistrationController::class, 'classBulk'])->whereUuid('event');
+        Route::get('{event}/registrations/export', [EventRegistrationController::class, 'export'])->whereUuid('event');
+        Route::get('{event}/registrations/waiting-list', [EventRegistrationController::class, 'waitingList'])->whereUuid('event');
+        Route::get('{event}/registrations/import-template', [EventRegistrationController::class, 'importTemplate'])->whereUuid('event');
+        Route::post('{event}/registrations/import', [EventRegistrationController::class, 'import'])->whereUuid('event');
+        Route::post('{event}/registrations/bulk-action', [EventRegistrationController::class, 'bulkAction'])->whereUuid('event');
+        Route::post('{event}/registrations/communicate', [EventRegistrationController::class, 'communicate'])->whereUuid('event');
+        Route::get('{event}/registrations/communications', [EventRegistrationController::class, 'communications'])->whereUuid('event');
+        Route::get('{event}/registrations', [EventRegistrationController::class, 'index'])->whereUuid('event');
+        Route::post('{event}/registrations', [EventRegistrationController::class, 'storeManual'])->whereUuid('event');
+        Route::get('{event}/registrations/{participant}', [EventRegistrationController::class, 'show'])->whereUuid(['event', 'participant']);
+        Route::post('{event}/registrations/{participant}/update', [EventRegistrationController::class, 'update'])->whereUuid(['event', 'participant']);
+        Route::post('{event}/registrations/{participant}/confirm', [EventRegistrationController::class, 'confirm'])->whereUuid(['event', 'participant']);
+        Route::post('{event}/registrations/{participant}/cancel', [EventRegistrationController::class, 'cancel'])->whereUuid(['event', 'participant']);
+
+        // Entry passes
+        Route::get('{event}/passes/summary', [EventEntryPassController::class, 'summary'])->whereUuid('event');
+        Route::get('{event}/passes', [EventEntryPassController::class, 'index'])->whereUuid('event');
+        Route::get('{event}/passes/{pass}', [EventEntryPassController::class, 'show'])->whereUuid(['event', 'pass']);
+        Route::get('{event}/passes/{pass}/print', [EventEntryPassController::class, 'print'])->whereUuid(['event', 'pass']);
+        Route::get('{event}/passes/{pass}/digital', [EventEntryPassController::class, 'digital'])->whereUuid(['event', 'pass']);
+        Route::post('{event}/passes/{pass}/send-email', [EventEntryPassController::class, 'sendEmail'])->whereUuid(['event', 'pass']);
+
+        // Entry gates
+        Route::get('{event}/gates', [EventEntryPassController::class, 'gatesIndex'])->whereUuid('event');
+        Route::post('{event}/gates', [EventEntryPassController::class, 'gateStore'])->whereUuid('event');
+        Route::post('{event}/gates/{gate}/update', [EventEntryPassController::class, 'gateUpdate'])->whereUuid(['event', 'gate']);
+        Route::post('{event}/gates/{gate}/delete', [EventEntryPassController::class, 'gateDelete'])->whereUuid(['event', 'gate']);
+
+        // Gate scanning & offline mode
+        Route::get('{event}/scan/offline-preload', [EventEntryPassController::class, 'offlinePreload'])->whereUuid('event');
+        Route::post('{event}/scan/offline-sync', [EventEntryPassController::class, 'offlineSync'])->whereUuid('event');
+        Route::post('{event}/scan', [EventEntryPassController::class, 'scan'])->whereUuid('event');
+
+        // Real-time attendance & report
+        Route::get('{event}/attendance/live', [EventEntryPassController::class, 'live'])->whereUuid('event');
+        Route::get('{event}/attendance/report', [EventEntryPassController::class, 'report'])->whereUuid('event');
+        Route::get('{event}/attendance/report/export', [EventEntryPassController::class, 'reportExport'])->whereUuid('event');
+    });
+
     // ── Module 48: Notification & Alert Engine (Central Hub) ────────────
     Route::prefix('notifications')->group(function () {
 
@@ -2076,6 +2129,14 @@ Route::prefix('public/library/{tenant}/opac')->group(function () {
     Route::get('books/{book}', [LibraryPublicOpacController::class, 'showBook'])->whereUuid('book');
     Route::get('books/{book}/reviews', [LibraryPublicOpacController::class, 'bookReviews'])->whereUuid('book');
     Route::get('books/{book}/similar', [LibraryPublicOpacController::class, 'similarBooks'])->whereUuid('book');
+});
+
+// Module 15: Public Event Registration (School Website - no login required)
+Route::prefix('public/events/{tenant}')->group(function () {
+    Route::get('form/{token}', [PublicEventRegistrationController::class, 'showForm']);
+    Route::post('form/{token}/register', [PublicEventRegistrationController::class, 'register']);
+    Route::get('form/{token}/status/{registrationNumber}', [PublicEventRegistrationController::class, 'status']);
+    Route::post('form/{token}/status/{registrationNumber}/confirm-waiting', [PublicEventRegistrationController::class, 'confirmWaiting']);
 });
 
 // Third-party API key gateway — X-Api-Key header দিয়ে authenticate হয়,
