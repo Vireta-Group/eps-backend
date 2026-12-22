@@ -926,6 +926,96 @@ class SettingsSeeder extends Seeder
                 'body_template' => '{department} - {budget_title}: {account_name} ({account_code}) for {fiscal_year} ({month}) has exceeded {threshold}% level ({usage_percent}%). Budget {budget_amount}, Actual {actual_amount}. Immediate management action is required.',
                 'variables' => ['budget_title', 'department', 'account_name', 'account_code', 'fiscal_year', 'month', 'budget_amount', 'actual_amount', 'usage_percent', 'threshold', 'variance', 'message'],
             ],
+            [
+                // Doc 15 (Event Management 1): Task assigned
+                'event_key' => 'event.task.assigned',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'New Event Task Assigned',
+                'body_template' => '{assigned_to}, a new task "{task_name}" has been assigned to you for event "{event_name}" ({event_code}). Priority: {priority}. Due: {due_date}. Estimated hours: {estimated_hours}.',
+                'variables' => ['assigned_to', 'task_name', 'event_name', 'event_code', 'priority', 'due_date', 'estimated_hours', 'status', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 1): Task updated
+                'event_key' => 'event.task.updated',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Event Task Updated',
+                'body_template' => '{message} Event: {event_name} ({event_code}). Task: "{task_name}". Status: {status}. Due: {due_date}.',
+                'variables' => ['assigned_to', 'task_name', 'event_name', 'event_code', 'priority', 'due_date', 'estimated_hours', 'status', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 1): Task blocked by dependency
+                'event_key' => 'event.task.blocked',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Event Task Blocked',
+                'body_template' => '{message} Reason: {blocked_reason}. Event: {event_name} ({event_code}). Please resolve the dependency to continue.',
+                'variables' => ['assigned_to', 'task_name', 'event_name', 'event_code', 'priority', 'due_date', 'status', 'blocked_reason', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 1): Task blocked by dependency (email)
+                'event_key' => 'event.task.blocked',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Event Task Blocked - {task_name}',
+                'body_template' => '{message} Reason: {blocked_reason}. Event: {event_name} ({event_code}). Please resolve the dependency to continue.',
+                'variables' => ['assigned_to', 'task_name', 'event_name', 'event_code', 'priority', 'due_date', 'status', 'blocked_reason', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 1): Task overdue reminder
+                'event_key' => 'event.task.overdue',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Event Task Overdue',
+                'body_template' => '{message} Task "{task_name}" ({event_name}) is overdue by {overdue_days} day(s). Due date was {due_date}.',
+                'variables' => ['assigned_to', 'task_name', 'event_name', 'event_code', 'priority', 'due_date', 'overdue_days', 'status', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 1): Task overdue reminder (sms)
+                'event_key' => 'event.task.overdue',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Event Task Overdue',
+                'body_template' => 'Task "{task_name}" ({event_name}) overdue by {overdue_days} day(s). Due: {due_date}. Please complete urgently.',
+                'variables' => ['assigned_to', 'task_name', 'event_name', 'event_code', 'priority', 'due_date', 'overdue_days', 'status', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 1): Task overdue reminder (email)
+                'event_key' => 'event.task.overdue',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Event Task Overdue - {task_name}',
+                'body_template' => '{message} Task "{task_name}" for event {event_name} ({event_code}) was due on {due_date} and is overdue by {overdue_days} day(s).',
+                'variables' => ['assigned_to', 'task_name', 'event_name', 'event_code', 'priority', 'due_date', 'overdue_days', 'status', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 1): Budget 90% over-budget warning
+                'event_key' => 'event.budget.warning',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Event Budget Warning (90%)',
+                'body_template' => '{message} Event: {event_name} ({event_code}). Budget: {budget_title}. Approved: {approved_amount}, Used: {used_amount}, Available: {available_amount}, Usage: {usage_percent}% (Warning threshold: {threshold}%).',
+                'variables' => ['event_name', 'event_code', 'budget_title', 'approved_amount', 'used_amount', 'available_amount', 'usage_percent', 'threshold', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 1): Budget 90% over-budget warning (email)
+                'event_key' => 'event.budget.warning',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Event Budget Warning - {event_name}',
+                'body_template' => '{message} Event: {event_name} ({event_code}). Budget: {budget_title}. Approved: {approved_amount}, Used: {used_amount}, Available: {available_amount}, Usage: {usage_percent}% (Warning threshold: {threshold}%). Please review expenses and approve a budget revision if needed.',
+                'variables' => ['event_name', 'event_code', 'budget_title', 'approved_amount', 'used_amount', 'available_amount', 'usage_percent', 'threshold', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 1): Checklist incomplete alert
+                'event_key' => 'event.checklist.incomplete',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Event Checklist Incomplete',
+                'body_template' => '{message} Event: {event_name} ({event_code}). Checklist: {checklist_title} ({checklist_type}). Completed: {completed_items}/{total_items} ({completion_percent}%). Incomplete: {incomplete_count} item(s).',
+                'variables' => ['event_name', 'event_code', 'checklist_title', 'checklist_type', 'completion_percent', 'completed_items', 'total_items', 'incomplete_count', 'message'],
+            ],
         ];
 
         foreach ($templates as $template) {

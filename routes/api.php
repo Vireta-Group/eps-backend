@@ -104,6 +104,11 @@ use App\Http\Controllers\Api\AccountingBudgetController;
 use App\Http\Controllers\Api\AccountingFixedAssetController;
 use App\Http\Controllers\Api\AccountingAuditorController;
 use App\Http\Controllers\Api\AccountingReportController;
+use App\Http\Controllers\Api\EventController;
+use App\Http\Controllers\Api\EventBudgetController;
+use App\Http\Controllers\Api\EventTaskController;
+use App\Http\Controllers\Api\EventTimelineController;
+use App\Http\Controllers\Api\EventChecklistController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -1943,6 +1948,95 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('reports/department-cost', [AccountingReportController::class, 'departmentCost']);
         Route::get('reports/yoy-comparison', [AccountingReportController::class, 'yoyComparison']);
         Route::get('reports/kpi-dashboard', [AccountingReportController::class, 'kpiDashboard']);
+    });
+
+    // Module 15: Event Management (Phase 1: Event Planning)
+    Route::prefix('events')->group(function () {
+        // Static paths first
+        Route::get('meta', [EventController::class, 'meta']);
+        Route::get('calendar', [EventController::class, 'calendar']);
+        Route::get('stats', [EventController::class, 'stats']);
+        Route::get('checklist-templates', [EventChecklistController::class, 'templatesIndex']);
+        Route::post('checklist-templates', [EventChecklistController::class, 'templatesStore']);
+        Route::post('checklist-templates/{template}/update', [EventChecklistController::class, 'templatesUpdate'])->whereUuid('template');
+        Route::post('checklist-templates/{template}/delete', [EventChecklistController::class, 'templatesDelete'])->whereUuid('template');
+
+        // Events CRUD and approval workflow
+        Route::get('/', [EventController::class, 'index']);
+        Route::post('/', [EventController::class, 'store']);
+        Route::get('{event}', [EventController::class, 'show'])->whereUuid('event');
+        Route::post('{event}/update', [EventController::class, 'update'])->whereUuid('event');
+        Route::post('{event}/delete', [EventController::class, 'destroy'])->whereUuid('event');
+        Route::post('{event}/submit', [EventController::class, 'submit'])->whereUuid('event');
+        Route::post('{event}/department-review', [EventController::class, 'departmentReview'])->whereUuid('event');
+        Route::post('{event}/approve', [EventController::class, 'approve'])->whereUuid('event');
+        Route::post('{event}/reject', [EventController::class, 'reject'])->whereUuid('event');
+        Route::post('{event}/status', [EventController::class, 'updateStatus'])->whereUuid('event');
+        Route::post('{event}/duplicate', [EventController::class, 'duplicate'])->whereUuid('event');
+        Route::get('{event}/approval-logs', [EventController::class, 'approvalLogs'])->whereUuid('event');
+        Route::post('{event}/committee', [EventController::class, 'storeCommitteeMember'])->whereUuid('event');
+        Route::post('{event}/committee/{member}/update', [EventController::class, 'updateCommitteeMember'])->whereUuid(['event', 'member']);
+        Route::post('{event}/committee/{member}/delete', [EventController::class, 'deleteCommitteeMember'])->whereUuid(['event', 'member']);
+
+        // Budget planning
+        Route::get('{event}/budget', [EventBudgetController::class, 'showBudget'])->whereUuid('event');
+        Route::post('{event}/budget', [EventBudgetController::class, 'saveBudget'])->whereUuid('event');
+        Route::post('{event}/budget/update', [EventBudgetController::class, 'updateBudget'])->whereUuid('event');
+        Route::post('{event}/budget/submit', [EventBudgetController::class, 'submitBudget'])->whereUuid('event');
+        Route::post('{event}/budget/review', [EventBudgetController::class, 'reviewBudget'])->whereUuid('event');
+        Route::post('{event}/budget/approve', [EventBudgetController::class, 'approveBudget'])->whereUuid('event');
+        Route::post('{event}/budget/reject', [EventBudgetController::class, 'rejectBudget'])->whereUuid('event');
+        Route::get('{event}/budget/overview', [EventBudgetController::class, 'overview'])->whereUuid('event');
+        Route::get('{event}/budget/revisions', [EventBudgetController::class, 'revisions'])->whereUuid('event');
+        Route::post('{event}/budget/revisions', [EventBudgetController::class, 'storeRevision'])->whereUuid('event');
+        Route::post('{event}/budget/revisions/{revision}/approve', [EventBudgetController::class, 'approveRevision'])->whereUuid(['event', 'revision']);
+        Route::post('{event}/budget/revisions/{revision}/reject', [EventBudgetController::class, 'rejectRevision'])->whereUuid(['event', 'revision']);
+
+        // Tasks
+        Route::get('{event}/tasks', [EventTaskController::class, 'index'])->whereUuid('event');
+        Route::post('{event}/tasks', [EventTaskController::class, 'store'])->whereUuid('event');
+        Route::get('{event}/tasks/board', [EventTaskController::class, 'board'])->whereUuid('event');
+        Route::get('{event}/tasks/team-dashboard', [EventTaskController::class, 'teamDashboard'])->whereUuid('event');
+        Route::get('{event}/tasks/{task}', [EventTaskController::class, 'show'])->whereUuid(['event', 'task']);
+        Route::post('{event}/tasks/{task}/update', [EventTaskController::class, 'update'])->whereUuid(['event', 'task']);
+        Route::post('{event}/tasks/{task}/delete', [EventTaskController::class, 'destroy'])->whereUuid(['event', 'task']);
+        Route::post('{event}/tasks/{task}/status', [EventTaskController::class, 'updateStatus'])->whereUuid(['event', 'task']);
+        Route::post('{event}/tasks/{task}/complete', [EventTaskController::class, 'complete'])->whereUuid(['event', 'task']);
+        Route::post('{event}/tasks/{task}/dependencies', [EventTaskController::class, 'addDependencies'])->whereUuid(['event', 'task']);
+        Route::post('{event}/tasks/{task}/dependencies/{dependency}/delete', [EventTaskController::class, 'removeDependency'])->whereUuid(['event', 'task', 'dependency']);
+
+        // Timeline, Gantt and milestones
+        Route::get('{event}/timeline', [EventTimelineController::class, 'timeline'])->whereUuid('event');
+        Route::get('{event}/timeline/print', [EventTimelineController::class, 'printTimeline'])->whereUuid('event');
+        Route::get('{event}/timeline/delay-impact', [EventTimelineController::class, 'delayImpact'])->whereUuid('event');
+        Route::get('{event}/milestones', [EventTimelineController::class, 'indexMilestones'])->whereUuid('event');
+        Route::post('{event}/milestones', [EventTimelineController::class, 'storeMilestone'])->whereUuid('event');
+        Route::post('{event}/milestones/{milestone}/update', [EventTimelineController::class, 'updateMilestone'])->whereUuid(['event', 'milestone']);
+        Route::post('{event}/milestones/{milestone}/delete', [EventTimelineController::class, 'deleteMilestone'])->whereUuid(['event', 'milestone']);
+        Route::post('{event}/milestones/{milestone}/complete', [EventTimelineController::class, 'completeMilestone'])->whereUuid(['event', 'milestone']);
+
+        // Event day minute-by-minute schedule
+        Route::get('{event}/schedule', [EventTimelineController::class, 'scheduleIndex'])->whereUuid('event');
+        Route::post('{event}/schedule', [EventTimelineController::class, 'scheduleStore'])->whereUuid('event');
+        Route::post('{event}/schedule/seed-default', [EventTimelineController::class, 'seedDefaultSchedule'])->whereUuid('event');
+        Route::post('{event}/schedule/reorder', [EventTimelineController::class, 'scheduleReorder'])->whereUuid('event');
+        Route::get('{event}/schedule/print', [EventTimelineController::class, 'printSchedule'])->whereUuid('event');
+        Route::post('{event}/schedule/{slot}/update', [EventTimelineController::class, 'scheduleUpdate'])->whereUuid(['event', 'slot']);
+        Route::post('{event}/schedule/{slot}/delete', [EventTimelineController::class, 'scheduleDelete'])->whereUuid(['event', 'slot']);
+
+        // Checklists
+        Route::get('{event}/checklists', [EventChecklistController::class, 'checklistIndex'])->whereUuid('event');
+        Route::post('{event}/checklists', [EventChecklistController::class, 'checklistStore'])->whereUuid('event');
+        Route::get('{event}/checklists/summary', [EventChecklistController::class, 'checklistSummary'])->whereUuid('event');
+        Route::post('{event}/checklists/apply-template', [EventChecklistController::class, 'applyChecklistTemplate'])->whereUuid('event');
+        Route::post('{event}/checklists/incomplete-alert', [EventChecklistController::class, 'sendIncompleteAlert'])->whereUuid('event');
+        Route::post('{event}/checklists/{checklist}/update', [EventChecklistController::class, 'checklistUpdate'])->whereUuid(['event', 'checklist']);
+        Route::post('{event}/checklists/{checklist}/delete', [EventChecklistController::class, 'checklistDelete'])->whereUuid(['event', 'checklist']);
+        Route::post('{event}/checklists/{checklist}/save-template', [EventChecklistController::class, 'saveChecklistTemplate'])->whereUuid(['event', 'checklist']);
+        Route::post('{event}/checklists/{checklist}/items', [EventChecklistController::class, 'itemStore'])->whereUuid(['event', 'checklist']);
+        Route::post('{event}/checklists/{checklist}/items/{item}/update', [EventChecklistController::class, 'itemUpdate'])->whereUuid(['event', 'checklist', 'item']);
+        Route::post('{event}/checklists/{checklist}/items/{item}/toggle', [EventChecklistController::class, 'itemToggle'])->whereUuid(['event', 'checklist', 'item']);
+        Route::post('{event}/checklists/{checklist}/items/{item}/delete', [EventChecklistController::class, 'itemDelete'])->whereUuid(['event', 'checklist', 'item']);
     });
 
     // ── Module 48: Notification & Alert Engine (Central Hub) ────────────

@@ -68,6 +68,9 @@ Schedule::command('accounting:check-due-alerts')->dailyAt('06:00');
 // Module 12 (Accounting & Finance): monthly fixed asset depreciation posting + fully depreciated alerts
 Schedule::command('accounting:post-depreciation')->monthlyOn(1, '05:55');
 
+// Module 15 (Event Management): overdue task reminders, incomplete checklist + 90% budget alerts
+Schedule::command('event:process-alerts')->dailyAt('06:30');
+
 // Module 26 (System Settings): pending notification dispatch + webhook retries
 Schedule::command('settings:process-notifications')->everyMinute();
 Schedule::command('settings:process-webhook-retries')->everyMinute();

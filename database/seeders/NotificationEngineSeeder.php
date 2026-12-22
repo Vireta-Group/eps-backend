@@ -730,6 +730,66 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 15 (Event Management 1): Task assigned to assignee
+                'rule_name' => 'Event Task Assigned',
+                'event_key' => 'event.task.assigned',
+                'channels' => ['push'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['event_manager', 'event_coordinator', 'staff', 'teacher']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 1): Task updated (status/assignment change)
+                'rule_name' => 'Event Task Updated',
+                'event_key' => 'event.task.updated',
+                'channels' => ['push'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['event_manager', 'event_coordinator', 'staff', 'teacher']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 1): Task blocked by incomplete dependency
+                'rule_name' => 'Event Task Blocked by Dependency',
+                'event_key' => 'event.task.blocked',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['event_manager', 'event_coordinator', 'staff', 'teacher']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 1): Task overdue reminder
+                'rule_name' => 'Event Task Overdue Reminder',
+                'event_key' => 'event.task.overdue',
+                'channels' => ['sms', 'push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['event_manager', 'event_coordinator', 'staff', 'teacher']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 1): Budget 90% over-budget warning
+                'rule_name' => 'Event Budget Over-Budget Warning (90%)',
+                'event_key' => 'event.budget.warning',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['event_manager', 'department_head', 'school_admin', 'principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 1): Checklist incomplete alert
+                'rule_name' => 'Event Checklist Incomplete Alert',
+                'event_key' => 'event.checklist.incomplete',
+                'channels' => ['push'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['event_manager', 'event_coordinator', 'staff', 'teacher']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {
