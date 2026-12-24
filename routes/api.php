@@ -112,6 +112,10 @@ use App\Http\Controllers\Api\EventChecklistController;
 use App\Http\Controllers\Api\EventRegistrationController;
 use App\Http\Controllers\Api\EventEntryPassController;
 use App\Http\Controllers\Api\PublicEventRegistrationController;
+use App\Http\Controllers\Api\EventTicketController;
+use App\Http\Controllers\Api\PublicEventTicketController;
+use App\Http\Controllers\Api\EventVolunteerController;
+use App\Http\Controllers\Api\PublicEventVolunteerController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -1963,6 +1967,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('checklist-templates', [EventChecklistController::class, 'templatesStore']);
         Route::post('checklist-templates/{template}/update', [EventChecklistController::class, 'templatesUpdate'])->whereUuid('template');
         Route::post('checklist-templates/{template}/delete', [EventChecklistController::class, 'templatesDelete'])->whereUuid('template');
+        Route::get('volunteers', [EventVolunteerController::class, 'volunteersIndex']);
+        Route::get('volunteers/{volunteer}', [EventVolunteerController::class, 'volunteerShow'])->whereUuid('volunteer');
 
         // Events CRUD and approval workflow
         Route::get('/', [EventController::class, 'index']);
@@ -2092,6 +2098,134 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('{event}/attendance/report/export', [EventEntryPassController::class, 'reportExport'])->whereUuid('event');
     });
 
+    // Module 15: Event Management (Phase 3: Ticket Management & Volunteer Management)
+    Route::prefix('events')->group(function () {
+        // Ticket types
+        Route::get('{event}/tickets/types', [EventTicketController::class, 'typesIndex'])->whereUuid('event');
+        Route::post('{event}/tickets/types', [EventTicketController::class, 'typeStore'])->whereUuid('event');
+        Route::get('{event}/tickets/types/{ticketType}', [EventTicketController::class, 'typeShow'])->whereUuid(['event', 'ticketType']);
+        Route::post('{event}/tickets/types/{ticketType}/update', [EventTicketController::class, 'typeUpdate'])->whereUuid(['event', 'ticketType']);
+        Route::post('{event}/tickets/types/{ticketType}/delete', [EventTicketController::class, 'typeDelete'])->whereUuid(['event', 'ticketType']);
+
+        // Promo codes
+        Route::get('{event}/tickets/promos', [EventTicketController::class, 'promosIndex'])->whereUuid('event');
+        Route::post('{event}/tickets/promos', [EventTicketController::class, 'promoStore'])->whereUuid('event');
+        Route::post('{event}/tickets/promos/{promo}/update', [EventTicketController::class, 'promoUpdate'])->whereUuid(['event', 'promo']);
+        Route::post('{event}/tickets/promos/{promo}/delete', [EventTicketController::class, 'promoDelete'])->whereUuid(['event', 'promo']);
+        Route::get('{event}/tickets/promos/{promo}/usage', [EventTicketController::class, 'promoUsage'])->whereUuid(['event', 'promo']);
+
+        // Ticket orders
+        Route::get('{event}/tickets/orders', [EventTicketController::class, 'ordersIndex'])->whereUuid('event');
+        Route::post('{event}/tickets/orders', [EventTicketController::class, 'orderStore'])->whereUuid('event');
+        Route::get('{event}/tickets/orders/{order}', [EventTicketController::class, 'orderShow'])->whereUuid(['event', 'order']);
+        Route::post('{event}/tickets/orders/{order}/confirm-payment', [EventTicketController::class, 'orderConfirmPayment'])->whereUuid(['event', 'order']);
+        Route::post('{event}/tickets/orders/{order}/mark-failed', [EventTicketController::class, 'orderMarkFailed'])->whereUuid(['event', 'order']);
+        Route::post('{event}/tickets/orders/{order}/retry-payment', [EventTicketController::class, 'orderRetryPayment'])->whereUuid(['event', 'order']);
+        Route::post('{event}/tickets/orders/{order}/cancel', [EventTicketController::class, 'orderCancel'])->whereUuid(['event', 'order']);
+        Route::post('{event}/tickets/orders/{order}/send-email', [EventTicketController::class, 'orderSendEmail'])->whereUuid(['event', 'order']);
+        Route::post('{event}/tickets/orders/{order}/send-sms', [EventTicketController::class, 'orderSendSms'])->whereUuid(['event', 'order']);
+        Route::get('{event}/tickets/orders/{order}/download', [EventTicketController::class, 'orderDownload'])->whereUuid(['event', 'order']);
+        Route::get('{event}/tickets/orders/{order}/print', [EventTicketController::class, 'orderPrint'])->whereUuid(['event', 'order']);
+        Route::post('{event}/tickets/orders/{order}/refund-request', [EventTicketController::class, 'orderRefundRequest'])->whereUuid(['event', 'order']);
+
+        // Issued tickets
+        Route::get('{event}/tickets/issued', [EventTicketController::class, 'issuedIndex'])->whereUuid('event');
+        Route::post('{event}/tickets/issued/bulk-download', [EventTicketController::class, 'issuedBulkDownload'])->whereUuid('event');
+        Route::get('{event}/tickets/issued/{ticket}', [EventTicketController::class, 'issuedShow'])->whereUuid(['event', 'ticket']);
+        Route::get('{event}/tickets/issued/{ticket}/download', [EventTicketController::class, 'issuedDownload'])->whereUuid(['event', 'ticket']);
+        Route::get('{event}/tickets/issued/{ticket}/print', [EventTicketController::class, 'issuedPrint'])->whereUuid(['event', 'ticket']);
+        Route::post('{event}/tickets/issued/{ticket}/reissue', [EventTicketController::class, 'issuedReissue'])->whereUuid(['event', 'ticket']);
+        Route::post('{event}/tickets/issued/{ticket}/transfer', [EventTicketController::class, 'issuedTransfer'])->whereUuid(['event', 'ticket']);
+
+        // Refunds
+        Route::get('{event}/tickets/refunds', [EventTicketController::class, 'refundsIndex'])->whereUuid('event');
+        Route::post('{event}/tickets/refunds/{refund}/process', [EventTicketController::class, 'refundProcess'])->whereUuid(['event', 'refund']);
+        Route::post('{event}/tickets/refunds/{refund}/reject', [EventTicketController::class, 'refundReject'])->whereUuid(['event', 'refund']);
+
+        // Gate scanning & offline
+        Route::get('{event}/tickets/scan/offline-preload', [EventTicketController::class, 'offlinePreload'])->whereUuid('event');
+        Route::post('{event}/tickets/scan/offline-sync', [EventTicketController::class, 'offlineSync'])->whereUuid('event');
+        Route::post('{event}/tickets/scan', [EventTicketController::class, 'scan'])->whereUuid('event');
+
+        // Sales dashboard & reports
+        Route::get('{event}/tickets/dashboard', [EventTicketController::class, 'dashboard'])->whereUuid('event');
+        Route::get('{event}/tickets/reports/sales', [EventTicketController::class, 'salesReport'])->whereUuid('event');
+        Route::get('{event}/tickets/reports/financial', [EventTicketController::class, 'financialReport'])->whereUuid('event');
+        Route::get('{event}/tickets/reports/reconciliation', [EventTicketController::class, 'reconciliation'])->whereUuid('event');
+        Route::get('{event}/tickets/reports/export', [EventTicketController::class, 'export'])->whereUuid('event');
+
+        // Volunteer recruitment
+        Route::get('{event}/volunteers/recruitment', [EventVolunteerController::class, 'recruitmentShow'])->whereUuid('event');
+        Route::post('{event}/volunteers/recruitment', [EventVolunteerController::class, 'recruitmentSave'])->whereUuid('event');
+        Route::get('{event}/volunteers/recruitment/share', [EventVolunteerController::class, 'recruitmentShare'])->whereUuid('event');
+        Route::post('{event}/volunteers/recruitment/notice', [EventVolunteerController::class, 'recruitmentNotice'])->whereUuid('event');
+
+        // Volunteer applications
+        Route::get('{event}/volunteers/applications', [EventVolunteerController::class, 'applicationsIndex'])->whereUuid('event');
+        Route::post('{event}/volunteers/applications', [EventVolunteerController::class, 'applicationStore'])->whereUuid('event');
+        Route::get('{event}/volunteers/applications/{application}', [EventVolunteerController::class, 'applicationShow'])->whereUuid(['event', 'application']);
+        Route::post('{event}/volunteers/applications/{application}/review', [EventVolunteerController::class, 'applicationReview'])->whereUuid(['event', 'application']);
+        Route::post('{event}/volunteers/applications/{application}/withdraw', [EventVolunteerController::class, 'applicationWithdraw'])->whereUuid(['event', 'application']);
+
+        // Volunteer roles
+        Route::get('{event}/volunteers/roles', [EventVolunteerController::class, 'rolesIndex'])->whereUuid('event');
+        Route::post('{event}/volunteers/roles', [EventVolunteerController::class, 'roleStore'])->whereUuid('event');
+        Route::get('{event}/volunteers/roles/{role}', [EventVolunteerController::class, 'roleShow'])->whereUuid(['event', 'role']);
+        Route::post('{event}/volunteers/roles/{role}/update', [EventVolunteerController::class, 'roleUpdate'])->whereUuid(['event', 'role']);
+        Route::post('{event}/volunteers/roles/{role}/delete', [EventVolunteerController::class, 'roleDelete'])->whereUuid(['event', 'role']);
+
+        // Volunteer assignments
+        Route::get('{event}/volunteers/assignments', [EventVolunteerController::class, 'assignmentsIndex'])->whereUuid('event');
+        Route::post('{event}/volunteers/assignments', [EventVolunteerController::class, 'assignmentStore'])->whereUuid('event');
+        Route::post('{event}/volunteers/assignments/assign-next', [EventVolunteerController::class, 'assignmentAssignNext'])->whereUuid('event');
+        Route::get('{event}/volunteers/assignments/{assignment}', [EventVolunteerController::class, 'assignmentShow'])->whereUuid(['event', 'assignment']);
+        Route::post('{event}/volunteers/assignments/{assignment}/accept', [EventVolunteerController::class, 'assignmentAccept'])->whereUuid(['event', 'assignment']);
+        Route::post('{event}/volunteers/assignments/{assignment}/decline', [EventVolunteerController::class, 'assignmentDecline'])->whereUuid(['event', 'assignment']);
+        Route::post('{event}/volunteers/assignments/{assignment}/update', [EventVolunteerController::class, 'assignmentUpdate'])->whereUuid(['event', 'assignment']);
+        Route::post('{event}/volunteers/assignments/{assignment}/replace', [EventVolunteerController::class, 'assignmentReplace'])->whereUuid(['event', 'assignment']);
+
+        // Volunteer shifts
+        Route::get('{event}/volunteers/shifts', [EventVolunteerController::class, 'shiftsIndex'])->whereUuid('event');
+        Route::post('{event}/volunteers/shifts', [EventVolunteerController::class, 'shiftStore'])->whereUuid('event');
+        Route::get('{event}/volunteers/shifts/calendar', [EventVolunteerController::class, 'shiftCalendar'])->whereUuid('event');
+        Route::get('{event}/volunteers/shifts/coverage', [EventVolunteerController::class, 'shiftCoverage'])->whereUuid('event');
+        Route::post('{event}/volunteers/shifts/{shift}/update', [EventVolunteerController::class, 'shiftUpdate'])->whereUuid(['event', 'shift']);
+        Route::post('{event}/volunteers/shifts/{shift}/delete', [EventVolunteerController::class, 'shiftDelete'])->whereUuid(['event', 'shift']);
+
+        // Shift swap requests
+        Route::get('{event}/volunteers/swap-requests', [EventVolunteerController::class, 'swapsIndex'])->whereUuid('event');
+        Route::post('{event}/volunteers/swap-requests', [EventVolunteerController::class, 'swapStore'])->whereUuid('event');
+        Route::post('{event}/volunteers/swap-requests/{swapRequest}/review', [EventVolunteerController::class, 'swapReview'])->whereUuid(['event', 'swapRequest']);
+        Route::post('{event}/volunteers/swap-requests/{swapRequest}/cancel', [EventVolunteerController::class, 'swapCancel'])->whereUuid(['event', 'swapRequest']);
+
+        // Volunteer attendance
+        Route::get('{event}/volunteers/attendance/dashboard', [EventVolunteerController::class, 'attendanceDashboard'])->whereUuid('event');
+        Route::post('{event}/volunteers/attendance/check-in', [EventVolunteerController::class, 'attendanceCheckIn'])->whereUuid('event');
+        Route::post('{event}/volunteers/attendance/{attendance}/check-out', [EventVolunteerController::class, 'attendanceCheckOut'])->whereUuid(['event', 'attendance']);
+        Route::get('{event}/volunteers/attendance/report', [EventVolunteerController::class, 'attendanceReport'])->whereUuid('event');
+
+        // Volunteer ratings
+        Route::get('{event}/volunteers/ratings', [EventVolunteerController::class, 'ratingsIndex'])->whereUuid('event');
+        Route::post('{event}/volunteers/ratings', [EventVolunteerController::class, 'ratingStore'])->whereUuid('event');
+        Route::post('{event}/volunteers/ratings/{rating}/update', [EventVolunteerController::class, 'ratingUpdate'])->whereUuid(['event', 'rating']);
+
+        // Volunteer briefings
+        Route::get('{event}/volunteers/briefings', [EventVolunteerController::class, 'briefingsIndex'])->whereUuid('event');
+        Route::post('{event}/volunteers/briefings', [EventVolunteerController::class, 'briefingStore'])->whereUuid('event');
+        Route::post('{event}/volunteers/briefings/{briefing}/update', [EventVolunteerController::class, 'briefingUpdate'])->whereUuid(['event', 'briefing']);
+        Route::post('{event}/volunteers/briefings/{briefing}/delete', [EventVolunteerController::class, 'briefingDelete'])->whereUuid(['event', 'briefing']);
+        Route::post('{event}/volunteers/briefings/{briefing}/notify', [EventVolunteerController::class, 'briefingNotify'])->whereUuid(['event', 'briefing']);
+
+        // Volunteer certificates
+        Route::get('{event}/volunteers/certificates', [EventVolunteerController::class, 'certificatesIndex'])->whereUuid('event');
+        Route::post('{event}/volunteers/certificates', [EventVolunteerController::class, 'certificateGenerate'])->whereUuid('event');
+        Route::post('{event}/volunteers/certificates/bulk-generate', [EventVolunteerController::class, 'certificateBulkGenerate'])->whereUuid('event');
+        Route::get('{event}/volunteers/certificates/{certificate}', [EventVolunteerController::class, 'certificateShow'])->whereUuid(['event', 'certificate']);
+        Route::get('{event}/volunteers/certificates/{certificate}/print', [EventVolunteerController::class, 'certificatePrint'])->whereUuid(['event', 'certificate']);
+        Route::get('{event}/volunteers/certificates/{certificate}/download', [EventVolunteerController::class, 'certificateDownload'])->whereUuid(['event', 'certificate']);
+        Route::post('{event}/volunteers/certificates/{certificate}/email', [EventVolunteerController::class, 'certificateEmail'])->whereUuid(['event', 'certificate']);
+    });
+
     // ── Module 48: Notification & Alert Engine (Central Hub) ────────────
     Route::prefix('notifications')->group(function () {
 
@@ -2131,12 +2265,25 @@ Route::prefix('public/library/{tenant}/opac')->group(function () {
     Route::get('books/{book}/similar', [LibraryPublicOpacController::class, 'similarBooks'])->whereUuid('book');
 });
 
+// Module 15: Public Event Volunteer Certificate Verification (no login required)
+Route::get('public/events/certificate/{code}', [PublicEventVolunteerController::class, 'verifyCertificate'])->where('code', '.*');
+
 // Module 15: Public Event Registration (School Website - no login required)
 Route::prefix('public/events/{tenant}')->group(function () {
     Route::get('form/{token}', [PublicEventRegistrationController::class, 'showForm']);
     Route::post('form/{token}/register', [PublicEventRegistrationController::class, 'register']);
     Route::get('form/{token}/status/{registrationNumber}', [PublicEventRegistrationController::class, 'status']);
     Route::post('form/{token}/status/{registrationNumber}/confirm-waiting', [PublicEventRegistrationController::class, 'confirmWaiting']);
+
+    // Public ticket sales
+    Route::get('tickets/{event}', [PublicEventTicketController::class, 'showEvent']);
+    Route::post('tickets/{event}/purchase', [PublicEventTicketController::class, 'purchase']);
+    Route::get('tickets/{event}/orders/{orderNumber}', [PublicEventTicketController::class, 'orderStatus']);
+    Route::post('tickets/{event}/orders/{orderNumber}/retry-payment', [PublicEventTicketController::class, 'retryPayment']);
+
+    // Public volunteer recruitment
+    Route::get('volunteer/{token}', [PublicEventVolunteerController::class, 'showRecruitment']);
+    Route::post('volunteer/{token}/apply', [PublicEventVolunteerController::class, 'apply']);
 });
 
 // Third-party API key gateway — X-Api-Key header দিয়ে authenticate হয়,

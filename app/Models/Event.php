@@ -272,6 +272,80 @@ class Event extends Model
         return $this->hasMany(EventCommunication::class, 'event_id')->orderByDesc('created_at');
     }
 
+    // Phase 3: Ticket Management
+
+    public function ticketTypes(): HasMany
+    {
+        return $this->hasMany(EventTicketType::class, 'event_id')->orderBy('sort_order');
+    }
+
+    public function promoCodes(): HasMany
+    {
+        return $this->hasMany(EventPromoCode::class, 'event_id');
+    }
+
+    public function ticketOrders(): HasMany
+    {
+        return $this->hasMany(EventTicketOrder::class, 'event_id')->orderByDesc('ordered_at');
+    }
+
+    public function issuedTickets(): HasMany
+    {
+        return $this->hasMany(EventIssuedTicket::class, 'event_id');
+    }
+
+    public function ticketScans(): HasMany
+    {
+        return $this->hasMany(EventTicketScan::class, 'event_id')->orderByDesc('scanned_at');
+    }
+
+    public function ticketRefunds(): HasMany
+    {
+        return $this->hasMany(EventTicketRefund::class, 'event_id');
+    }
+
+    // Phase 3: Volunteer Management
+
+    public function volunteerRecruitment(): HasOne
+    {
+        return $this->hasOne(EventVolunteerRecruitment::class, 'event_id');
+    }
+
+    public function volunteerApplications(): HasMany
+    {
+        return $this->hasMany(EventVolunteerApplication::class, 'event_id');
+    }
+
+    public function volunteerShifts(): HasMany
+    {
+        return $this->hasMany(EventVolunteerShift::class, 'event_id')->orderBy('start_at');
+    }
+
+    public function volunteerAssignments(): HasMany
+    {
+        return $this->hasMany(EventVolunteerAssignment::class, 'event_id');
+    }
+
+    public function volunteerAttendances(): HasMany
+    {
+        return $this->hasMany(EventVolunteerAttendance::class, 'event_id');
+    }
+
+    public function volunteerRatings(): HasMany
+    {
+        return $this->hasMany(EventVolunteerRating::class, 'event_id');
+    }
+
+    public function volunteerBriefings(): HasMany
+    {
+        return $this->hasMany(EventVolunteerBriefing::class, 'event_id')->orderBy('scheduled_at');
+    }
+
+    public function volunteerCertificates(): HasMany
+    {
+        return $this->hasMany(EventVolunteerCertificate::class, 'event_id');
+    }
+
     public function isApproved(): bool
     {
         return $this->approval_status === self::APPROVAL_APPROVED

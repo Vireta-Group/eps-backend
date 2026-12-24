@@ -12,6 +12,18 @@ use App\Models\EventEntryPass;
 use App\Models\EventParticipant;
 use App\Models\EventTask;
 use App\Models\EventMilestone;
+use App\Models\EventTicketType;
+use App\Models\EventPromoCode;
+use App\Models\EventTicketOrder;
+use App\Models\EventIssuedTicket;
+use App\Models\EventTicketRefund;
+use App\Models\EventTicketScan;
+use App\Models\EventVolunteerRecruitment;
+use App\Models\EventVolunteerApplication;
+use App\Models\EventVolunteerAssignment;
+use App\Models\EventVolunteerAttendance;
+use App\Models\EventVolunteerShiftSwapRequest;
+use App\Models\EventVolunteerCertificate;
 use App\Services\Event\EventBudgetService;
 use App\Services\Event\EventChecklistService;
 use App\Services\Event\EventPlanningService;
@@ -127,6 +139,23 @@ class EventController extends Controller
                 ])->values(),
                 'communication_channels' => EventCommunication::CHANNELS,
                 'communication_types' => EventCommunication::TYPES,
+                'ticket_type_statuses' => EventTicketType::STATUSES,
+                'promo_code_types' => EventPromoCode::TYPES,
+                'ticket_payment_statuses' => EventTicketOrder::PAYMENT_STATUSES,
+                'ticket_channels' => EventTicketOrder::CHANNELS,
+                'ticket_buyer_types' => EventTicketOrder::BUYER_TYPES,
+                'ticket_payment_methods' => EventTicketOrder::PAYMENT_METHODS,
+                'issued_ticket_statuses' => EventIssuedTicket::STATUSES,
+                'ticket_refund_statuses' => EventTicketRefund::STATUSES,
+                'ticket_scan_results' => EventTicketScan::RESULTS,
+                'volunteer_recruitment_statuses' => EventVolunteerRecruitment::STATUSES,
+                'volunteer_availabilities' => EventVolunteerApplication::AVAILABILITIES,
+                'volunteer_preferred_roles' => EventVolunteerApplication::PREFERRED_ROLES,
+                'volunteer_application_statuses' => EventVolunteerApplication::STATUSES,
+                'volunteer_assignment_statuses' => EventVolunteerAssignment::STATUSES,
+                'volunteer_attendance_methods' => EventVolunteerAttendance::METHODS,
+                'volunteer_swap_statuses' => EventVolunteerShiftSwapRequest::STATUSES,
+                'volunteer_certificate_types' => EventVolunteerCertificate::TYPES,
             ],
         ]);
     }

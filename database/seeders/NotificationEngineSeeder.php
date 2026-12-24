@@ -870,6 +870,96 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 15 (Event Management 3): Ticket purchased
+                'rule_name' => 'Event Ticket Purchased',
+                'event_key' => 'event.ticket.purchased',
+                'channels' => ['email', 'sms', 'push'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer recruitment notice
+                'rule_name' => 'Event Volunteer Recruitment Notice',
+                'event_key' => 'event.volunteer.recruitment_notice',
+                'channels' => ['email', 'sms', 'push'],
+                'audience' => ['type' => 'students'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer application selected
+                'rule_name' => 'Event Volunteer Selected',
+                'event_key' => 'event.volunteer.selected',
+                'channels' => ['email', 'sms', 'push'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer application rejected
+                'rule_name' => 'Event Volunteer Rejected',
+                'event_key' => 'event.volunteer.rejected',
+                'channels' => ['email', 'sms', 'push'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer application waitlisted
+                'rule_name' => 'Event Volunteer Waitlisted',
+                'event_key' => 'event.volunteer.waitlisted',
+                'channels' => ['email', 'sms', 'push'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer assignment
+                'rule_name' => 'Event Volunteer Assignment',
+                'event_key' => 'event.volunteer.assignment',
+                'channels' => ['email', 'sms', 'push'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer briefing
+                'rule_name' => 'Event Volunteer Briefing',
+                'event_key' => 'event.volunteer.briefing',
+                'channels' => ['email', 'sms', 'push'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer absent alert
+                'rule_name' => 'Event Volunteer Absent Alert',
+                'event_key' => 'event.volunteer.absent_alert',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['event_manager', 'event_coordinator', 'school_admin', 'principal']],
+                'priority' => 'urgent',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer certificate issued
+                'rule_name' => 'Event Volunteer Certificate',
+                'event_key' => 'event.volunteer.certificate',
+                'channels' => ['email', 'push'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {

@@ -1223,6 +1223,231 @@ class SettingsSeeder extends Seeder
                 'body_template' => '{event_name} change notice: {message}',
                 'variables' => ['participant_name', 'event_name', 'event_code', 'registration_number', 'subject', 'message'],
             ],
+            [
+                // Doc 15 (Event Management 3): Ticket purchased (email)
+                'event_key' => 'event.ticket.purchased',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'Dear {buyer_name}, your payment is confirmed for {event_name} ({event_code}). Order No: {order_number}, Tickets: {ticket_count}, Total: {total_amount}, Payment: {payment_method}. Event: {event_date} at {venue}. {message}',
+                'variables' => ['buyer_name', 'event_name', 'event_code', 'order_number', 'ticket_count', 'total_amount', 'payment_method', 'event_date', 'venue', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Ticket purchased (sms)
+                'event_key' => 'event.ticket.purchased',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{event_name}: Order {order_number} confirmed. {ticket_count} ticket(s), {total_amount}. {event_date} at {venue}.',
+                'variables' => ['buyer_name', 'event_name', 'event_code', 'order_number', 'ticket_count', 'total_amount', 'payment_method', 'event_date', 'venue', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Ticket purchased (app push)
+                'event_key' => 'event.ticket.purchased',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Order: {order_number}, Total: {total_amount}.',
+                'variables' => ['buyer_name', 'event_name', 'event_code', 'order_number', 'ticket_count', 'total_amount', 'payment_method', 'event_date', 'venue', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer recruitment notice (email)
+                'event_key' => 'event.volunteer.recruitment_notice',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'Dear {volunteer_name}, {notice_title}: {message} Event: {event_name} ({event_code}) on {event_date}. Deadline: {deadline}. Apply here: {application_link}',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'notice_title', 'message', 'deadline', 'application_link', 'event_date', 'subject'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer recruitment notice (sms)
+                'event_key' => 'event.volunteer.recruitment_notice',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{event_name}: {notice_title}. Apply by {deadline}: {application_link}',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'notice_title', 'message', 'deadline', 'application_link', 'event_date', 'subject'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer recruitment notice (app push)
+                'event_key' => 'event.volunteer.recruitment_notice',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Apply by {deadline}.',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'notice_title', 'message', 'deadline', 'application_link', 'event_date', 'subject'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer application selected (email)
+                'event_key' => 'event.volunteer.selected',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'Dear {volunteer_name}, {message} Event: {event_name} ({event_code}) on {event_date}. Preferred role: {role}.',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'event_date', 'role', 'waitlist_position', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer application selected (sms)
+                'event_key' => 'event.volunteer.selected',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{event_name}: You are selected as a volunteer. {message}',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'event_date', 'role', 'waitlist_position', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer application selected (app push)
+                'event_key' => 'event.volunteer.selected',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message}',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'event_date', 'role', 'waitlist_position', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer application rejected (email)
+                'event_key' => 'event.volunteer.rejected',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'Dear {volunteer_name}, {message} Event: {event_name} ({event_code}). We thank you for your interest and encourage you to apply for future events.',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'event_date', 'role', 'waitlist_position', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer application rejected (sms)
+                'event_key' => 'event.volunteer.rejected',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{event_name}: Thank you for applying. {message}',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'event_date', 'role', 'waitlist_position', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer application rejected (app push)
+                'event_key' => 'event.volunteer.rejected',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message}',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'event_date', 'role', 'waitlist_position', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer application waitlisted (email)
+                'event_key' => 'event.volunteer.waitlisted',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'Dear {volunteer_name}, {message} Event: {event_name} ({event_code}). Waitlist position: {waitlist_position}.',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'event_date', 'role', 'waitlist_position', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer application waitlisted (sms)
+                'event_key' => 'event.volunteer.waitlisted',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{event_name}: You are on the volunteer waitlist (position {waitlist_position}).',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'event_date', 'role', 'waitlist_position', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer application waitlisted (app push)
+                'event_key' => 'event.volunteer.waitlisted',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message}',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'event_date', 'role', 'waitlist_position', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer assignment (email)
+                'event_key' => 'event.volunteer.assignment',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'Dear {volunteer_name}, {message} Role: {role_name}. Reporting time: {reporting_time}. Location: {location}. Supervisor: {supervisor_name} ({supervisor_contact}). Dress code: {dress_code}. Instructions: {instructions}',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'role_name', 'role_description', 'reporting_time', 'location', 'supervisor_name', 'supervisor_contact', 'dress_code', 'instructions', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer assignment (sms)
+                'event_key' => 'event.volunteer.assignment',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{event_name}: Assigned as {role_name}. Report: {reporting_time} at {location}. Supervisor: {supervisor_name} {supervisor_contact}.',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'role_name', 'role_description', 'reporting_time', 'location', 'supervisor_name', 'supervisor_contact', 'dress_code', 'instructions', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer assignment (app push)
+                'event_key' => 'event.volunteer.assignment',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Report at {reporting_time}, {location}.',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'role_name', 'role_description', 'reporting_time', 'location', 'supervisor_name', 'supervisor_contact', 'dress_code', 'instructions', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer briefing (email)
+                'event_key' => 'event.volunteer.briefing',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'Dear {volunteer_name}, you are invited to a briefing session for {event_name} ({event_code}). Title: {briefing_title}. Role: {role}. Time: {scheduled_at}. Duration: {duration_minutes} minutes. Location: {location}. Link: {meeting_link}.',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'role', 'briefing_title', 'scheduled_at', 'duration_minutes', 'location', 'meeting_link', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer briefing (sms)
+                'event_key' => 'event.volunteer.briefing',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{event_name} briefing: {briefing_title} on {scheduled_at} at {location}.',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'role', 'briefing_title', 'scheduled_at', 'duration_minutes', 'location', 'meeting_link', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer briefing (app push)
+                'event_key' => 'event.volunteer.briefing',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message}',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'role', 'briefing_title', 'scheduled_at', 'duration_minutes', 'location', 'meeting_link', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer absent alert (app push)
+                'event_key' => 'event.volunteer.absent_alert',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Expected at {expected_time} (grace {grace_minutes} min).',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'role_name', 'expected_time', 'grace_minutes', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer absent alert (email)
+                'event_key' => 'event.volunteer.absent_alert',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Event: {event_name} ({event_code}). Role: {role_name}. Expected time: {expected_time}. Grace period: {grace_minutes} minutes. Please arrange a replacement.',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'role_name', 'expected_time', 'grace_minutes', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer certificate issued (email)
+                'event_key' => 'event.volunteer.certificate',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'Dear {volunteer_name}, congratulations! {message} Certificate type: {certificate_type}. Certificate No: {certificate_number}. Verify online: {verify_url}',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'certificate_number', 'certificate_type', 'verify_url', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 3): Volunteer certificate issued (app push)
+                'event_key' => 'event.volunteer.certificate',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Certificate No: {certificate_number}.',
+                'variables' => ['volunteer_name', 'event_name', 'event_code', 'certificate_number', 'certificate_type', 'verify_url', 'subject', 'message'],
+            ],
         ];
 
         foreach ($templates as $template) {

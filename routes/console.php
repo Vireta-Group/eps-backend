@@ -71,6 +71,12 @@ Schedule::command('accounting:post-depreciation')->monthlyOn(1, '05:55');
 // Module 15 (Event Management): overdue task reminders, incomplete checklist + 90% budget alerts
 Schedule::command('event:process-alerts')->dailyAt('06:30');
 
+// Module 15 (Event Management): expire pending online ticket orders + sync ticket type sale statuses
+Schedule::command('event:process-ticket-orders')->everyFiveMinutes();
+
+// Module 15 (Event Management): volunteer absent alerts after grace period
+Schedule::command('event:process-volunteer-alerts')->everyTenMinutes();
+
 // Module 26 (System Settings): pending notification dispatch + webhook retries
 Schedule::command('settings:process-notifications')->everyMinute();
 Schedule::command('settings:process-webhook-retries')->everyMinute();
