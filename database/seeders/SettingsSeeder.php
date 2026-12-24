@@ -1898,6 +1898,96 @@ class SettingsSeeder extends Seeder
                 'body_template' => "{message}\nBlacklisted Person: {visitor_name}\nMobile: {visitor_mobile}\nPhoto: {visitor_photo_url}\nReason: {reason_label} - {reason}\nInstructions: {instructions}\nContact: {contact_phone}\nGate: {gate_name}\nSchool: {school_name}",
                 'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'reason', 'reason_label', 'reason_type', 'instructions', 'contact_phone', 'staff_phone', 'school_name', 'time', 'date', 'message'],
             ],
+            [
+                // Doc 16 (Security Management 3): CCTV camera offline alert (push)
+                'event_key' => 'security.cctv.camera_offline',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'CCTV Camera Offline Alert - {camera_name}',
+                'body_template' => 'CCTV camera {camera_name} ({camera_code}) is OFFLINE at {location}. {detail} Last seen: {last_seen_at}. Time: {time}, {date}.',
+                'variables' => ['camera_name', 'camera_code', 'location', 'status', 'last_seen_at', 'detail', 'time', 'date', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 3): CCTV camera offline alert (SMS)
+                'event_key' => 'security.cctv.camera_offline',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'CCTV Camera Offline Alert',
+                'body_template' => 'CCTV camera {camera_name} ({camera_code}) at {location} is OFFLINE. {detail} Last seen: {last_seen_at}. Time: {time}, {date}.',
+                'variables' => ['camera_name', 'camera_code', 'location', 'status', 'last_seen_at', 'detail', 'time', 'date', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 3): CCTV unauthorized access alert (push)
+                'event_key' => 'security.cctv.unauthorized_access',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Unauthorized CCTV Access - {camera_name}',
+                'body_template' => 'Unauthorized CCTV access attempt by {user_name} ({user_role}) on camera {camera_name} ({camera_code}) at {camera_location}. Action: {action}. Reason: {reason}. Time: {time}, {date}.',
+                'variables' => ['user_name', 'user_role', 'user_email', 'camera_name', 'camera_code', 'camera_location', 'action', 'reason', 'time', 'date', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 3): CCTV unauthorized access alert (SMS)
+                'event_key' => 'security.cctv.unauthorized_access',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Unauthorized CCTV Access Alert',
+                'body_template' => 'Unauthorized CCTV access attempt by {user_name} ({user_role}) on {camera_name} ({camera_code}). Action: {action}. Reason: {reason}. Time: {time}, {date}.',
+                'variables' => ['user_name', 'user_role', 'user_email', 'camera_name', 'camera_code', 'camera_location', 'action', 'reason', 'time', 'date', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 3): CCTV unauthorized access alert (email)
+                'event_key' => 'security.cctv.unauthorized_access',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Unauthorized CCTV Access Alert - {camera_name}',
+                'body_template' => "{message}\nUser: {user_name} ({user_role})\nEmail: {user_email}\nCamera: {camera_name} ({camera_code})\nLocation: {camera_location}\nAction: {action}\nReason: {reason}\nTime: {time}, {date}\nSchool: {school_name}",
+                'variables' => ['user_name', 'user_role', 'user_email', 'camera_name', 'camera_code', 'camera_location', 'action', 'reason', 'time', 'date', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 3): CCTV storage low warning (push)
+                'event_key' => 'security.cctv.storage_low',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'CCTV Storage Low Warning ({storage_percent}%)',
+                'body_template' => 'CCTV storage is at {storage_percent}% (threshold {threshold_percent}%). Used {storage_used_gb} GB of {storage_total_gb} GB, remaining {storage_remaining_gb} GB. Retention: {retention_days} days, remaining days: {remaining_days}.',
+                'variables' => ['storage_total_gb', 'storage_used_gb', 'storage_remaining_gb', 'storage_percent', 'threshold_percent', 'retention_days', 'remaining_days', 'action', 'time', 'date', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 3): CCTV storage low warning (email)
+                'event_key' => 'security.cctv.storage_low',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'CCTV Storage Low Warning - {storage_percent}% Used',
+                'body_template' => "{message}\nTotal Storage: {storage_total_gb} GB\nUsed: {storage_used_gb} GB\nRemaining: {storage_remaining_gb} GB\nUsage: {storage_percent}% (Threshold: {threshold_percent}%)\nRetention: {retention_days} days\nRemaining Days: {remaining_days}\nFull Action: {action}\nTime: {time}, {date}\nSchool: {school_name}",
+                'variables' => ['storage_total_gb', 'storage_used_gb', 'storage_remaining_gb', 'storage_percent', 'threshold_percent', 'retention_days', 'remaining_days', 'action', 'time', 'date', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 3): CCTV storage full alert (push)
+                'event_key' => 'security.cctv.storage_full',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'CCTV Storage Full Alert',
+                'body_template' => 'CCTV storage is FULL ({storage_percent}%). Used {storage_used_gb} GB of {storage_total_gb} GB. Action: {action}. Remaining days: {remaining_days}.',
+                'variables' => ['storage_total_gb', 'storage_used_gb', 'storage_remaining_gb', 'storage_percent', 'retention_days', 'remaining_days', 'action', 'time', 'date', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 3): CCTV storage full alert (SMS)
+                'event_key' => 'security.cctv.storage_full',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'CCTV Storage Full Alert',
+                'body_template' => 'CCTV storage FULL: {storage_used_gb} GB / {storage_total_gb} GB ({storage_percent}%). Action: {action}. Time: {time}, {date}.',
+                'variables' => ['storage_total_gb', 'storage_used_gb', 'storage_remaining_gb', 'storage_percent', 'retention_days', 'remaining_days', 'action', 'time', 'date', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 3): CCTV storage full alert (email)
+                'event_key' => 'security.cctv.storage_full',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'CCTV Storage Full Alert',
+                'body_template' => "{message}\nTotal Storage: {storage_total_gb} GB\nUsed: {storage_used_gb} GB\nRemaining: {storage_remaining_gb} GB\nUsage: {storage_percent}%\nRetention: {retention_days} days\nRemaining Days: {remaining_days}\nFull Action: {action}\nTime: {time}, {date}\nSchool: {school_name}",
+                'variables' => ['storage_total_gb', 'storage_used_gb', 'storage_remaining_gb', 'storage_percent', 'retention_days', 'remaining_days', 'action', 'time', 'date', 'school_name', 'subject', 'message'],
+            ],
         ];
 
         foreach ($templates as $template) {

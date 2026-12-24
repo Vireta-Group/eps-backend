@@ -80,6 +80,9 @@ Schedule::command('event:process-volunteer-alerts')->everyTenMinutes();
 // Module 16 (Security Management): visitor host timeouts, overstay reminders/alerts, badge & blacklist expiry
 Schedule::command('security:process-visitor-alerts')->everyTenMinutes();
 
+// Module 16 (Security Management): CCTV camera offline alerts, recording retention purge & storage capacity alerts
+Schedule::command('security:process-cctv-alerts')->everyTenMinutes();
+
 // Module 26 (System Settings): pending notification dispatch + webhook retries
 Schedule::command('settings:process-notifications')->everyMinute();
 Schedule::command('settings:process-webhook-retries')->everyMinute();

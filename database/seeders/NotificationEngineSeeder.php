@@ -1180,6 +1180,42 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                'rule_name' => 'Security CCTV Camera Offline Alert',
+                'event_key' => 'security.cctv.camera_offline',
+                'channels' => ['push', 'sms'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['security_manager', 'security_officer', 'security_staff', 'security_guard', 'gate_staff', 'school_admin', 'principal', 'vice_principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                'rule_name' => 'Security CCTV Unauthorized Access Alert',
+                'event_key' => 'security.cctv.unauthorized_access',
+                'channels' => ['push', 'sms', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['security_manager', 'security_officer', 'security_staff', 'security_guard', 'gate_staff', 'school_admin', 'principal', 'vice_principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                'rule_name' => 'Security CCTV Storage Low Warning',
+                'event_key' => 'security.cctv.storage_low',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['security_manager', 'security_officer', 'security_staff', 'security_guard', 'gate_staff', 'school_admin', 'principal', 'vice_principal']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                'rule_name' => 'Security CCTV Storage Full Alert',
+                'event_key' => 'security.cctv.storage_full',
+                'channels' => ['push', 'sms', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['security_manager', 'security_officer', 'security_staff', 'security_guard', 'gate_staff', 'school_admin', 'principal', 'vice_principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {
