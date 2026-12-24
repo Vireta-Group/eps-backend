@@ -1583,6 +1583,177 @@ class SettingsSeeder extends Seeder
                 'body_template' => '{message} Report: {report_number}.',
                 'variables' => ['event_name', 'event_code', 'report_title', 'report_number', 'shared_by', 'subject', 'message'],
             ],
+            [
+                // Doc 16 (Security Management 1): Student entry (sms)
+                'event_key' => 'security.student.entry',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'প্রিয় {guardian_name}, আপনার সন্তান {student_name} ({class}) আজ {time} তে স্কুলে প্রবেশ করেছে।',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'time', 'date', 'school_name', 'guardian_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Student entry (app push)
+                'event_key' => 'security.student.entry',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{student_name} স্কুলে প্রবেশ করেছে',
+                'body_template' => '{message} Student: {student_name} ({student_code}), Class: {class} - {section}, Time: {time}.',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'time', 'date', 'school_name', 'guardian_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Student late entry (sms)
+                'event_key' => 'security.student.late_entry',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'আপনার সন্তান {student_name} আজ {time} তে স্কুলে এসেছে।',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'time', 'date', 'school_name', 'guardian_name', 'late_level', 'late_level_label', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Student late entry (app push)
+                'event_key' => 'security.student.late_entry',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'দেরিতে প্রবেশ - {student_name}',
+                'body_template' => '{message} {student_name} ({student_code}) {time} তে দেরিতে স্কুলে এসেছে ({late_level_label})।',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'time', 'date', 'school_name', 'guardian_name', 'late_level', 'late_level_label', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Student unauthorized exit (app push)
+                'event_key' => 'security.student.unauthorized_exit',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'অননুমোদিত প্রস্থান - {student_name}',
+                'body_template' => '{message} Time: {exit_time}.',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'exit_time', 'time', 'date', 'school_name', 'guardian_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Student unauthorized exit (sms)
+                'event_key' => 'security.student.unauthorized_exit',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{student_name} ({class} - {section}) অনুমতি ছাড়া {exit_time} তে স্কুল ছেড়েছে। অভিভাবককে অবহিত করুন।',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'exit_time', 'time', 'date', 'school_name', 'guardian_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Student unauthorized exit (email)
+                'event_key' => 'security.student.unauthorized_exit',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Security Alert: Unauthorized Exit - {student_name}',
+                'body_template' => "{message}\nStudent: {student_name} ({student_code})\nClass: {class} - {section}\nExit Time: {exit_time}\nDate: {date}\n{school_name}",
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'exit_time', 'time', 'date', 'school_name', 'guardian_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Student late threshold (app push)
+                'event_key' => 'security.student.late_threshold',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Parent Meeting Required - {student_name}',
+                'body_template' => '{message} Late count: {late_count}/{threshold} in {month}.',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'late_count', 'threshold', 'month', 'date', 'school_name', 'guardian_name', 'late_level', 'late_level_label', 'time', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Student late threshold (sms)
+                'event_key' => 'security.student.late_threshold',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{student_name} এই মাসে {late_count} বার দেরিতে এসেছে (সীমা: {threshold})। অভিভাবক মিটিং প্রয়োজন।',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'late_count', 'threshold', 'month', 'date', 'school_name', 'guardian_name', 'late_level', 'late_level_label', 'time', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Student late threshold (email)
+                'event_key' => 'security.student.late_threshold',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Parent Meeting Required: {student_name}',
+                'body_template' => "{message}\nStudent: {student_name} ({student_code})\nClass: {class} - {section}\nLate count: {late_count} (threshold: {threshold}) in {month}\n{school_name}",
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'late_count', 'threshold', 'month', 'date', 'school_name', 'guardian_name', 'late_level', 'late_level_label', 'time', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Staff late entry (app push)
+                'event_key' => 'security.staff.late_entry',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Staff Late Entry - {staff_name}',
+                'body_template' => '{message} Employee ID: {employee_id}, Department: {department}, Time: {time}.',
+                'variables' => ['staff_name', 'employee_id', 'department', 'time', 'date', 'late_level', 'late_level_label', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Staff late entry (email)
+                'event_key' => 'security.staff.late_entry',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Staff Late Entry - {staff_name}',
+                'body_template' => "{message}\nStaff: {staff_name} ({employee_id})\nDepartment: {department}\nTime: {time}\nDate: {date}\n{school_name}",
+                'variables' => ['staff_name', 'employee_id', 'department', 'time', 'date', 'late_level', 'late_level_label', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Staff early exit (app push)
+                'event_key' => 'security.staff.early_exit',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Staff Early Exit - {staff_name}',
+                'body_template' => '{message} Work hours: {work_hours}, Half day: {half_day}.',
+                'variables' => ['staff_name', 'employee_id', 'department', 'time', 'date', 'work_hours', 'half_day', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Staff early exit (email)
+                'event_key' => 'security.staff.early_exit',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Staff Early Exit - {staff_name}',
+                'body_template' => "{message}\nStaff: {staff_name} ({employee_id})\nDepartment: {department}\nTime: {time}\nWork hours: {work_hours}\nHalf day: {half_day}\n{school_name}",
+                'variables' => ['staff_name', 'employee_id', 'department', 'time', 'date', 'work_hours', 'half_day', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Staff after hours exit (app push)
+                'event_key' => 'security.staff.after_hours_exit',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'After Hours Exit - {staff_name}',
+                'body_template' => '{message} Overtime: {overtime_hours} hrs.',
+                'variables' => ['staff_name', 'employee_id', 'department', 'time', 'date', 'work_hours', 'overtime_hours', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Staff after hours exit (email)
+                'event_key' => 'security.staff.after_hours_exit',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'After Hours Exit - {staff_name}',
+                'body_template' => "{message}\nStaff: {staff_name} ({employee_id})\nDepartment: {department}\nTime: {time}\nWork hours: {work_hours}\nOvertime: {overtime_hours} hrs\n{school_name}",
+                'variables' => ['staff_name', 'employee_id', 'department', 'time', 'date', 'work_hours', 'overtime_hours', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Gate pass issued (app push)
+                'event_key' => 'security.gate_pass.issued',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Gate Pass Issued - {pass_number}',
+                'body_template' => '{message} Holder: {holder_name} ({holder_code}), Type: {pass_type_label}. Expires: {expires_at}.',
+                'variables' => ['pass_number', 'holder_name', 'holder_code', 'holder_type', 'pass_type', 'pass_type_label', 'purpose', 'exit_time', 'expected_return_time', 'issued_at', 'expires_at', 'qr_token', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Gate pass issued (sms)
+                'event_key' => 'security.gate_pass.issued',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Pass: {pass_number}, Holder: {holder_name}, Expires: {expires_at}.',
+                'variables' => ['pass_number', 'holder_name', 'holder_code', 'holder_type', 'pass_type', 'pass_type_label', 'purpose', 'exit_time', 'expected_return_time', 'issued_at', 'expires_at', 'qr_token', 'school_name', 'subject', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 1): Gate pass issued (email)
+                'event_key' => 'security.gate_pass.issued',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Gate Pass Issued - {pass_number}',
+                'body_template' => "{message}\nHolder: {holder_name}\nPass Type: {pass_type_label}\nPurpose: {purpose}\nExit Time: {exit_time}\nExpected Return: {expected_return_time}\nIssued At: {issued_at}\nExpires At: {expires_at}\nQR Token: {qr_token}\n{school_name}",
+                'variables' => ['pass_number', 'holder_name', 'holder_code', 'holder_type', 'pass_type', 'pass_type_label', 'purpose', 'exit_time', 'expected_return_time', 'issued_at', 'expires_at', 'qr_token', 'school_name', 'subject', 'message'],
+            ],
         ];
 
         foreach ($templates as $template) {

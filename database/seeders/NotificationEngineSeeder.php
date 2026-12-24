@@ -1030,6 +1030,86 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 16 (Security Management 1): Student entry
+                'rule_name' => 'Security Student Entry',
+                'event_key' => 'security.student.entry',
+                'channels' => ['sms', 'push'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 1): Student late entry
+                'rule_name' => 'Security Student Late Entry',
+                'event_key' => 'security.student.late_entry',
+                'channels' => ['sms', 'push'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 1): Student unauthorized exit
+                'rule_name' => 'Security Student Unauthorized Exit',
+                'event_key' => 'security.student.unauthorized_exit',
+                'channels' => ['push', 'sms', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'class_teacher', 'security_manager']],
+                'priority' => 'urgent',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 1): Student late threshold parent meeting
+                'rule_name' => 'Security Student Late Threshold',
+                'event_key' => 'security.student.late_threshold',
+                'channels' => ['push', 'sms', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['class_teacher', 'principal', 'school_admin']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 1): Staff late entry
+                'rule_name' => 'Security Staff Late Entry',
+                'event_key' => 'security.staff.late_entry',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['hr_manager', 'department_head', 'school_admin', 'principal']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 1): Staff early exit
+                'rule_name' => 'Security Staff Early Exit',
+                'event_key' => 'security.staff.early_exit',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['department_head', 'hr_manager', 'school_admin', 'principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 1): Staff after hours exit
+                'rule_name' => 'Security Staff After Hours Exit',
+                'event_key' => 'security.staff.after_hours_exit',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['security_manager', 'security_officer', 'security_guard', 'gate_staff']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 1): Gate pass issued
+                'rule_name' => 'Security Gate Pass Issued',
+                'event_key' => 'security.gate_pass.issued',
+                'channels' => ['push', 'sms', 'email'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {

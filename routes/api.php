@@ -120,6 +120,8 @@ use App\Http\Controllers\Api\EventExpenseController;
 use App\Http\Controllers\Api\EventAnalyticsController;
 use App\Http\Controllers\Api\EventFeedbackController;
 use App\Http\Controllers\Api\PublicEventFeedbackController;
+use App\Http\Controllers\Api\SecurityGateController;
+use App\Http\Controllers\Api\SecurityGatePassController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -1959,6 +1961,55 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('reports/department-cost', [AccountingReportController::class, 'departmentCost']);
         Route::get('reports/yoy-comparison', [AccountingReportController::class, 'yoyComparison']);
         Route::get('reports/kpi-dashboard', [AccountingReportController::class, 'kpiDashboard']);
+    });
+
+    // Module 16: Security Management (Phase 1: Gate Management)
+    Route::prefix('security')->group(function () {
+        Route::get('meta', [SecurityGateController::class, 'meta']);
+        Route::get('settings', [SecurityGateController::class, 'settingsShow']);
+        Route::post('settings', [SecurityGateController::class, 'settingsUpdate']);
+        Route::get('gates', [SecurityGateController::class, 'gatesIndex']);
+        Route::post('gates', [SecurityGateController::class, 'gatesStore']);
+        Route::get('gates/{gate}', [SecurityGateController::class, 'gatesShow'])->whereUuid('gate');
+        Route::post('gates/{gate}/update', [SecurityGateController::class, 'gatesUpdate'])->whereUuid('gate');
+        Route::post('gates/{gate}/delete', [SecurityGateController::class, 'gatesDestroy'])->whereUuid('gate');
+        Route::post('gates/{gate}/set-default', [SecurityGateController::class, 'gatesSetDefault'])->whereUuid('gate');
+        Route::get('staff-locations', [SecurityGateController::class, 'staffLocationsIndex']);
+        Route::post('staff-locations', [SecurityGateController::class, 'staffLocationsStore']);
+        Route::post('staff-locations/{assignment}/update', [SecurityGateController::class, 'staffLocationsUpdate'])->whereUuid('assignment');
+        Route::post('staff-locations/{assignment}/delete', [SecurityGateController::class, 'staffLocationsDestroy'])->whereUuid('assignment');
+        Route::get('lookup', [SecurityGateController::class, 'lookup']);
+        Route::get('logs', [SecurityGateController::class, 'logsIndex']);
+        Route::get('logs/{log}', [SecurityGateController::class, 'logsShow'])->whereUuid('log');
+        Route::post('student/entry', [SecurityGateController::class, 'studentEntry']);
+        Route::post('student/exit', [SecurityGateController::class, 'studentExit']);
+        Route::post('staff/entry', [SecurityGateController::class, 'staffEntry']);
+        Route::post('staff/exit', [SecurityGateController::class, 'staffExit']);
+        Route::post('offline-sync', [SecurityGateController::class, 'offlineSync']);
+        Route::get('late-slips', [SecurityGateController::class, 'lateSlipsIndex']);
+        Route::post('late-slips', [SecurityGateController::class, 'lateSlipsStore']);
+        Route::get('late-slips/{slip}', [SecurityGateController::class, 'lateSlipsShow'])->whereUuid('slip');
+        Route::post('late-slips/{slip}/confirm', [SecurityGateController::class, 'lateSlipsConfirm'])->whereUuid('slip');
+        Route::get('late-slips/{slip}/print', [SecurityGateController::class, 'lateSlipsPrint'])->whereUuid('slip');
+        Route::get('releases', [SecurityGateController::class, 'releasesIndex']);
+        Route::post('releases', [SecurityGateController::class, 'releasesStore']);
+        Route::get('releases/{release}', [SecurityGateController::class, 'releasesShow'])->whereUuid('release');
+        Route::get('dashboard', [SecurityGateController::class, 'dashboard']);
+        Route::get('reports/daily-summary', [SecurityGateController::class, 'dailySummary']);
+        Route::get('reports/late', [SecurityGateController::class, 'lateReport']);
+        Route::get('reports/early-departure', [SecurityGateController::class, 'earlyDepartureReport']);
+        Route::get('reports/unauthorized-exit', [SecurityGateController::class, 'unauthorizedExitReport']);
+        Route::get('gate-passes', [SecurityGatePassController::class, 'index']);
+        Route::post('gate-passes', [SecurityGatePassController::class, 'store']);
+        Route::post('gate-passes/verify-token', [SecurityGatePassController::class, 'verifyToken']);
+        Route::post('gate-passes/expire-overdue', [SecurityGatePassController::class, 'expireOverdue']);
+        Route::get('gate-passes/{pass}', [SecurityGatePassController::class, 'show'])->whereUuid('pass');
+        Route::post('gate-passes/{pass}/approve', [SecurityGatePassController::class, 'approve'])->whereUuid('pass');
+        Route::post('gate-passes/{pass}/reject', [SecurityGatePassController::class, 'reject'])->whereUuid('pass');
+        Route::post('gate-passes/{pass}/issue', [SecurityGatePassController::class, 'issue'])->whereUuid('pass');
+        Route::post('gate-passes/{pass}/cancel', [SecurityGatePassController::class, 'cancel'])->whereUuid('pass');
+        Route::post('gate-passes/{pass}/use', [SecurityGatePassController::class, 'use'])->whereUuid('pass');
+        Route::get('gate-passes/{pass}/print', [SecurityGatePassController::class, 'print'])->whereUuid('pass');
     });
 
     // Module 15: Event Management (Phase 1: Event Planning)
