@@ -122,6 +122,9 @@ use App\Http\Controllers\Api\EventFeedbackController;
 use App\Http\Controllers\Api\PublicEventFeedbackController;
 use App\Http\Controllers\Api\SecurityGateController;
 use App\Http\Controllers\Api\SecurityGatePassController;
+use App\Http\Controllers\Api\VisitorController;
+use App\Http\Controllers\Api\VisitorVisitController;
+use App\Http\Controllers\Api\VisitorBlacklistController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -2010,6 +2013,58 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('gate-passes/{pass}/cancel', [SecurityGatePassController::class, 'cancel'])->whereUuid('pass');
         Route::post('gate-passes/{pass}/use', [SecurityGatePassController::class, 'use'])->whereUuid('pass');
         Route::get('gate-passes/{pass}/print', [SecurityGatePassController::class, 'print'])->whereUuid('pass');
+
+        // Doc 16 (Security Management 2): Visitor Management
+        Route::get('visitors/meta', [VisitorController::class, 'meta']);
+        Route::get('visitors/settings', [VisitorController::class, 'settingsShow']);
+        Route::post('visitors/settings', [VisitorController::class, 'settingsUpdate']);
+        Route::get('visitors/lookup', [VisitorController::class, 'lookup']);
+        Route::get('visitors/registry', [VisitorController::class, 'visitorsIndex']);
+        Route::post('visitors/registry', [VisitorController::class, 'visitorsStore']);
+        Route::get('visitors/registry/{visitor}', [VisitorController::class, 'visitorsShow'])->whereUuid('visitor');
+        Route::post('visitors/registry/{visitor}/update', [VisitorController::class, 'visitorsUpdate'])->whereUuid('visitor');
+        Route::post('visitors/registry/{visitor}/delete', [VisitorController::class, 'visitorsDestroy'])->whereUuid('visitor');
+        Route::post('visitors/verify', [VisitorController::class, 'verify']);
+        Route::get('visitors/verifications', [VisitorController::class, 'verificationsIndex']);
+
+        Route::get('visitors/meeting-rooms', [VisitorVisitController::class, 'meetingRoomsIndex']);
+        Route::post('visitors/meeting-rooms', [VisitorVisitController::class, 'meetingRoomsStore']);
+        Route::get('visitors/meeting-rooms/availability', [VisitorVisitController::class, 'meetingRoomsAvailability']);
+        Route::post('visitors/meeting-rooms/{room}/update', [VisitorVisitController::class, 'meetingRoomsUpdate'])->whereUuid('room');
+        Route::post('visitors/meeting-rooms/{room}/delete', [VisitorVisitController::class, 'meetingRoomsDestroy'])->whereUuid('room');
+
+        Route::get('visitors/pre-registrations', [VisitorVisitController::class, 'preRegistrationsIndex']);
+        Route::post('visitors/pre-registrations', [VisitorVisitController::class, 'preRegistrationsStore']);
+        Route::get('visitors/quick-find', [VisitorVisitController::class, 'quickFind']);
+        Route::post('visitors/pre-registrations/{visit}/confirm', [VisitorVisitController::class, 'confirmPreRegistration'])->whereUuid('visit');
+        Route::post('visitors/walk-in', [VisitorVisitController::class, 'walkIn']);
+
+        Route::get('visitors/visits', [VisitorVisitController::class, 'visitsIndex']);
+        Route::get('visitors/visits/{visit}', [VisitorVisitController::class, 'visitsShow'])->whereUuid('visit');
+        Route::post('visitors/visits/{visit}/host-response', [VisitorVisitController::class, 'hostResponse'])->whereUuid('visit');
+        Route::post('visitors/visits/{visit}/decision', [VisitorVisitController::class, 'securityDecision'])->whereUuid('visit');
+        Route::post('visitors/visits/{visit}/entry', [VisitorVisitController::class, 'entry'])->whereUuid('visit');
+        Route::post('visitors/visits/{visit}/exit', [VisitorVisitController::class, 'exit'])->whereUuid('visit');
+        Route::post('visitors/visits/{visit}/book-room', [VisitorVisitController::class, 'bookRoom'])->whereUuid('visit');
+        Route::post('visitors/visits/{visit}/badge-print', [VisitorVisitController::class, 'badgePrint'])->whereUuid('visit');
+        Route::post('visitors/visits/{visit}/badge-return', [VisitorVisitController::class, 'badgeReturn'])->whereUuid('visit');
+        Route::post('visitors/visits/{visit}/extension-request', [VisitorVisitController::class, 'extensionRequest'])->whereUuid('visit');
+        Route::post('visitors/visits/{visit}/extension-decision', [VisitorVisitController::class, 'extensionDecision'])->whereUuid('visit');
+
+        Route::get('visitors/dashboard', [VisitorVisitController::class, 'dashboard']);
+        Route::get('visitors/reports/analytics', [VisitorVisitController::class, 'analyticsReport']);
+        Route::get('visitors/reports/export', [VisitorVisitController::class, 'exportReport']);
+
+        Route::get('visitors/blacklists', [VisitorBlacklistController::class, 'index']);
+        Route::post('visitors/blacklists', [VisitorBlacklistController::class, 'store']);
+        Route::get('visitors/blacklists/export', [VisitorBlacklistController::class, 'export']);
+        Route::get('visitors/blacklists/histories', [VisitorBlacklistController::class, 'histories']);
+        Route::get('visitors/blacklists/{blacklist}', [VisitorBlacklistController::class, 'show'])->whereUuid('blacklist');
+        Route::post('visitors/blacklists/{blacklist}/remove', [VisitorBlacklistController::class, 'remove'])->whereUuid('blacklist');
+
+        Route::get('visitors/incidents', [VisitorBlacklistController::class, 'incidentsIndex']);
+        Route::get('visitors/incidents/{incident}', [VisitorBlacklistController::class, 'incidentsShow'])->whereUuid('incident');
+        Route::post('visitors/incidents/{incident}/update', [VisitorBlacklistController::class, 'incidentsUpdate'])->whereUuid('incident');
     });
 
     // Module 15: Event Management (Phase 1: Event Planning)

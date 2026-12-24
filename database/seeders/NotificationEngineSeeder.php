@@ -1110,6 +1110,76 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 16 (Security Management 2): Visitor arrival host notification
+                'rule_name' => 'Security Visitor Arrival',
+                'event_key' => 'security.visitor.arrival',
+                'channels' => ['push', 'sms'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 2): Host response timeout forward to alternate host/admin
+                'rule_name' => 'Security Visitor Host Timeout',
+                'event_key' => 'security.visitor.host_timeout',
+                'channels' => ['push', 'sms'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'security_manager', 'security_officer', 'gate_staff']],
+                'priority' => 'urgent',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 2): Overstay 30 minutes before limit reminder to host
+                'rule_name' => 'Security Visitor Overstay Reminder',
+                'event_key' => 'security.visitor.overstay_reminder',
+                'channels' => ['push'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 2): At visit duration limit security alert
+                'rule_name' => 'Security Visitor Overstay Alert',
+                'event_key' => 'security.visitor.overstay_alert',
+                'channels' => ['push', 'sms', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['security_manager', 'security_officer', 'security_guard', 'gate_staff', 'school_admin', 'principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 2): Beyond visit limit notification
+                'rule_name' => 'Security Visitor Overstay Exceeded',
+                'event_key' => 'security.visitor.overstay_exceeded',
+                'channels' => ['push', 'sms', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['security_manager', 'security_officer', 'security_guard', 'gate_staff', 'school_admin', 'principal']],
+                'priority' => 'urgent',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 2): Visitor badge not returned after exit
+                'rule_name' => 'Security Visitor Badge Unreturned',
+                'event_key' => 'security.visitor.badge_unreturned',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['security_manager', 'security_officer', 'security_guard', 'gate_staff', 'school_admin']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 2): Blacklisted person arrival alert
+                'rule_name' => 'Security Visitor Blacklisted Alert',
+                'event_key' => 'security.visitor.blacklisted_alert',
+                'channels' => ['push', 'sms', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['security_manager', 'security_officer', 'security_guard', 'gate_staff', 'school_admin', 'principal']],
+                'priority' => 'urgent',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {

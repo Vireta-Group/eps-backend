@@ -77,6 +77,9 @@ Schedule::command('event:process-ticket-orders')->everyFiveMinutes();
 // Module 15 (Event Management): volunteer absent alerts after grace period
 Schedule::command('event:process-volunteer-alerts')->everyTenMinutes();
 
+// Module 16 (Security Management): visitor host timeouts, overstay reminders/alerts, badge & blacklist expiry
+Schedule::command('security:process-visitor-alerts')->everyTenMinutes();
+
 // Module 26 (System Settings): pending notification dispatch + webhook retries
 Schedule::command('settings:process-notifications')->everyMinute();
 Schedule::command('settings:process-webhook-retries')->everyMinute();

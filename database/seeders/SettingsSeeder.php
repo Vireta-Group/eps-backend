@@ -1754,6 +1754,150 @@ class SettingsSeeder extends Seeder
                 'body_template' => "{message}\nHolder: {holder_name}\nPass Type: {pass_type_label}\nPurpose: {purpose}\nExit Time: {exit_time}\nExpected Return: {expected_return_time}\nIssued At: {issued_at}\nExpires At: {expires_at}\nQR Token: {qr_token}\n{school_name}",
                 'variables' => ['pass_number', 'holder_name', 'holder_code', 'holder_type', 'pass_type', 'pass_type_label', 'purpose', 'exit_time', 'expected_return_time', 'issued_at', 'expires_at', 'qr_token', 'school_name', 'subject', 'message'],
             ],
+            [
+                // Doc 16 (Security Management 2): Visitor arrival (host push notification)
+                'event_key' => 'security.visitor.arrival',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'ভিজিটর আগমন - {visitor_name} ({token_number})',
+                'body_template' => '{visitor_name} আপনার সাথে দেখা করতে Gate এ এসেছেন।',
+                'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'entry_gate', 'purpose', 'purpose_label', 'relation', 'relation_label', 'time', 'date', 'staff_phone', 'school_name', 'school_phone', 'host_response_timeout_minutes', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 2): Visitor arrival (host SMS)
+                'event_key' => 'security.visitor.arrival',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'ভিজিটর আগমন',
+                'body_template' => 'Visitor {visitor_name} আপনার সাথে দেখা করতে এসেছেন। Gate Staff: {staff_phone}',
+                'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'entry_gate', 'purpose', 'purpose_label', 'relation', 'relation_label', 'time', 'date', 'staff_phone', 'school_name', 'school_phone', 'host_response_timeout_minutes', 'message', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 2): Host response timeout (push)
+                'event_key' => 'security.visitor.host_timeout',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Host Response Timeout - {visitor_name} ({token_number})',
+                'body_template' => '{host_name} {host_response_timeout_minutes} মিনিটে Response করেননি। Visitor {visitor_name} (Token: {token_number}) এর জন্য অনুগ্রহ করে সিদ্ধান্ত নিন। Gate: {gate_name}।',
+                'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'entry_gate', 'purpose', 'purpose_label', 'relation', 'relation_label', 'time', 'date', 'staff_phone', 'school_name', 'school_phone', 'host_response_timeout_minutes', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 2): Host response timeout (SMS)
+                'event_key' => 'security.visitor.host_timeout',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Host Response Timeout',
+                'body_template' => 'Host {host_name} responds করেননি। Visitor {visitor_name} (Token: {token_number}) এর জন্য Security decision প্রয়োজন। Gate: {gate_name}।',
+                'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'entry_gate', 'purpose', 'purpose_label', 'relation', 'relation_label', 'time', 'date', 'staff_phone', 'school_name', 'school_phone', 'host_response_timeout_minutes', 'message', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 2): Overstay pre-limit reminder (push)
+                'event_key' => 'security.visitor.overstay_reminder',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Visit Limit Reminder - {visitor_name} ({token_number})',
+                'body_template' => 'Visitor {visitor_name} (Token: {token_number}) এর visit limit {limit_minutes} মিনিট; আর {minutes_left} মিনিট বাকি (শেষ: {deadline})। অনুগ্রহ করে সময়ের মধ্যে শেষ করুন।',
+                'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'entry_gate', 'purpose', 'purpose_label', 'relation', 'relation_label', 'time', 'date', 'staff_phone', 'school_name', 'school_phone', 'host_response_timeout_minutes', 'limit_minutes', 'minutes_left', 'deadline', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 2): Overstay limit reached security alert (push)
+                'event_key' => 'security.visitor.overstay_alert',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Overstay Alert - {visitor_name} ({token_number})',
+                'body_template' => 'Visitor {visitor_name} (Token: {token_number}) visit duration limit {limit_minutes} মিনিটে পৌঁছেছে। Host: {host_name}, Entry: {entry_time}, Gate: {gate_name}।',
+                'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'entry_gate', 'purpose', 'purpose_label', 'relation', 'relation_label', 'time', 'date', 'staff_phone', 'school_name', 'school_phone', 'host_response_timeout_minutes', 'limit_minutes', 'deadline', 'entry_time', 'overstay_minutes', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 2): Overstay limit reached security alert (SMS)
+                'event_key' => 'security.visitor.overstay_alert',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Overstay Alert',
+                'body_template' => 'Visitor {visitor_name} (Token: {token_number}) visit limit {limit_minutes} মিনিটে পৌঁছেছে। Host: {host_name}, Gate: {gate_name}।',
+                'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'entry_gate', 'purpose', 'purpose_label', 'relation', 'relation_label', 'time', 'date', 'staff_phone', 'school_name', 'school_phone', 'host_response_timeout_minutes', 'limit_minutes', 'deadline', 'entry_time', 'overstay_minutes', 'message', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 2): Overstay limit reached security alert (email)
+                'event_key' => 'security.visitor.overstay_alert',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Overstay Alert - {visitor_name} ({token_number})',
+                'body_template' => "{message}\nVisitor: {visitor_name}\nToken: {token_number}\nHost: {host_name}\nGate: {gate_name}\nEntry Time: {entry_time}\nLimit: {limit_minutes} minutes\nDeadline: {deadline}\nSchool: {school_name}",
+                'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'entry_gate', 'purpose', 'purpose_label', 'relation', 'relation_label', 'time', 'date', 'staff_phone', 'school_name', 'school_phone', 'host_response_timeout_minutes', 'limit_minutes', 'deadline', 'entry_time', 'overstay_minutes', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 2): Overstay limit exceeded (push)
+                'event_key' => 'security.visitor.overstay_exceeded',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Overstay Exceeded - {visitor_name} ({token_number})',
+                'body_template' => 'Visitor {visitor_name} (Token: {token_number}) {overstay_minutes} মিনিট overstay করেছে। Host: {host_name}, Entry: {entry_time}, Gate: {gate_name}।',
+                'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'entry_gate', 'purpose', 'purpose_label', 'relation', 'relation_label', 'time', 'date', 'staff_phone', 'school_name', 'school_phone', 'host_response_timeout_minutes', 'limit_minutes', 'deadline', 'entry_time', 'overstay_minutes', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 2): Overstay limit exceeded (SMS)
+                'event_key' => 'security.visitor.overstay_exceeded',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Overstay Exceeded',
+                'body_template' => 'Visitor {visitor_name} (Token: {token_number}) {overstay_minutes} মিনিট overstay করেছে। Host: {host_name}, Gate: {gate_name}।',
+                'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'entry_gate', 'purpose', 'purpose_label', 'relation', 'relation_label', 'time', 'date', 'staff_phone', 'school_name', 'school_phone', 'host_response_timeout_minutes', 'limit_minutes', 'deadline', 'entry_time', 'overstay_minutes', 'message', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 2): Overstay limit exceeded (email)
+                'event_key' => 'security.visitor.overstay_exceeded',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Overstay Exceeded - {visitor_name} ({token_number})',
+                'body_template' => "{message}\nVisitor: {visitor_name}\nToken: {token_number}\nHost: {host_name}\nGate: {gate_name}\nEntry Time: {entry_time}\nDeadline: {deadline}\nOverstay: {overstay_minutes} minutes\nSchool: {school_name}",
+                'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'entry_gate', 'purpose', 'purpose_label', 'relation', 'relation_label', 'time', 'date', 'staff_phone', 'school_name', 'school_phone', 'host_response_timeout_minutes', 'limit_minutes', 'deadline', 'entry_time', 'overstay_minutes', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 2): Unreturned badge alert (push)
+                'event_key' => 'security.visitor.badge_unreturned',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Unreturned Visitor Badge - {badge_number}',
+                'body_template' => 'Visitor {visitor_name} (Token: {token_number}, Badge: {badge_number}) এর badge এখনো ফেরত পাওয়া যায়নি। Exit: {exit_time}।',
+                'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'entry_gate', 'purpose', 'purpose_label', 'relation', 'relation_label', 'time', 'date', 'staff_phone', 'school_name', 'school_phone', 'host_response_timeout_minutes', 'exit_time', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 2): Unreturned badge alert (email)
+                'event_key' => 'security.visitor.badge_unreturned',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Unreturned Visitor Badge - {badge_number}',
+                'body_template' => "{message}\nVisitor: {visitor_name}\nToken: {token_number}\nBadge: {badge_number}\nHost: {host_name}\nExit Time: {exit_time}\nSchool: {school_name}",
+                'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'entry_gate', 'purpose', 'purpose_label', 'relation', 'relation_label', 'time', 'date', 'staff_phone', 'school_name', 'school_phone', 'host_response_timeout_minutes', 'exit_time', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 2): Blacklisted visitor alert (push)
+                'event_key' => 'security.visitor.blacklisted_alert',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Blacklisted Visitor Alert - {visitor_name}',
+                'body_template' => 'Blacklisted person {visitor_name} Gate এ এসেছে। কারণ: {reason_label} ({reason})। Entry denied. {instructions} Contact: {contact_phone}। Photo: {visitor_photo_url}',
+                'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'reason', 'reason_label', 'reason_type', 'instructions', 'contact_phone', 'staff_phone', 'school_name', 'time', 'date', 'message'],
+            ],
+            [
+                // Doc 16 (Security Management 2): Blacklisted visitor alert (SMS)
+                'event_key' => 'security.visitor.blacklisted_alert',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Blacklisted Visitor Alert',
+                'body_template' => 'Blacklisted person {visitor_name} Gate এ এসেছে। কারণ: {reason_label}। Entry denied। {instructions} Contact: {contact_phone}',
+                'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'reason', 'reason_label', 'reason_type', 'instructions', 'contact_phone', 'staff_phone', 'school_name', 'time', 'date', 'message', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 2): Blacklisted visitor alert (email)
+                'event_key' => 'security.visitor.blacklisted_alert',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Blacklisted Visitor Alert - {visitor_name}',
+                'body_template' => "{message}\nBlacklisted Person: {visitor_name}\nMobile: {visitor_mobile}\nPhoto: {visitor_photo_url}\nReason: {reason_label} - {reason}\nInstructions: {instructions}\nContact: {contact_phone}\nGate: {gate_name}\nSchool: {school_name}",
+                'variables' => ['visitor_name', 'visitor_name_bn', 'visitor_mobile', 'visitor_photo_url', 'token_number', 'badge_number', 'host_name', 'gate_name', 'reason', 'reason_label', 'reason_type', 'instructions', 'contact_phone', 'staff_phone', 'school_name', 'time', 'date', 'message'],
+            ],
         ];
 
         foreach ($templates as $template) {
