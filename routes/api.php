@@ -116,6 +116,10 @@ use App\Http\Controllers\Api\EventTicketController;
 use App\Http\Controllers\Api\PublicEventTicketController;
 use App\Http\Controllers\Api\EventVolunteerController;
 use App\Http\Controllers\Api\PublicEventVolunteerController;
+use App\Http\Controllers\Api\EventExpenseController;
+use App\Http\Controllers\Api\EventAnalyticsController;
+use App\Http\Controllers\Api\EventFeedbackController;
+use App\Http\Controllers\Api\PublicEventFeedbackController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -2226,6 +2230,91 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('{event}/volunteers/certificates/{certificate}/email', [EventVolunteerController::class, 'certificateEmail'])->whereUuid(['event', 'certificate']);
     });
 
+    // Module 15: Event Management (Phase 4: Event Expense, Analytics, Reporting & Feedback)
+    Route::prefix('events')->group(function () {
+        // Budget vs actual, variance & expense entries
+        Route::get('{event}/expenses/budget-vs-actual', [EventExpenseController::class, 'budgetVsActual'])->whereUuid('event');
+        Route::get('{event}/expenses/variance', [EventExpenseController::class, 'varianceReport'])->whereUuid('event');
+        Route::post('{event}/expenses/variance', [EventExpenseController::class, 'saveVariance'])->whereUuid('event');
+        Route::post('{event}/expenses/variance/{analysis}/delete', [EventExpenseController::class, 'deleteVariance'])->whereUuid(['event', 'analysis']);
+        Route::get('{event}/expenses/timeline', [EventExpenseController::class, 'expenseTimeline'])->whereUuid('event');
+        Route::get('{event}/expenses', [EventExpenseController::class, 'expensesIndex'])->whereUuid('event');
+        Route::post('{event}/expenses', [EventExpenseController::class, 'expenseStore'])->whereUuid('event');
+        Route::get('{event}/expenses/{expense}', [EventExpenseController::class, 'expenseShow'])->whereUuid(['event', 'expense']);
+        Route::post('{event}/expenses/{expense}/update', [EventExpenseController::class, 'expenseUpdate'])->whereUuid(['event', 'expense']);
+        Route::post('{event}/expenses/{expense}/delete', [EventExpenseController::class, 'expenseDelete'])->whereUuid(['event', 'expense']);
+        Route::post('{event}/expenses/{expense}/approve', [EventExpenseController::class, 'expenseApprove'])->whereUuid(['event', 'expense']);
+        Route::post('{event}/expenses/{expense}/reject', [EventExpenseController::class, 'expenseReject'])->whereUuid(['event', 'expense']);
+
+        // Petty cash
+        Route::get('{event}/petty-cash', [EventExpenseController::class, 'pettyCashIndex'])->whereUuid('event');
+        Route::post('{event}/petty-cash', [EventExpenseController::class, 'pettyCashStore'])->whereUuid('event');
+        Route::get('{event}/petty-cash/{pettyCash}', [EventExpenseController::class, 'pettyCashShow'])->whereUuid(['event', 'pettyCash']);
+        Route::post('{event}/petty-cash/{pettyCash}/replenish', [EventExpenseController::class, 'pettyCashReplenish'])->whereUuid(['event', 'pettyCash']);
+        Route::post('{event}/petty-cash/{pettyCash}/close', [EventExpenseController::class, 'pettyCashClose'])->whereUuid(['event', 'pettyCash']);
+        Route::get('{event}/petty-cash/{pettyCash}/reconcile', [EventExpenseController::class, 'pettyCashReconcile'])->whereUuid(['event', 'pettyCash']);
+
+        // Vendors & vendor payments
+        Route::get('{event}/vendors', [EventExpenseController::class, 'vendorsIndex'])->whereUuid('event');
+        Route::post('{event}/vendors', [EventExpenseController::class, 'vendorStore'])->whereUuid('event');
+        Route::get('{event}/vendors/{vendor}', [EventExpenseController::class, 'vendorShow'])->whereUuid(['event', 'vendor']);
+        Route::post('{event}/vendors/{vendor}/update', [EventExpenseController::class, 'vendorUpdate'])->whereUuid(['event', 'vendor']);
+        Route::post('{event}/vendors/{vendor}/delete', [EventExpenseController::class, 'vendorDelete'])->whereUuid(['event', 'vendor']);
+        Route::post('{event}/vendors/{vendor}/blacklist', [EventExpenseController::class, 'vendorBlacklist'])->whereUuid(['event', 'vendor']);
+        Route::get('{event}/vendor-payments', [EventExpenseController::class, 'vendorPaymentsIndex'])->whereUuid('event');
+        Route::post('{event}/vendor-payments', [EventExpenseController::class, 'vendorPaymentStore'])->whereUuid('event');
+        Route::get('{event}/vendor-payments/{vendorPayment}', [EventExpenseController::class, 'vendorPaymentShow'])->whereUuid(['event', 'vendorPayment']);
+        Route::post('{event}/vendor-payments/{vendorPayment}/approve', [EventExpenseController::class, 'vendorPaymentApprove'])->whereUuid(['event', 'vendorPayment']);
+        Route::post('{event}/vendor-payments/{vendorPayment}/reject', [EventExpenseController::class, 'vendorPaymentReject'])->whereUuid(['event', 'vendorPayment']);
+        Route::post('{event}/vendor-payments/{vendorPayment}/pay', [EventExpenseController::class, 'vendorPaymentPay'])->whereUuid(['event', 'vendorPayment']);
+        Route::get('{event}/vendor-payments/{vendorPayment}/receipt', [EventExpenseController::class, 'vendorPaymentReceipt'])->whereUuid(['event', 'vendorPayment']);
+
+        // Vendor disputes
+        Route::get('{event}/vendor-disputes', [EventExpenseController::class, 'disputesIndex'])->whereUuid('event');
+        Route::post('{event}/vendor-disputes', [EventExpenseController::class, 'disputeStore'])->whereUuid('event');
+        Route::get('{event}/vendor-disputes/{dispute}', [EventExpenseController::class, 'disputeShow'])->whereUuid(['event', 'dispute']);
+        Route::post('{event}/vendor-disputes/{dispute}/respond', [EventExpenseController::class, 'disputeRespond'])->whereUuid(['event', 'dispute']);
+        Route::post('{event}/vendor-disputes/{dispute}/resolve', [EventExpenseController::class, 'disputeResolve'])->whereUuid(['event', 'dispute']);
+
+        // Other income & P&L
+        Route::get('{event}/incomes', [EventExpenseController::class, 'incomesIndex'])->whereUuid('event');
+        Route::post('{event}/incomes', [EventExpenseController::class, 'incomeStore'])->whereUuid('event');
+        Route::post('{event}/incomes/{income}/update', [EventExpenseController::class, 'incomeUpdate'])->whereUuid(['event', 'income']);
+        Route::post('{event}/incomes/{income}/delete', [EventExpenseController::class, 'incomeDelete'])->whereUuid(['event', 'income']);
+        Route::get('{event}/pnl', [EventExpenseController::class, 'pnl'])->whereUuid('event');
+        Route::get('{event}/financial-summary', [EventExpenseController::class, 'financialSummary'])->whereUuid('event');
+
+        // Analytics dashboard
+        Route::get('{event}/analytics/dashboard', [EventAnalyticsController::class, 'dashboard'])->whereUuid('event');
+        Route::get('{event}/analytics/pre-event', [EventAnalyticsController::class, 'preEvent'])->whereUuid('event');
+        Route::get('{event}/analytics/post-event', [EventAnalyticsController::class, 'postEvent'])->whereUuid('event');
+
+        // Comprehensive reports
+        Route::get('{event}/reports', [EventAnalyticsController::class, 'reportsIndex'])->whereUuid('event');
+        Route::post('{event}/reports', [EventAnalyticsController::class, 'reportStore'])->whereUuid('event');
+        Route::get('{event}/reports/{report}', [EventAnalyticsController::class, 'reportShow'])->whereUuid(['event', 'report']);
+        Route::post('{event}/reports/{report}/update', [EventAnalyticsController::class, 'reportUpdate'])->whereUuid(['event', 'report']);
+        Route::post('{event}/reports/{report}/regenerate', [EventAnalyticsController::class, 'reportRegenerate'])->whereUuid(['event', 'report']);
+        Route::post('{event}/reports/{report}/finalize', [EventAnalyticsController::class, 'reportFinalize'])->whereUuid(['event', 'report']);
+        Route::post('{event}/reports/{report}/delete', [EventAnalyticsController::class, 'reportDelete'])->whereUuid(['event', 'report']);
+        Route::get('{event}/reports/{report}/print', [EventAnalyticsController::class, 'reportPrint'])->whereUuid(['event', 'report']);
+        Route::get('{event}/reports/{report}/download', [EventAnalyticsController::class, 'reportDownload'])->whereUuid(['event', 'report']);
+        Route::post('{event}/reports/{report}/email', [EventAnalyticsController::class, 'reportEmail'])->whereUuid(['event', 'report']);
+        Route::post('{event}/reports/{report}/share', [EventAnalyticsController::class, 'reportShare'])->whereUuid(['event', 'report']);
+        Route::post('{event}/reports/{report}/archive', [EventAnalyticsController::class, 'reportArchive'])->whereUuid(['event', 'report']);
+
+        // Feedback form, distribution, responses & analytics
+        Route::get('{event}/feedback/form', [EventFeedbackController::class, 'formShow'])->whereUuid('event');
+        Route::post('{event}/feedback/form', [EventFeedbackController::class, 'formSave'])->whereUuid('event');
+        Route::get('{event}/feedback/qr', [EventFeedbackController::class, 'qr'])->whereUuid('event');
+        Route::post('{event}/feedback/send-links', [EventFeedbackController::class, 'sendLinks'])->whereUuid('event');
+        Route::post('{event}/feedback/send-reminder', [EventFeedbackController::class, 'sendReminder'])->whereUuid('event');
+        Route::get('{event}/feedback/responses', [EventFeedbackController::class, 'responsesIndex'])->whereUuid('event');
+        Route::get('{event}/feedback/responses/{response}', [EventFeedbackController::class, 'responseShow'])->whereUuid(['event', 'response']);
+        Route::get('{event}/feedback/analytics', [EventFeedbackController::class, 'analytics'])->whereUuid('event');
+        Route::get('{event}/feedback/year-over-year', [EventFeedbackController::class, 'yearOverYear'])->whereUuid('event');
+    });
+
     // ── Module 48: Notification & Alert Engine (Central Hub) ────────────
     Route::prefix('notifications')->group(function () {
 
@@ -2284,6 +2373,10 @@ Route::prefix('public/events/{tenant}')->group(function () {
     // Public volunteer recruitment
     Route::get('volunteer/{token}', [PublicEventVolunteerController::class, 'showRecruitment']);
     Route::post('volunteer/{token}/apply', [PublicEventVolunteerController::class, 'apply']);
+
+    // Public feedback form
+    Route::get('feedback/{token}', [PublicEventFeedbackController::class, 'showForm']);
+    Route::post('feedback/{token}', [PublicEventFeedbackController::class, 'submit']);
 });
 
 // Third-party API key gateway — X-Api-Key header দিয়ে authenticate হয়,

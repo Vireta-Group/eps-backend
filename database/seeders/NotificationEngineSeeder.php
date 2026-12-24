@@ -960,6 +960,76 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 15 (Event Management 4): Vendor payment requested
+                'rule_name' => 'Event Vendor Payment Requested',
+                'event_key' => 'event.vendor_payment.requested',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 4): Vendor payment approved
+                'rule_name' => 'Event Vendor Payment Approved',
+                'event_key' => 'event.vendor_payment.approved',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 4): Vendor payment rejected
+                'rule_name' => 'Event Vendor Payment Rejected',
+                'event_key' => 'event.vendor_payment.rejected',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 4): Vendor payment paid
+                'rule_name' => 'Event Vendor Payment Paid',
+                'event_key' => 'event.vendor_payment.paid',
+                'channels' => ['email', 'push'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 4): Feedback form link
+                'rule_name' => 'Event Feedback Link',
+                'event_key' => 'event.feedback.link',
+                'channels' => ['email', 'sms', 'push'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 4): Feedback reminder
+                'rule_name' => 'Event Feedback Reminder',
+                'event_key' => 'event.feedback.reminder',
+                'channels' => ['email', 'sms'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 15 (Event Management 4): Report shared
+                'rule_name' => 'Event Report Shared',
+                'event_key' => 'event.report.shared',
+                'channels' => ['push'],
+                'audience' => ['type' => 'all'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {

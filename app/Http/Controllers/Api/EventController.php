@@ -24,8 +24,19 @@ use App\Models\EventVolunteerAssignment;
 use App\Models\EventVolunteerAttendance;
 use App\Models\EventVolunteerShiftSwapRequest;
 use App\Models\EventVolunteerCertificate;
+use App\Models\EventExpense;
+use App\Models\EventOtherIncome;
+use App\Models\EventPettyCash;
+use App\Models\EventVarianceAnalysis;
+use App\Models\EventVendor;
+use App\Models\EventVendorDispute;
+use App\Models\EventVendorPayment;
+use App\Models\EventFeedbackResponse;
+use App\Models\EventReport;
 use App\Services\Event\EventBudgetService;
 use App\Services\Event\EventChecklistService;
+use App\Services\Event\EventExpenseService;
+use App\Services\Event\EventFeedbackService;
 use App\Services\Event\EventPlanningService;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
@@ -156,6 +167,25 @@ class EventController extends Controller
                 'volunteer_attendance_methods' => EventVolunteerAttendance::METHODS,
                 'volunteer_swap_statuses' => EventVolunteerShiftSwapRequest::STATUSES,
                 'volunteer_certificate_types' => EventVolunteerCertificate::TYPES,
+                'expense_statuses' => EventExpense::STATUSES,
+                'expense_payment_methods' => EventExpense::PAYMENT_METHODS,
+                'expense_payee_types' => EventExpense::PAYEE_TYPES,
+                'expense_phases' => EventExpense::PHASES,
+                'expense_budget_status_colors' => EventExpenseService::STATUS_COLORS,
+                'petty_cash_statuses' => EventPettyCash::STATUSES,
+                'vendor_categories' => collect(EventVendor::CATEGORIES)->map(fn ($label, $key) => ['value' => $key, 'label' => $label])->values(),
+                'vendor_payment_terms' => EventVendor::PAYMENT_TERMS,
+                'vendor_payment_statuses' => EventVendorPayment::STATUSES,
+                'vendor_payment_types' => EventVendorPayment::PAYMENT_TYPES,
+                'vendor_dispute_statuses' => EventVendorDispute::STATUSES,
+                'other_income_types' => EventOtherIncome::TYPES,
+                'other_income_payment_methods' => EventOtherIncome::PAYMENT_METHODS,
+                'variance_types' => EventVarianceAnalysis::TYPES,
+                'feedback_rating_categories' => EventFeedbackService::RATING_CATEGORIES,
+                'feedback_sentiments' => EventFeedbackResponse::SENTIMENTS,
+                'feedback_attend_options' => EventFeedbackResponse::ATTEND_OPTIONS,
+                'report_statuses' => EventReport::STATUSES,
+                'report_types' => EventReport::TYPES,
             ],
         ]);
     }

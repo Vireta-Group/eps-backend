@@ -346,6 +346,58 @@ class Event extends Model
         return $this->hasMany(EventVolunteerCertificate::class, 'event_id');
     }
 
+    // Phase 4: Expense Management, Analytics, Reporting & Feedback
+
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(EventExpense::class, 'event_id')->orderByDesc('expense_date');
+    }
+
+    public function otherIncomes(): HasMany
+    {
+        return $this->hasMany(EventOtherIncome::class, 'event_id')->orderByDesc('received_date');
+    }
+
+    public function pettyCashes(): HasMany
+    {
+        return $this->hasMany(EventPettyCash::class, 'event_id')->orderByDesc('created_at');
+    }
+
+    public function vendors(): HasMany
+    {
+        return $this->hasMany(EventVendor::class, 'event_id')->orderBy('name');
+    }
+
+    public function vendorPayments(): HasMany
+    {
+        return $this->hasMany(EventVendorPayment::class, 'event_id')->orderByDesc('created_at');
+    }
+
+    public function vendorDisputes(): HasMany
+    {
+        return $this->hasMany(EventVendorDispute::class, 'event_id')->orderByDesc('created_at');
+    }
+
+    public function varianceAnalyses(): HasMany
+    {
+        return $this->hasMany(EventVarianceAnalysis::class, 'event_id')->orderBy('category');
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(EventReport::class, 'event_id')->orderByDesc('created_at');
+    }
+
+    public function feedbackForm(): HasOne
+    {
+        return $this->hasOne(EventFeedbackForm::class, 'event_id');
+    }
+
+    public function feedbackResponses(): HasMany
+    {
+        return $this->hasMany(EventFeedbackResponse::class, 'event_id')->orderByDesc('submitted_at');
+    }
+
     public function isApproved(): bool
     {
         return $this->approval_status === self::APPROVAL_APPROVED

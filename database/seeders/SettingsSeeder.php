@@ -1448,6 +1448,141 @@ class SettingsSeeder extends Seeder
                 'body_template' => '{message} Certificate No: {certificate_number}.',
                 'variables' => ['volunteer_name', 'event_name', 'event_code', 'certificate_number', 'certificate_type', 'verify_url', 'subject', 'message'],
             ],
+            [
+                // Doc 15 (Event Management 4): Vendor payment requested (app push)
+                'event_key' => 'event.vendor_payment.requested',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Event: {event_name} ({event_code}). Vendor: {vendor_name}. Payment: {payment_number}. Amount: {invoice_amount}.',
+                'variables' => ['event_name', 'event_code', 'vendor_name', 'payment_number', 'service_description', 'invoice_amount', 'payment_type', 'requested_by', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 4): Vendor payment requested (email)
+                'event_key' => 'event.vendor_payment.requested',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Event: {event_name} ({event_code}). Vendor: {vendor_name}. Service: {service_description}. Payment: {payment_number}, Type: {payment_type}, Invoice Amount: {invoice_amount}. Requested by: {requested_by}.',
+                'variables' => ['event_name', 'event_code', 'vendor_name', 'payment_number', 'service_description', 'invoice_amount', 'payment_type', 'requested_by', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 4): Vendor payment approved (app push)
+                'event_key' => 'event.vendor_payment.approved',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Payment: {payment_number}, Vendor: {vendor_name}, Amount: {invoice_amount}.',
+                'variables' => ['event_name', 'event_code', 'vendor_name', 'payment_number', 'invoice_amount', 'approved_by', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 4): Vendor payment approved (email)
+                'event_key' => 'event.vendor_payment.approved',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Event: {event_name} ({event_code}), Vendor: {vendor_name}, Payment: {payment_number}, Amount: {invoice_amount}, Approved by: {approved_by}.',
+                'variables' => ['event_name', 'event_code', 'vendor_name', 'payment_number', 'invoice_amount', 'approved_by', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 4): Vendor payment rejected (app push)
+                'event_key' => 'event.vendor_payment.rejected',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Payment: {payment_number}, Vendor: {vendor_name}.',
+                'variables' => ['event_name', 'event_code', 'vendor_name', 'payment_number', 'invoice_amount', 'rejection_reason', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 4): Vendor payment rejected (email)
+                'event_key' => 'event.vendor_payment.rejected',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Event: {event_name} ({event_code}), Vendor: {vendor_name}, Payment: {payment_number}, Amount: {invoice_amount}, Reason: {rejection_reason}.',
+                'variables' => ['event_name', 'event_code', 'vendor_name', 'payment_number', 'invoice_amount', 'rejection_reason', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 4): Vendor payment paid (email)
+                'event_key' => 'event.vendor_payment.paid',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Event: {event_name} ({event_code}), Vendor: {vendor_name}, Payment: {payment_number}, Receipt: {receipt_number}, Invoice: {invoice_number}, Amount: {invoice_amount}, Method: {payment_method}, Paid at: {paid_at}.',
+                'variables' => ['event_name', 'event_code', 'vendor_name', 'payment_number', 'receipt_number', 'invoice_number', 'invoice_amount', 'payment_method', 'paid_at', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 4): Vendor payment paid (app push)
+                'event_key' => 'event.vendor_payment.paid',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Receipt: {receipt_number}, Amount: {invoice_amount}.',
+                'variables' => ['event_name', 'event_code', 'vendor_name', 'payment_number', 'receipt_number', 'invoice_number', 'invoice_amount', 'payment_method', 'paid_at', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 4): Feedback form link (email)
+                'event_key' => 'event.feedback.link',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'Dear {recipient_name}, {message} Event: {event_name} ({event_code}) on {event_date}. Feedback link: {feedback_url}',
+                'variables' => ['name', 'recipient_name', 'event_name', 'event_code', 'event_date', 'feedback_url', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 4): Feedback form link (sms)
+                'event_key' => 'event.feedback.link',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{event_name}: {message} {feedback_url}',
+                'variables' => ['name', 'recipient_name', 'event_name', 'event_code', 'event_date', 'feedback_url', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 4): Feedback form link (app push)
+                'event_key' => 'event.feedback.link',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Event: {event_name}.',
+                'variables' => ['name', 'recipient_name', 'event_name', 'event_code', 'event_date', 'feedback_url', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 4): Feedback reminder (email)
+                'event_key' => 'event.feedback.reminder',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => 'Dear {recipient_name}, {message} Event: {event_name} ({event_code}). Link: {feedback_url}',
+                'variables' => ['name', 'recipient_name', 'event_name', 'event_code', 'event_date', 'feedback_url', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 4): Feedback reminder (sms)
+                'event_key' => 'event.feedback.reminder',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{event_name} feedback reminder: {feedback_url}',
+                'variables' => ['name', 'recipient_name', 'event_name', 'event_code', 'event_date', 'feedback_url', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 4): Report shared (email)
+                'event_key' => 'event.report.shared',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Event: {event_name} ({event_code}). Report: {report_title} ({report_number}). Shared by: {shared_by}.',
+                'variables' => ['event_name', 'event_code', 'report_title', 'report_number', 'shared_by', 'subject', 'message'],
+            ],
+            [
+                // Doc 15 (Event Management 4): Report shared (app push)
+                'event_key' => 'event.report.shared',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} Report: {report_number}.',
+                'variables' => ['event_name', 'event_code', 'report_title', 'report_number', 'shared_by', 'subject', 'message'],
+            ],
         ];
 
         foreach ($templates as $template) {
