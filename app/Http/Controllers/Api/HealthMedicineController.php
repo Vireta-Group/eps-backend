@@ -54,6 +54,8 @@ class HealthMedicineController extends Controller
             'storage_requirement' => ['nullable', Rule::in(array_keys(HealthMedicine::STORAGE_REQUIREMENTS))],
             'prescription_required' => ['nullable', 'boolean'],
             'is_controlled' => ['nullable', 'boolean'],
+            'is_critical' => ['nullable', 'boolean'],
+            'preferred_supplier_id' => ['nullable', 'uuid'],
             'is_active' => ['nullable', 'boolean'],
             'notes' => ['nullable', 'string'],
         ];
@@ -87,6 +89,7 @@ class HealthMedicineController extends Controller
             'storage_requirement' => ['nullable', Rule::in(array_keys(HealthMedicine::STORAGE_REQUIREMENTS))],
             'is_active' => ['nullable', 'boolean'],
             'is_controlled' => ['nullable', 'boolean'],
+            'is_critical' => ['nullable', 'boolean'],
             'prescription_required' => ['nullable', 'boolean'],
             'search' => ['nullable', 'string', 'max:150'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],

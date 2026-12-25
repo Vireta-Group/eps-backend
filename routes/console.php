@@ -90,6 +90,12 @@ Schedule::command('security:process-emergency-reminders')->everyTenMinutes();
 Schedule::command('settings:process-notifications')->everyMinute();
 Schedule::command('settings:process-webhook-retries')->everyMinute();
 
+// Module 17 (Health Management): medicine expiry alerts (90/60/30/15 days + expired flag) + low stock alerts
+Schedule::command('health:process-inventory-alerts')->dailyAt('06:45');
+
+// Module 17 (Health Management): weekly medicine stock summary to principal
+Schedule::command('health:weekly-stock-summary')->weeklyOn(1, '08:00');
+
 // Module 26: automated backups (default schedule — tenant-specific settings থেকে override)
 Schedule::command('settings:auto-backup')->dailyAt('02:00');
 Schedule::command('settings:backup-retention')->dailyAt('03:00');

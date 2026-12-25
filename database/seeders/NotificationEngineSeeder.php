@@ -1416,6 +1416,76 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 17 (Health Management 3): Medicine expiry alert (90/60/30/15 days)
+                'rule_name' => 'Health Medicine Expiry Alert',
+                'event_key' => 'health.inventory.expiry_alert',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'admin', 'principal', 'vice_principal', 'school_nurse', 'nurse', 'medical_officer', 'doctor', 'first_aid_officer']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 3): Expired medicine immediate alert
+                'rule_name' => 'Health Expired Medicine Alert',
+                'event_key' => 'health.inventory.expired_alert',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'admin', 'principal', 'vice_principal', 'school_nurse', 'nurse', 'medical_officer', 'doctor', 'first_aid_officer']],
+                'priority' => 'urgent',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 3): Low stock alert (yellow/orange/red)
+                'rule_name' => 'Health Medicine Low Stock Alert',
+                'event_key' => 'health.inventory.low_stock_alert',
+                'channels' => ['push'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'admin', 'principal', 'school_nurse', 'nurse', 'medical_officer', 'first_aid_officer']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 3): Weekly stock summary to principal
+                'rule_name' => 'Health Weekly Medicine Stock Summary',
+                'event_key' => 'health.inventory.weekly_summary',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['principal', 'vice_principal', 'school_admin']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 3): Stock entry approval required above threshold
+                'rule_name' => 'Health Stock Entry Approval Required',
+                'event_key' => 'health.inventory.stock_entry_approval',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 3): Purchase request submitted / approved / rejected
+                'rule_name' => 'Health Medicine Purchase Request',
+                'event_key' => 'health.inventory.purchase_request',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'accountant']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 3): High consumption alert
+                'rule_name' => 'Health High Medicine Consumption Alert',
+                'event_key' => 'health.inventory.high_consumption',
+                'channels' => ['push'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'admin', 'principal', 'medical_officer', 'school_nurse', 'nurse']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {

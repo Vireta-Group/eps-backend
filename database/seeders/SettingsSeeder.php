@@ -2456,6 +2456,114 @@ class SettingsSeeder extends Seeder
                 'body_template' => '{message} Type: {checkup_type}, Date: {checkup_date}, Findings: {findings_level}.',
                 'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'guardian_name', 'checkup_type', 'checkup_date', 'findings_level', 'findings', 'recommendations', 'referral_required', 'follow_up_date', 'examiner_name', 'message', 'school_name', 'time', 'date', 'subject'],
             ],
+            [
+                // Doc 17 (Health Management 3): Medicine expiry alert (push)
+                'event_key' => 'health.inventory.expiry_alert',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Medicine Expiry Alert - {medicine_name}',
+                'body_template' => '{message} Medicine: {medicine_name} ({medicine_code}), Batch: {batch_number}, Expiry: {expiry_date}, Days left: {days_until_expiry}, Quantity: {quantity} {unit}, Level: {alert_level_label}. School: {school_name}.',
+                'variables' => ['medicine_name', 'medicine_code', 'batch_number', 'expiry_date', 'days_until_expiry', 'quantity', 'unit', 'alert_level', 'alert_level_label', 'message', 'school_name', 'date', 'time', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 3): Medicine expiry alert (email)
+                'event_key' => 'health.inventory.expiry_alert',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Medicine Expiry Alert - {medicine_name} ({alert_level_label})',
+                'body_template' => "{message}\nMedicine: {medicine_name} ({medicine_code})\nBatch: {batch_number}\nExpiry Date: {expiry_date} (days left: {days_until_expiry})\nQuantity: {quantity} {unit}\nAlert Level: {alert_level_label}\nDate: {date} {time}\nSchool: {school_name}",
+                'variables' => ['medicine_name', 'medicine_code', 'batch_number', 'expiry_date', 'days_until_expiry', 'quantity', 'unit', 'alert_level', 'alert_level_label', 'message', 'school_name', 'date', 'time', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 3): Expired medicine alert (push)
+                'event_key' => 'health.inventory.expired_alert',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Expired Medicine - {medicine_name}',
+                'body_template' => '{message} Medicine: {medicine_name} ({medicine_code}), Batch: {batch_number}, Expired on: {expiry_date}, Quantity: {quantity} {unit}. Remove immediately and record disposal. School: {school_name}.',
+                'variables' => ['medicine_name', 'medicine_code', 'batch_number', 'expiry_date', 'days_until_expiry', 'quantity', 'unit', 'alert_level', 'alert_level_label', 'message', 'school_name', 'date', 'time', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 3): Expired medicine alert (email)
+                'event_key' => 'health.inventory.expired_alert',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Expired Medicine Alert - {medicine_name}',
+                'body_template' => "{message}\nMedicine: {medicine_name} ({medicine_code})\nBatch: {batch_number}\nExpired on: {expiry_date}\nQuantity: {quantity} {unit}\nAction: Block dispensing, remove immediately and record disposal.\nSchool: {school_name}",
+                'variables' => ['medicine_name', 'medicine_code', 'batch_number', 'expiry_date', 'days_until_expiry', 'quantity', 'unit', 'alert_level', 'alert_level_label', 'message', 'school_name', 'date', 'time', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 3): Low stock alert (push)
+                'event_key' => 'health.inventory.low_stock_alert',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Low Stock Alert - {medicine_name}',
+                'body_template' => '{message} Medicine: {medicine_name} ({medicine_code}), Available: {available_stock} {unit}, Minimum: {min_stock_level}, Level: {alert_level_label}, Suggested Reorder: {suggested_reorder_quantity}. School: {school_name}.',
+                'variables' => ['medicine_name', 'medicine_code', 'current_stock', 'available_stock', 'min_stock_level', 'unit', 'alert_level', 'alert_level_label', 'percent_remaining', 'suggested_reorder_quantity', 'message', 'school_name', 'date', 'time', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 3): Weekly stock summary (push)
+                'event_key' => 'health.inventory.weekly_summary',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Weekly Medicine Stock Summary ({week_range})',
+                'body_template' => '{message} Low stock: {low_stock_count} (Red {red_alert_count}, Orange {orange_alert_count}, Yellow {yellow_alert_count}), Near expiry: {near_expiry_count}, Expired: {expired_count}, Pending stock entries: {pending_stock_entries}, Pending purchase requests: {pending_purchase_requests}, Stock value: {stock_value}. School: {school_name}.',
+                'variables' => ['low_stock_count', 'red_alert_count', 'orange_alert_count', 'yellow_alert_count', 'near_expiry_count', 'expired_count', 'pending_stock_entries', 'pending_purchase_requests', 'stock_value', 'week_range', 'message', 'summary_message', 'school_name', 'date', 'time', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 3): Weekly stock summary (email)
+                'event_key' => 'health.inventory.weekly_summary',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Weekly Medicine Stock Summary ({week_range})',
+                'body_template' => "{message}\nWeek: {week_range}\nLow Stock: {low_stock_count} (Red: {red_alert_count}, Orange: {orange_alert_count}, Yellow: {yellow_alert_count})\nNear Expiry Batches: {near_expiry_count}\nExpired Batches: {expired_count}\nPending Stock Entries: {pending_stock_entries}\nPending Purchase Requests: {pending_purchase_requests}\nTotal Stock Value: {stock_value}\nSchool: {school_name}",
+                'variables' => ['low_stock_count', 'red_alert_count', 'orange_alert_count', 'yellow_alert_count', 'near_expiry_count', 'expired_count', 'pending_stock_entries', 'pending_purchase_requests', 'stock_value', 'week_range', 'message', 'summary_message', 'school_name', 'date', 'time', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 3): Stock entry approval required (push)
+                'event_key' => 'health.inventory.stock_entry_approval',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Stock Entry Approval Required - {entry_code}',
+                'body_template' => '{message} Entry: {entry_code}, Medicine: {medicine_name}, Quantity: {quantity} {unit}, Total Cost: {total_cost} (threshold {threshold}), Batch: {batch_number}, Expiry: {expiry_date}, Supplier: {supplier_name}, Submitted by: {requested_by}. School: {school_name}.',
+                'variables' => ['entry_code', 'medicine_name', 'quantity', 'unit', 'unit_price', 'total_cost', 'threshold', 'batch_number', 'expiry_date', 'supplier_name', 'requested_by', 'message', 'school_name', 'date', 'time', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 3): Stock entry approval required (email)
+                'event_key' => 'health.inventory.stock_entry_approval',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Stock Entry Approval Required - {entry_code}',
+                'body_template' => "{message}\nEntry: {entry_code}\nMedicine: {medicine_name}\nQuantity: {quantity} {unit}\nUnit Price: {unit_price}\nTotal Cost: {total_cost} (threshold: {threshold})\nBatch: {batch_number}\nExpiry Date: {expiry_date}\nSupplier: {supplier_name}\nSubmitted By: {requested_by}\nSchool: {school_name}",
+                'variables' => ['entry_code', 'medicine_name', 'quantity', 'unit', 'unit_price', 'total_cost', 'threshold', 'batch_number', 'expiry_date', 'supplier_name', 'requested_by', 'message', 'school_name', 'date', 'time', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 3): Purchase request notification (push)
+                'event_key' => 'health.inventory.purchase_request',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Purchase Request {action} - {request_code}',
+                'body_template' => '{message} Request: {request_code}, Status: {status_label}, Priority: {priority_label}, Items: {items_count}, Estimated Cost: {total_estimated_cost}. School: {school_name}.',
+                'variables' => ['request_code', 'action', 'status', 'status_label', 'priority', 'priority_label', 'items_count', 'total_estimated_cost', 'procurement_reference', 'requested_by', 'message', 'school_name', 'date', 'time', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 3): Purchase request notification (email)
+                'event_key' => 'health.inventory.purchase_request',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Purchase Request {action} - {request_code}',
+                'body_template' => "{message}\nRequest: {request_code}\nStatus: {status_label}\nPriority: {priority_label}\nItems: {items_count}\nEstimated Cost: {total_estimated_cost}\nProcurement Reference: {procurement_reference}\nRequested By: {requested_by}\nSchool: {school_name}",
+                'variables' => ['request_code', 'action', 'status', 'status_label', 'priority', 'priority_label', 'items_count', 'total_estimated_cost', 'procurement_reference', 'requested_by', 'message', 'school_name', 'date', 'time', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 3): High consumption alert (push)
+                'event_key' => 'health.inventory.high_consumption',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'High Consumption Alert - {medicine_name}',
+                'body_template' => '{message} Medicine: {medicine_name} ({medicine_code}), Last 7 days: {week_quantity} {unit}, Average Weekly: {average_weekly_quantity}, Threshold: {threshold_quantity}, Multiplier: {multiplier}x. School: {school_name}.',
+                'variables' => ['medicine_name', 'medicine_code', 'unit', 'week_quantity', 'average_weekly_quantity', 'threshold_quantity', 'multiplier', 'message', 'school_name', 'date', 'time', 'subject'],
+            ],
         ];
 
         foreach ($templates as $template) {

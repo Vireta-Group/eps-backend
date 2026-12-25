@@ -166,6 +166,13 @@ class NotificationEngine
         ['event_key' => 'health.growth.abnormal_alert', 'label' => 'Health - Abnormal Growth Alert', 'channels' => ['sms', 'push']],
         ['event_key' => 'health.growth.report', 'label' => 'Health - Growth Report', 'channels' => ['sms', 'push', 'email']],
         ['event_key' => 'health.checkup.parent_notice', 'label' => 'Health - Checkup Parent Notice', 'channels' => ['sms', 'push']],
+        ['event_key' => 'health.inventory.expiry_alert', 'label' => 'Health - Medicine Expiry Alert', 'channels' => ['push', 'email']],
+        ['event_key' => 'health.inventory.expired_alert', 'label' => 'Health - Expired Medicine Alert', 'channels' => ['push', 'email']],
+        ['event_key' => 'health.inventory.low_stock_alert', 'label' => 'Health - Medicine Low Stock Alert', 'channels' => ['push']],
+        ['event_key' => 'health.inventory.weekly_summary', 'label' => 'Health - Weekly Medicine Stock Summary', 'channels' => ['push', 'email']],
+        ['event_key' => 'health.inventory.stock_entry_approval', 'label' => 'Health - Stock Entry Approval Required', 'channels' => ['push', 'email']],
+        ['event_key' => 'health.inventory.purchase_request', 'label' => 'Health - Medicine Purchase Request', 'channels' => ['push', 'email']],
+        ['event_key' => 'health.inventory.high_consumption', 'label' => 'Health - High Medicine Consumption Alert', 'channels' => ['push']],
     ];
 
     public function __construct(private readonly NotificationDispatchService $dispatcher) {}

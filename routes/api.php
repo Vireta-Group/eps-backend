@@ -138,6 +138,9 @@ use App\Http\Controllers\Api\HealthRestRoomController;
 use App\Http\Controllers\Api\HealthReferralController;
 use App\Http\Controllers\Api\HealthDoctorController;
 use App\Http\Controllers\Api\HealthMedicineController;
+use App\Http\Controllers\Api\HealthInventoryController;
+use App\Http\Controllers\Api\HealthReorderController;
+use App\Http\Controllers\Api\HealthInventoryReportController;
 use App\Http\Controllers\Api\StudentHealthProfileController;
 use App\Http\Controllers\Api\HealthVaccinationController;
 use App\Http\Controllers\Api\HealthAllergyController;
@@ -2380,6 +2383,76 @@ Route::middleware('auth:sanctum')->group(function () {
         // Controlled medicine logs
         Route::get('controlled-logs/monthly', [HealthMedicineController::class, 'controlledLogsMonthly']);
         Route::get('controlled-logs', [HealthMedicineController::class, 'controlledLogsIndex']);
+
+        // Module 17 Phase 3: Medicine Inventory
+        Route::get('inventory-meta', [HealthInventoryController::class, 'meta']);
+        Route::get('settings', [HealthInventoryController::class, 'settingsShow']);
+        Route::post('settings', [HealthInventoryController::class, 'settingsUpdate']);
+
+        // Suppliers
+        Route::get('suppliers', [HealthInventoryController::class, 'suppliersIndex']);
+        Route::post('suppliers', [HealthInventoryController::class, 'suppliersStore']);
+        Route::get('suppliers/{supplier}', [HealthInventoryController::class, 'suppliersShow'])->whereUuid('supplier');
+        Route::post('suppliers/{supplier}/update', [HealthInventoryController::class, 'suppliersUpdate'])->whereUuid('supplier');
+        Route::post('suppliers/{supplier}/delete', [HealthInventoryController::class, 'suppliersDestroy'])->whereUuid('supplier');
+
+        // Stock entries & approval
+        Route::get('stock-entries', [HealthInventoryController::class, 'stockEntriesIndex']);
+        Route::post('stock-entries', [HealthInventoryController::class, 'stockEntriesStore']);
+        Route::get('stock-entries/{entry}', [HealthInventoryController::class, 'stockEntriesShow'])->whereUuid('entry');
+        Route::post('stock-entries/{entry}/approve', [HealthInventoryController::class, 'stockEntriesApprove'])->whereUuid('entry');
+        Route::post('stock-entries/{entry}/reject', [HealthInventoryController::class, 'stockEntriesReject'])->whereUuid('entry');
+
+        // Current stock & history
+        Route::get('current-stock', [HealthInventoryController::class, 'currentStock']);
+        Route::get('current-stock/export', [HealthInventoryController::class, 'currentStockExport']);
+        Route::get('stock-movements', [HealthInventoryController::class, 'movementsIndex']);
+
+        // FEFO / FIFO batch suggestion
+        Route::get('batches/suggest', [HealthInventoryController::class, 'batchSuggest']);
+        Route::post('batches/confirm-suggestion', [HealthInventoryController::class, 'batchConfirmSuggestion']);
+
+        // Expiry tracking & near expiry management
+        Route::get('near-expiry', [HealthInventoryController::class, 'nearExpiry']);
+        Route::post('batches/{batch}/near-expiry-action', [HealthInventoryController::class, 'nearExpiryAction'])->whereUuid('batch');
+        Route::get('expired-batches', [HealthInventoryController::class, 'expiredBatches']);
+        Route::get('expiry-alerts', [HealthInventoryController::class, 'expiryAlertsIndex']);
+        Route::post('expiry-alerts/run', [HealthInventoryController::class, 'expiryAlertsRun']);
+
+        // Disposal & accounts write-off
+        Route::get('disposals', [HealthInventoryController::class, 'disposalsIndex']);
+        Route::post('disposals', [HealthInventoryController::class, 'disposalsStore']);
+        Route::get('disposals/{disposal}', [HealthInventoryController::class, 'disposalsShow'])->whereUuid('disposal');
+        Route::post('disposals/{disposal}/record-write-off', [HealthInventoryController::class, 'disposalsRecordWriteOff'])->whereUuid('disposal');
+
+        // Low stock alerts & weekly summary
+        Route::get('low-stock', [HealthInventoryController::class, 'lowStockDashboard']);
+        Route::get('low-stock/alerts', [HealthInventoryController::class, 'lowStockAlertsIndex']);
+        Route::post('low-stock/alerts/run', [HealthInventoryController::class, 'lowStockAlertsRun']);
+        Route::post('weekly-summary/send', [HealthInventoryController::class, 'weeklySummarySend']);
+
+        // Reorder suggestions & purchase requests
+        Route::get('reorder/suggestions', [HealthReorderController::class, 'suggestions']);
+        Route::get('purchase-requests', [HealthReorderController::class, 'requestsIndex']);
+        Route::post('purchase-requests', [HealthReorderController::class, 'requestsStore']);
+        Route::get('purchase-requests/{purchaseRequest}', [HealthReorderController::class, 'requestsShow'])->whereUuid('purchaseRequest');
+        Route::post('purchase-requests/{purchaseRequest}/approve', [HealthReorderController::class, 'requestsApprove'])->whereUuid('purchaseRequest');
+        Route::post('purchase-requests/{purchaseRequest}/reject', [HealthReorderController::class, 'requestsReject'])->whereUuid('purchaseRequest');
+
+        // Stock reports & dispensing reports
+        Route::get('reports/monthly-statement', [HealthInventoryReportController::class, 'monthlyStatement']);
+        Route::get('reports/monthly-statement/export', [HealthInventoryReportController::class, 'monthlyStatementExport']);
+        Route::get('reports/abc-analysis', [HealthInventoryReportController::class, 'abcAnalysis']);
+        Route::get('reports/consumption-rate', [HealthInventoryReportController::class, 'consumptionRate']);
+        Route::get('reports/dead-stock', [HealthInventoryReportController::class, 'deadStock']);
+        Route::get('reports/dispensing/analytics', [HealthInventoryReportController::class, 'dispensingAnalytics']);
+        Route::get('reports/dispensing/high-consumption', [HealthInventoryReportController::class, 'highConsumption']);
+        Route::get('reports/dispensing/daily', [HealthInventoryReportController::class, 'dispensingDaily']);
+        Route::get('reports/dispensing/monthly', [HealthInventoryReportController::class, 'dispensingMonthly']);
+        Route::get('reports/dispensing/per-patient', [HealthInventoryReportController::class, 'dispensingPerPatient']);
+        Route::get('reports/dispensing/per-medicine', [HealthInventoryReportController::class, 'dispensingPerMedicine']);
+        Route::get('reports/dispensing/controlled', [HealthInventoryReportController::class, 'dispensingControlled']);
+        Route::get('reports/dispensing/export', [HealthInventoryReportController::class, 'dispensingExport']);
     });
 
     // Module 17: Health Management (Phase 2: Student Health Profile)

@@ -4,10 +4,12 @@ namespace App\Services\Health;
 
 use App\Models\HealthControlledMedicineLog;
 use App\Models\HealthDispensing;
+use App\Models\HealthInventorySetting;
 use App\Models\HealthMedicine;
 use App\Models\HealthMedicineBatch;
 use App\Models\HealthPrescription;
 use App\Models\HealthPrescriptionItem;
+use App\Models\HealthStockMovement;
 use App\Models\HealthVisit;
 use App\Models\Student;
 use App\Models\User;
@@ -121,11 +123,13 @@ class HealthMedicineService
 
     public function medicinePayload(HealthMedicine $medicine, bool $detail = false): array
     {
-        $medicine->loadMissing('batches');
+        $medicine->loadMissing(['batches', 'preferredSupplier']);
         $data = $medicine->toArray();
         $data['category_label'] = HealthMedicine::CATEGORIES[$medicine->category] ?? $medicine->category;
         $data['dosage_form_label'] = HealthMedicine::DOSAGE_FORMS[$medicine->dosage_form] ?? $medicine->dosage_form;
         $data['storage_requirement_label'] = HealthMedicine::STORAGE_REQUIREMENTS[$medicine->storage_requirement] ?? $medicine->storage_requirement;
+        $data['preferred_supplier_name'] = $medicine->preferredSupplier?->name;
+        $data['is_critical'] = (bool) $medicine->is_critical;
         $metrics = $this->batchStockMetrics($medicine);
         $data += $metrics;
         $data['batches_count'] = $medicine->batches->count();
@@ -160,6 +164,9 @@ class HealthMedicineService
         if (array_key_exists('prescription_required', $filters) && $filters['prescription_required'] !== null && $filters['prescription_required'] !== '') {
             $query->where('prescription_required', filter_var($filters['prescription_required'], FILTER_VALIDATE_BOOLEAN));
         }
+        if (array_key_exists('is_critical', $filters) && $filters['is_critical'] !== null && $filters['is_critical'] !== '') {
+            $query->where('is_critical', filter_var($filters['is_critical'], FILTER_VALIDATE_BOOLEAN));
+        }
         if (! empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function ($where) use ($search) {
@@ -183,6 +190,10 @@ class HealthMedicineService
 
     public function createMedicine(string $tenantId, array $data, User $actor): array
     {
+        $supplierId = null;
+        if (! empty($data['preferred_supplier_id'])) {
+            $supplierId = $this->findHealthSupplier($tenantId, (string) $data['preferred_supplier_id'])->id;
+        }
         $medicine = HealthMedicine::create([
             'tenant_id' => $tenantId,
             'medicine_code' => $this->nextNumber(HealthMedicine::class, $tenantId, 'medicine_code', 'MED-'),
@@ -199,6 +210,8 @@ class HealthMedicineService
             'storage_requirement' => $data['storage_requirement'] ?? 'room_temperature',
             'prescription_required' => (bool) ($data['prescription_required'] ?? false),
             'is_controlled' => (bool) ($data['is_controlled'] ?? false),
+            'preferred_supplier_id' => $supplierId,
+            'is_critical' => (bool) ($data['is_critical'] ?? false),
             'is_active' => array_key_exists('is_active', $data) ? (bool) $data['is_active'] : true,
             'notes' => $data['notes'] ?? null,
             'created_by' => $actor->id,
@@ -221,10 +234,15 @@ class HealthMedicineService
                 $medicine->{$field} = $data[$field];
             }
         }
-        foreach (['prescription_required', 'is_controlled', 'is_active'] as $boolField) {
+        foreach (['prescription_required', 'is_controlled', 'is_active', 'is_critical'] as $boolField) {
             if (array_key_exists($boolField, $data)) {
                 $medicine->{$boolField} = (bool) $data[$boolField];
             }
+        }
+        if (array_key_exists('preferred_supplier_id', $data)) {
+            $medicine->preferred_supplier_id = ! empty($data['preferred_supplier_id'])
+                ? $this->findHealthSupplier($tenantId, (string) $data['preferred_supplier_id'])->id
+                : null;
         }
         $medicine->updated_by = $actor->id;
         $medicine->save();
@@ -428,6 +446,22 @@ class HealthMedicineService
             'notes' => $data['notes'] ?? null,
             'created_by' => $actor->id,
         ]);
+
+        $this->logStockMovement(
+            $tenantId,
+            $medicine,
+            $batch->fresh(),
+            'purchase',
+            $quantity,
+            0,
+            $unitPrice,
+            'batch',
+            $batch->id,
+            $batch->batch_number,
+            $actor->id,
+            'Batch registered via stock entry',
+            $batch->purchase_date
+        );
 
         return $this->batchPayload($batch->fresh());
     }
@@ -955,16 +989,19 @@ class HealthMedicineService
                 }
                 $allocations[] = ['batch' => $batch, 'quantity' => round($requestedQty, 2)];
             } else {
-                $batches = HealthMedicineBatch::where('tenant_id', $tenantId)
+                $batchQuery = HealthMedicineBatch::where('tenant_id', $tenantId)
                     ->where('medicine_id', $medicine->id)
                     ->where('current_quantity', '>', 0)
                     ->whereDate('expiry_date', '>=', $today)
                     ->where(function ($where) {
                         $where->where('quality_check', 'ok')->orWhereNull('quality_check');
-                    })
-                    ->orderBy('expiry_date')
-                    ->orderBy('created_at')
-                    ->get();
+                    });
+                if ($this->inventoryRotationMethod($tenantId) === 'fifo') {
+                    $batchQuery->orderByRaw('purchase_date IS NULL')->orderBy('purchase_date')->orderBy('created_at');
+                } else {
+                    $batchQuery->orderByDesc('priority_dispense')->orderBy('expiry_date')->orderBy('created_at');
+                }
+                $batches = $batchQuery->get();
                 $availableTotal = (float) $batches->sum(fn (HealthMedicineBatch $batch) => (float) $batch->current_quantity);
                 if ($batches->isEmpty() || $availableTotal < $requestedQty) {
                     $this->fail(
@@ -1053,6 +1090,22 @@ class HealthMedicineService
                     'created_by' => $actor->id,
                 ]);
 
+                $this->logStockMovement(
+                    $tenantId,
+                    $medicine,
+                    $batch->fresh(),
+                    'dispensing',
+                    0,
+                    $qty,
+                    $batch->unit_price !== null ? (float) $batch->unit_price : null,
+                    'dispensing',
+                    $dispensing->id,
+                    $dispensing->dispensing_code,
+                    $actor->id,
+                    'Dispensed to '.$patientName,
+                    $now->toDateString()
+                );
+
                 if ($isControlled) {
                     $controlledLogs[] = HealthControlledMedicineLog::create([
                         'tenant_id' => $tenantId,
@@ -1081,6 +1134,8 @@ class HealthMedicineService
                     $firstExpiry = $batch->expiry_date?->format('d M Y');
                 }
             }
+
+            $highConsumptionAlert = $this->notifyHighConsumption($tenantId, $medicine, $requestedQty);
 
             // Update prescription status based on dispensed totals
             $prescriptionStatus = null;
@@ -1159,6 +1214,7 @@ class HealthMedicineService
                 'is_controlled' => $isControlled,
                 'prescription_status' => $prescriptionStatus,
                 'notification' => $notification,
+                'high_consumption_alert' => $highConsumptionAlert,
                 'medicine_remaining_stock' => $this->batchStockMetrics($medicine->fresh(['batches']))['current_stock'],
             ];
         });
@@ -1280,5 +1336,107 @@ class HealthMedicineService
             'by_patient_type' => $byPatientType,
             'logs' => $logs->map(fn (HealthControlledMedicineLog $log) => $this->controlledLogPayload($log))->values()->all(),
         ];
+    }
+
+    // ===== Inventory Ledger Helpers (Doc 17 Phase 3 additive) =====
+
+    protected function inventoryRotationMethod(string $tenantId): string
+    {
+        $method = (string) (HealthInventorySetting::where('tenant_id', $tenantId)->value('rotation_method') ?: 'fefo');
+
+        return in_array($method, ['fefo', 'fifo'], true) ? $method : 'fefo';
+    }
+
+    protected function logStockMovement(
+        string $tenantId,
+        HealthMedicine $medicine,
+        ?HealthMedicineBatch $batch,
+        string $type,
+        float $quantityIn,
+        float $quantityOut,
+        ?float $unitCost,
+        ?string $referenceType = null,
+        ?string $referenceId = null,
+        ?string $referenceCode = null,
+        ?string $createdBy = null,
+        ?string $notes = null,
+        $movementDate = null
+    ): HealthStockMovement {
+        $balance = (float) HealthMedicineBatch::where('tenant_id', $tenantId)
+            ->where('medicine_id', $medicine->id)
+            ->sum('current_quantity');
+
+        $movement = HealthStockMovement::create([
+            'tenant_id' => $tenantId,
+            'medicine_id' => $medicine->id,
+            'batch_id' => $batch?->id,
+            'movement_type' => $type,
+            'quantity_in' => round($quantityIn, 2),
+            'quantity_out' => round($quantityOut, 2),
+            'balance_after' => round($balance, 2),
+            'unit_cost' => $unitCost,
+            'total_cost' => $unitCost !== null ? round(($quantityIn > 0 ? $quantityIn : $quantityOut) * $unitCost, 2) : null,
+            'reference_type' => $referenceType,
+            'reference_id' => $referenceId,
+            'reference_code' => $referenceCode,
+            'movement_date' => $movementDate !== null ? Carbon::parse($movementDate)->toDateString() : now()->toDateString(),
+            'notes' => $notes,
+            'created_by' => $createdBy,
+        ]);
+
+        if ($type === 'purchase') {
+            $medicine->forceFill(['last_stocked_at' => now()])->saveQuietly();
+        } elseif ($type === 'dispensing') {
+            $medicine->forceFill(['last_dispensed_at' => now()])->saveQuietly();
+        }
+
+        return $movement;
+    }
+
+    protected function notifyHighConsumption(string $tenantId, HealthMedicine $medicine, float $justDispensed): ?array
+    {
+        $setting = HealthInventorySetting::where('tenant_id', $tenantId)->first();
+        $multiplier = (float) ($setting?->high_consumption_multiplier ?? 2);
+        if ($multiplier <= 0) {
+            $multiplier = 2.0;
+        }
+        $weekStart = now()->subDays(7)->startOfDay();
+        $weekQty = (float) HealthDispensing::where('tenant_id', $tenantId)
+            ->where('medicine_id', $medicine->id)
+            ->where('dispensed_at', '>=', $weekStart)
+            ->sum('quantity_dispensed');
+        $previousWeekQty = max(0, $weekQty - $justDispensed);
+        $historyQty = (float) HealthDispensing::where('tenant_id', $tenantId)
+            ->where('medicine_id', $medicine->id)
+            ->where('dispensed_at', '>=', now()->subDays(37)->startOfDay())
+            ->where('dispensed_at', '<', $weekStart)
+            ->sum('quantity_dispensed');
+        if ($historyQty <= 0) {
+            return null;
+        }
+        $avgWeekly = ($historyQty / 30) * 7;
+        $threshold = $avgWeekly * $multiplier;
+        if ($weekQty <= $threshold || $previousWeekQty > $threshold) {
+            return null;
+        }
+
+        $roles = ['school_admin', 'principal', 'medical_officer', 'school_nurse', 'nurse'];
+        $userIdList = $this->usersForRoles($tenantId, $roles);
+        $variables = [
+            'medicine_name' => $medicine->name,
+            'medicine_code' => $medicine->medicine_code,
+            'unit' => $medicine->unit ?? 'pcs',
+            'week_quantity' => (string) round($weekQty, 2),
+            'average_weekly_quantity' => (string) round($avgWeekly, 2),
+            'threshold_quantity' => (string) round($threshold, 2),
+            'multiplier' => (string) $multiplier,
+            'message' => 'High consumption alert: '.$medicine->name.' dispensed '.round($weekQty, 2).' '.($medicine->unit ?? 'pcs').' in the last 7 days, which is above '.$multiplier.'x the average weekly consumption of '.round($avgWeekly, 2).'.',
+            'school_name' => $this->healthSchoolName($tenantId),
+            'date' => now()->format('d M Y'),
+            'time' => now()->format('h:i A'),
+            'subject' => 'High Consumption Alert: '.$medicine->name,
+        ];
+
+        return $this->notifyHealthUsers($tenantId, 'health.inventory.high_consumption', $variables, $userIdList);
     }
 }

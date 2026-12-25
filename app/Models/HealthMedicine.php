@@ -63,6 +63,10 @@ class HealthMedicine extends Model
         'prescription_required',
         'is_controlled',
         'is_active',
+        'preferred_supplier_id',
+        'is_critical',
+        'last_dispensed_at',
+        'last_stocked_at',
         'notes',
         'created_by',
         'updated_by',
@@ -77,6 +81,9 @@ class HealthMedicine extends Model
             'prescription_required' => 'boolean',
             'is_controlled' => 'boolean',
             'is_active' => 'boolean',
+            'is_critical' => 'boolean',
+            'last_dispensed_at' => 'datetime',
+            'last_stocked_at' => 'datetime',
         ];
     }
 
@@ -98,5 +105,40 @@ class HealthMedicine extends Model
     public function dispensings(): HasMany
     {
         return $this->hasMany(HealthDispensing::class, 'medicine_id');
+    }
+
+    public function preferredSupplier(): BelongsTo
+    {
+        return $this->belongsTo(HealthMedicineSupplier::class, 'preferred_supplier_id');
+    }
+
+    public function stockEntries(): HasMany
+    {
+        return $this->hasMany(HealthStockEntry::class, 'medicine_id');
+    }
+
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(HealthStockMovement::class, 'medicine_id');
+    }
+
+    public function expiryAlerts(): HasMany
+    {
+        return $this->hasMany(HealthExpiryAlert::class, 'medicine_id');
+    }
+
+    public function lowStockAlerts(): HasMany
+    {
+        return $this->hasMany(HealthLowStockAlert::class, 'medicine_id');
+    }
+
+    public function disposals(): HasMany
+    {
+        return $this->hasMany(HealthDisposal::class, 'medicine_id');
+    }
+
+    public function purchaseRequestItems(): HasMany
+    {
+        return $this->hasMany(HealthPurchaseRequestItem::class, 'medicine_id');
     }
 }
