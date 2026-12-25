@@ -83,6 +83,9 @@ Schedule::command('security:process-visitor-alerts')->everyTenMinutes();
 // Module 16 (Security Management): CCTV camera offline alerts, recording retention purge & storage capacity alerts
 Schedule::command('security:process-cctv-alerts')->everyTenMinutes();
 
+// Module 16 (Security Management): emergency drill reminders & 6-month emergency contact update reminders
+Schedule::command('security:process-emergency-reminders')->everyTenMinutes();
+
 // Module 26 (System Settings): pending notification dispatch + webhook retries
 Schedule::command('settings:process-notifications')->everyMinute();
 Schedule::command('settings:process-webhook-retries')->everyMinute();

@@ -128,6 +128,11 @@ use App\Http\Controllers\Api\VisitorBlacklistController;
 use App\Http\Controllers\Api\CctvCameraController;
 use App\Http\Controllers\Api\CctvRecordingController;
 use App\Http\Controllers\Api\SecurityIncidentController;
+use App\Http\Controllers\Api\EmergencyAlertController;
+use App\Http\Controllers\Api\EmergencyProtocolController;
+use App\Http\Controllers\Api\EmergencyContactController;
+use App\Http\Controllers\Api\EmergencyDrillController;
+use App\Http\Controllers\Api\SecurityAnalyticsController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -2151,6 +2156,109 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('cctv/incidents/{incident}/video-clip', [SecurityIncidentController::class, 'videoClipMark'])->whereUuid('incident');
         Route::post('cctv/incidents/{incident}/evidence/{evidence}/share', [SecurityIncidentController::class, 'evidenceShare'])->whereUuid('incident')->whereUuid('evidence');
         Route::get('cctv/incidents/{incident}/evidence/{evidence}/download', [SecurityIncidentController::class, 'evidenceDownload'])->whereUuid('incident')->whereUuid('evidence');
+
+        // Module 16 Phase 4: Emergency Alert System
+        Route::get('emergency/meta', [EmergencyAlertController::class, 'meta']);
+        Route::get('emergency/alerts/dashboard', [EmergencyAlertController::class, 'dashboard']);
+        Route::get('emergency/alerts/ack-stats', [EmergencyAlertController::class, 'alertsAckStats']);
+        Route::get('emergency/types', [EmergencyAlertController::class, 'typesIndex']);
+        Route::post('emergency/types', [EmergencyAlertController::class, 'typesStore']);
+        Route::get('emergency/types/{type}', [EmergencyAlertController::class, 'typesShow'])->whereUuid('type');
+        Route::post('emergency/types/{type}/update', [EmergencyAlertController::class, 'typesUpdate'])->whereUuid('type');
+        Route::post('emergency/types/{type}/delete', [EmergencyAlertController::class, 'typesDestroy'])->whereUuid('type');
+        Route::get('emergency/alerts', [EmergencyAlertController::class, 'alertsIndex']);
+        Route::post('emergency/alerts', [EmergencyAlertController::class, 'alertsStore']);
+        Route::get('emergency/alerts/{alert}', [EmergencyAlertController::class, 'alertsShow'])->whereUuid('alert');
+        Route::post('emergency/alerts/{alert}/cancel', [EmergencyAlertController::class, 'alertsCancel'])->whereUuid('alert');
+        Route::post('emergency/alerts/{alert}/status-update', [EmergencyAlertController::class, 'alertsStatusUpdate'])->whereUuid('alert');
+        Route::post('emergency/alerts/{alert}/all-clear', [EmergencyAlertController::class, 'alertsAllClear'])->whereUuid('alert');
+        Route::get('emergency/alerts/{alert}/acknowledgements', [EmergencyAlertController::class, 'alertsAcknowledgementDashboard'])->whereUuid('alert');
+        Route::post('emergency/alerts/{alert}/acknowledge', [EmergencyAlertController::class, 'alertsAcknowledge'])->whereUuid('alert');
+        Route::post('emergency/alerts/{alert}/followup', [EmergencyAlertController::class, 'alertsFollowupReminder'])->whereUuid('alert');
+
+        // Module 16 Phase 4: Emergency Protocols & Quick Reference
+        Route::get('emergency/protocols/meta', [EmergencyProtocolController::class, 'meta']);
+        Route::get('emergency/protocols', [EmergencyProtocolController::class, 'index']);
+        Route::post('emergency/protocols', [EmergencyProtocolController::class, 'store']);
+        Route::get('emergency/protocols/{protocol}', [EmergencyProtocolController::class, 'show'])->whereUuid('protocol');
+        Route::post('emergency/protocols/{protocol}/update', [EmergencyProtocolController::class, 'update'])->whereUuid('protocol');
+        Route::post('emergency/protocols/{protocol}/publish', [EmergencyProtocolController::class, 'publish'])->whereUuid('protocol');
+        Route::post('emergency/protocols/{protocol}/delete', [EmergencyProtocolController::class, 'destroy'])->whereUuid('protocol');
+        Route::get('emergency/protocols/{protocol}/versions', [EmergencyProtocolController::class, 'versions'])->whereUuid('protocol');
+        Route::post('emergency/protocols/{protocol}/review', [EmergencyProtocolController::class, 'review'])->whereUuid('protocol');
+        Route::get('emergency/protocols/{protocol}/acknowledgements', [EmergencyProtocolController::class, 'acknowledgements'])->whereUuid('protocol');
+        Route::post('emergency/protocols/{protocol}/acknowledge', [EmergencyProtocolController::class, 'acknowledge'])->whereUuid('protocol');
+        Route::get('emergency/protocols/{protocol}/quick-reference', [EmergencyProtocolController::class, 'quickReference'])->whereUuid('protocol');
+
+        // Module 16 Phase 4: Emergency Contact Directory & Quick Dial
+        Route::get('emergency/contacts/meta', [EmergencyContactController::class, 'meta']);
+        Route::get('emergency/contacts/dashboard', [EmergencyContactController::class, 'dashboard']);
+        Route::get('emergency/contacts/offline', [EmergencyContactController::class, 'offline']);
+        Route::get('emergency/contacts/pdf', [EmergencyContactController::class, 'contactListPdf']);
+        Route::get('emergency/contacts/quick-access', [EmergencyContactController::class, 'quickAccess']);
+        Route::get('emergency/contacts/most-called', [EmergencyContactController::class, 'mostCalled']);
+        Route::get('emergency/contacts/speed-dials', [EmergencyContactController::class, 'speedDialsIndex']);
+        Route::post('emergency/contacts/speed-dials', [EmergencyContactController::class, 'speedDialsStore']);
+        Route::post('emergency/contacts/speed-dials/{speedDial}/update', [EmergencyContactController::class, 'speedDialsUpdate'])->whereUuid('speedDial');
+        Route::post('emergency/contacts/speed-dials/{speedDial}/delete', [EmergencyContactController::class, 'speedDialsDestroy'])->whereUuid('speedDial');
+        Route::get('emergency/contacts', [EmergencyContactController::class, 'index']);
+        Route::post('emergency/contacts', [EmergencyContactController::class, 'store']);
+        Route::get('emergency/contacts/{contact}', [EmergencyContactController::class, 'show'])->whereUuid('contact');
+        Route::post('emergency/contacts/{contact}/update', [EmergencyContactController::class, 'update'])->whereUuid('contact');
+        Route::post('emergency/contacts/{contact}/delete', [EmergencyContactController::class, 'destroy'])->whereUuid('contact');
+        Route::post('emergency/contacts/{contact}/dial', [EmergencyContactController::class, 'dial'])->whereUuid('contact');
+
+        // Module 16 Phase 4: Emergency Drills, Evaluations, Reports & Certificates
+        Route::get('emergency/drills/meta', [EmergencyDrillController::class, 'meta']);
+        Route::get('emergency/drills/history', [EmergencyDrillController::class, 'history']);
+        Route::get('emergency/drills/trend', [EmergencyDrillController::class, 'trend']);
+        Route::get('emergency/drills/compliance', [EmergencyDrillController::class, 'compliance']);
+        Route::get('emergency/drills/authority-report', [EmergencyDrillController::class, 'authorityReport']);
+        Route::get('emergency/drills/year-comparison', [EmergencyDrillController::class, 'yearComparison']);
+        Route::get('emergency/drills/certificates', [EmergencyDrillController::class, 'certificatesIndex']);
+        Route::post('emergency/drills/certificates', [EmergencyDrillController::class, 'certificatesStore']);
+        Route::get('emergency/drills/certificates/{certificate}', [EmergencyDrillController::class, 'certificatesShow'])->whereUuid('certificate');
+        Route::post('emergency/drills/certificates/{certificate}/print', [EmergencyDrillController::class, 'certificatePrint'])->whereUuid('certificate');
+        Route::get('emergency/drills', [EmergencyDrillController::class, 'index']);
+        Route::post('emergency/drills', [EmergencyDrillController::class, 'store']);
+        Route::get('emergency/drills/{drill}', [EmergencyDrillController::class, 'show'])->whereUuid('drill');
+        Route::post('emergency/drills/{drill}/update', [EmergencyDrillController::class, 'update'])->whereUuid('drill');
+        Route::post('emergency/drills/{drill}/delete', [EmergencyDrillController::class, 'destroy'])->whereUuid('drill');
+        Route::post('emergency/drills/{drill}/reminder', [EmergencyDrillController::class, 'reminder'])->whereUuid('drill');
+        Route::post('emergency/drills/{drill}/start', [EmergencyDrillController::class, 'start'])->whereUuid('drill');
+        Route::post('emergency/drills/{drill}/complete', [EmergencyDrillController::class, 'complete'])->whereUuid('drill');
+        Route::post('emergency/drills/{drill}/cancel', [EmergencyDrillController::class, 'cancel'])->whereUuid('drill');
+        Route::post('emergency/drills/{drill}/evaluation', [EmergencyDrillController::class, 'evaluationSave'])->whereUuid('drill');
+        Route::post('emergency/drills/{drill}/action-items', [EmergencyDrillController::class, 'actionItemsStore'])->whereUuid('drill');
+        Route::post('emergency/drills/{drill}/action-items/{item}/update', [EmergencyDrillController::class, 'actionItemsUpdate'])->whereUuid(['drill', 'item']);
+        Route::post('emergency/drills/{drill}/action-items/{item}/delete', [EmergencyDrillController::class, 'actionItemsDestroy'])->whereUuid(['drill', 'item']);
+
+        // Module 16 Phase 4: Security Analytics & Reporting
+        Route::prefix('analytics')->group(function () {
+            Route::get('dashboard', [SecurityAnalyticsController::class, 'dashboard']);
+            Route::get('weekly-summary', [SecurityAnalyticsController::class, 'weeklySummary']);
+            Route::get('monthly-incident-report', [SecurityAnalyticsController::class, 'monthlyIncidentReport']);
+            Route::get('visitor-traffic', [SecurityAnalyticsController::class, 'visitorTrafficAnalysis']);
+            Route::get('late-entry-trend', [SecurityAnalyticsController::class, 'lateEntryTrend']);
+            Route::get('camera-uptime', [SecurityAnalyticsController::class, 'cameraUptime']);
+            Route::get('entry-exit-summary', [SecurityAnalyticsController::class, 'entryExitSummary']);
+            Route::get('late-entry-report', [SecurityAnalyticsController::class, 'lateEntryReport']);
+            Route::get('early-departure-report', [SecurityAnalyticsController::class, 'earlyDepartureReport']);
+            Route::get('gate-pass-usage', [SecurityAnalyticsController::class, 'gatePassUsageReport']);
+            Route::get('unauthorized-exit-report', [SecurityAnalyticsController::class, 'unauthorizedExitReport']);
+            Route::get('visitor-traffic-report', [SecurityAnalyticsController::class, 'visitorTrafficReport']);
+            Route::get('incidents/monthly-summary', [SecurityAnalyticsController::class, 'monthlyIncidentSummary']);
+            Route::get('incidents/by-type', [SecurityAnalyticsController::class, 'incidentsByType']);
+            Route::get('incidents/by-location', [SecurityAnalyticsController::class, 'incidentsByLocation']);
+            Route::get('incidents/resolution-time', [SecurityAnalyticsController::class, 'resolutionTimeReport']);
+            Route::get('incidents/open', [SecurityAnalyticsController::class, 'openIncidentsList']);
+            Route::get('incidents/critical', [SecurityAnalyticsController::class, 'criticalIncidentsReport']);
+            Route::get('compliance/drill-completion', [SecurityAnalyticsController::class, 'drillCompletionReport']);
+            Route::get('compliance/protocol-review-status', [SecurityAnalyticsController::class, 'protocolReviewStatus']);
+            Route::get('compliance/contact-update-status', [SecurityAnalyticsController::class, 'contactUpdateStatus']);
+            Route::get('compliance/cctv-coverage', [SecurityAnalyticsController::class, 'cctvCoverageReport']);
+            Route::get('compliance/audit-checklist', [SecurityAnalyticsController::class, 'securityAuditChecklist']);
+        });
     });
 
     // Module 15: Event Management (Phase 1: Event Planning)

@@ -1216,6 +1216,76 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 16 (Security Management 4): Emergency alert status update
+                'rule_name' => 'Emergency Alert Status Update',
+                'event_key' => 'emergency.status_update',
+                'channels' => ['push', 'sms', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['security_manager', 'security_officer', 'security_staff', 'security_guard', 'gate_staff', 'school_admin', 'principal', 'vice_principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency all clear
+                'rule_name' => 'Emergency All Clear Alert',
+                'event_key' => 'emergency.all_clear',
+                'channels' => ['push', 'sms', 'email', 'whatsapp'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['security_manager', 'security_officer', 'security_staff', 'security_guard', 'gate_staff', 'school_admin', 'principal', 'vice_principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency alert cancelled (false alarm)
+                'rule_name' => 'Emergency Alert Cancelled',
+                'event_key' => 'emergency.cancelled',
+                'channels' => ['push', 'sms', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['security_manager', 'security_officer', 'security_staff', 'security_guard', 'gate_staff', 'school_admin', 'principal', 'vice_principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency acknowledgement follow-up reminder
+                'rule_name' => 'Emergency Acknowledgement Follow-up',
+                'event_key' => 'emergency.ack_followup',
+                'channels' => ['push', 'sms', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['security_manager', 'security_officer', 'security_staff', 'security_guard', 'gate_staff', 'school_admin', 'principal', 'vice_principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency protocol updated notification
+                'rule_name' => 'Emergency Protocol Updated',
+                'event_key' => 'emergency.protocol_updated',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['security_manager', 'security_officer', 'security_staff', 'security_guard', 'gate_staff', 'school_admin', 'principal', 'vice_principal']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency drill reminder
+                'rule_name' => 'Emergency Drill Reminder',
+                'event_key' => 'emergency.drill_reminder',
+                'channels' => ['push', 'sms', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['security_manager', 'security_officer', 'security_staff', 'security_guard', 'gate_staff', 'school_admin', 'principal', 'vice_principal']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency contact update reminder (6 months)
+                'rule_name' => 'Emergency Contact Update Reminder',
+                'event_key' => 'emergency.contact_update_reminder',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['security_manager', 'security_officer', 'security_staff', 'security_guard', 'gate_staff', 'school_admin', 'principal', 'vice_principal']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {

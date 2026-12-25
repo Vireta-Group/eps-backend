@@ -1988,6 +1988,204 @@ class SettingsSeeder extends Seeder
                 'body_template' => "{message}\nTotal Storage: {storage_total_gb} GB\nUsed: {storage_used_gb} GB\nRemaining: {storage_remaining_gb} GB\nUsage: {storage_percent}%\nRetention: {retention_days} days\nRemaining Days: {remaining_days}\nFull Action: {action}\nTime: {time}, {date}\nSchool: {school_name}",
                 'variables' => ['storage_total_gb', 'storage_used_gb', 'storage_remaining_gb', 'storage_percent', 'retention_days', 'remaining_days', 'action', 'time', 'date', 'school_name', 'subject', 'message'],
             ],
+            [
+                // Doc 16 (Security Management 4): Emergency alert (email)
+                'event_key' => 'emergency.alert',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'EMERGENCY: {emergency_type} - {school_name}',
+                'body_template' => "{message}\nType: {emergency_type}\nLocation: {location}\nInstructions: {instructions}\nAssembly Point: {assembly_point}\nEmergency Contacts: {emergency_contacts}\nAlert Code: {alert_code}\nTarget: {target_group}\nUpdate Link: {update_link}\nTime: {time}, {date}\nSchool: {school_name}",
+                'variables' => ['message', 'emergency_type', 'emergency_type_code', 'location', 'instructions', 'assembly_point', 'emergency_contacts', 'alert_code', 'target_group', 'update_link', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency alert (WhatsApp)
+                'event_key' => 'emergency.alert',
+                'channel' => 'whatsapp',
+                'language' => 'bn',
+                'subject' => 'EMERGENCY: {emergency_type}',
+                'body_template' => 'EMERGENCY ALERT: {emergency_type} at {location}. {instructions} Assembly Point: {assembly_point}. Contacts: {emergency_contacts}. Alert Code: {alert_code}. Update: {update_link}. {school_name}',
+                'variables' => ['message', 'emergency_type', 'emergency_type_code', 'location', 'instructions', 'assembly_point', 'emergency_contacts', 'alert_code', 'target_group', 'update_link', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency status update (push)
+                'event_key' => 'emergency.status_update',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Emergency Status Update - {emergency_type}',
+                'body_template' => '{message} Location: {location}. Status: {status}. Alert: {alert_code}. Time: {time}, {date}.',
+                'variables' => ['message', 'emergency_type', 'location', 'status', 'alert_code', 'instructions', 'update_link', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency status update (SMS)
+                'event_key' => 'emergency.status_update',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Emergency Status Update - {emergency_type}',
+                'body_template' => 'EMERGENCY UPDATE: {emergency_type} - {message} Location: {location}. Alert: {alert_code}.',
+                'variables' => ['message', 'emergency_type', 'location', 'status', 'alert_code', 'instructions', 'update_link', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency status update (email)
+                'event_key' => 'emergency.status_update',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Emergency Status Update - {emergency_type}',
+                'body_template' => "{message}\nType: {emergency_type}\nLocation: {location}\nStatus: {status}\nInstructions: {instructions}\nUpdate Link: {update_link}\nAlert Code: {alert_code}\nTime: {time}, {date}\nSchool: {school_name}",
+                'variables' => ['message', 'emergency_type', 'location', 'status', 'alert_code', 'instructions', 'update_link', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency all clear (push)
+                'event_key' => 'emergency.all_clear',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'ALL CLEAR - {emergency_type}',
+                'body_template' => 'ALL CLEAR: {message} Type: {emergency_type}. Location: {location}. Alert: {alert_code}. Time: {all_clear_time}.',
+                'variables' => ['message', 'emergency_type', 'location', 'alert_code', 'all_clear_time', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency all clear (SMS)
+                'event_key' => 'emergency.all_clear',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'ALL CLEAR - {emergency_type}',
+                'body_template' => 'ALL CLEAR: {emergency_type} - {message} Time: {all_clear_time}. Alert: {alert_code}.',
+                'variables' => ['message', 'emergency_type', 'location', 'alert_code', 'all_clear_time', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency all clear (email)
+                'event_key' => 'emergency.all_clear',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'ALL CLEAR - {emergency_type}',
+                'body_template' => "{message}\nType: {emergency_type}\nLocation: {location}\nAll Clear Time: {all_clear_time}\nAlert Code: {alert_code}\nTime: {time}, {date}\nSchool: {school_name}",
+                'variables' => ['message', 'emergency_type', 'location', 'alert_code', 'all_clear_time', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency all clear (WhatsApp)
+                'event_key' => 'emergency.all_clear',
+                'channel' => 'whatsapp',
+                'language' => 'bn',
+                'subject' => 'ALL CLEAR - {emergency_type}',
+                'body_template' => 'ALL CLEAR: {emergency_type} - {message} Time: {all_clear_time}. {school_name}',
+                'variables' => ['message', 'emergency_type', 'location', 'alert_code', 'all_clear_time', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency alert cancelled (push)
+                'event_key' => 'emergency.cancelled',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Emergency Alert Cancelled - {emergency_type}',
+                'body_template' => 'CANCELLED: {emergency_type} alert cancelled. Reason: {reason}. {message} Alert: {alert_code}.',
+                'variables' => ['alert_code', 'emergency_type', 'location', 'reason', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency alert cancelled (SMS)
+                'event_key' => 'emergency.cancelled',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Emergency Alert Cancelled - {emergency_type}',
+                'body_template' => 'ALERT CANCELLED: {emergency_type} - {message} Reason: {reason}. Alert: {alert_code}.',
+                'variables' => ['alert_code', 'emergency_type', 'location', 'reason', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency alert cancelled (email)
+                'event_key' => 'emergency.cancelled',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Emergency Alert Cancelled - {emergency_type}',
+                'body_template' => "{message}\nType: {emergency_type}\nLocation: {location}\nReason: {reason}\nAlert Code: {alert_code}\nTime: {time}, {date}\nSchool: {school_name}",
+                'variables' => ['alert_code', 'emergency_type', 'location', 'reason', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency acknowledgement follow-up (push)
+                'event_key' => 'emergency.ack_followup',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Emergency Acknowledgement Follow-up - {emergency_type}',
+                'body_template' => '{missing_count} of {target_count} staff have not acknowledged the {emergency_type} alert. Missing: {missing_list}. {message}',
+                'variables' => ['alert_code', 'emergency_type', 'location', 'missing_count', 'target_count', 'acknowledged_count', 'missing_list', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency acknowledgement follow-up (SMS)
+                'event_key' => 'emergency.ack_followup',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Emergency Acknowledgement Follow-up - {emergency_type}',
+                'body_template' => 'EMERGENCY FOLLOW-UP: {missing_count}/{target_count} staff not acknowledged ({emergency_type}). {message}',
+                'variables' => ['alert_code', 'emergency_type', 'location', 'missing_count', 'target_count', 'acknowledged_count', 'missing_list', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency acknowledgement follow-up (email)
+                'event_key' => 'emergency.ack_followup',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Emergency Acknowledgement Follow-up - {emergency_type}',
+                'body_template' => "{message}\nType: {emergency_type}\nLocation: {location}\nAcknowledged: {acknowledged_count}/{target_count}\nMissing ({missing_count}): {missing_list}\nAlert Code: {alert_code}\nTime: {time}, {date}\nSchool: {school_name}",
+                'variables' => ['alert_code', 'emergency_type', 'location', 'missing_count', 'target_count', 'acknowledged_count', 'missing_list', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency protocol updated (push)
+                'event_key' => 'emergency.protocol_updated',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Emergency Protocol Updated - {protocol_name}',
+                'body_template' => '{protocol_name} ({protocol_code}) updated from v{previous_version} to v{version}. {changes_summary} Reviewed: {last_reviewed_date}.',
+                'variables' => ['protocol_name', 'protocol_code', 'emergency_type', 'version', 'previous_version', 'changes_summary', 'last_reviewed_date', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency protocol updated (email)
+                'event_key' => 'emergency.protocol_updated',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Emergency Protocol Updated - {protocol_name}',
+                'body_template' => "{message}\nProtocol: {protocol_name} ({protocol_code})\nEmergency Type: {emergency_type}\nVersion: {previous_version} -> {version}\nChanges: {changes_summary}\nLast Reviewed: {last_reviewed_date}\nTime: {time}, {date}\nSchool: {school_name}",
+                'variables' => ['protocol_name', 'protocol_code', 'emergency_type', 'version', 'previous_version', 'changes_summary', 'last_reviewed_date', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency drill reminder (push)
+                'event_key' => 'emergency.drill_reminder',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Emergency Drill Reminder - {drill_title}',
+                'body_template' => 'Upcoming {drill_type_label} "{drill_title}" on {scheduled_date} at {scheduled_time}. Location: {location}. Coordinator: {coordinator}. Groups: {participating_groups}.',
+                'variables' => ['drill_code', 'drill_type', 'drill_type_label', 'drill_title', 'scheduled_date', 'scheduled_time', 'location', 'coordinator', 'expected_duration', 'participating_groups', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency drill reminder (SMS)
+                'event_key' => 'emergency.drill_reminder',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Emergency Drill Reminder - {drill_title}',
+                'body_template' => 'DRILL REMINDER: {drill_type_label} "{drill_title}" on {scheduled_date} at {scheduled_time} at {location}. Code: {drill_code}.',
+                'variables' => ['drill_code', 'drill_type', 'drill_type_label', 'drill_title', 'scheduled_date', 'scheduled_time', 'location', 'coordinator', 'expected_duration', 'participating_groups', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency drill reminder (email)
+                'event_key' => 'emergency.drill_reminder',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Emergency Drill Reminder - {drill_title}',
+                'body_template' => "{message}\nDrill: {drill_title} ({drill_code})\nType: {drill_type_label}\nDate: {scheduled_date} {scheduled_time}\nLocation: {location}\nCoordinator: {coordinator}\nExpected Duration: {expected_duration}\nParticipating Groups: {participating_groups}\nTime: {time}, {date}\nSchool: {school_name}",
+                'variables' => ['drill_code', 'drill_type', 'drill_type_label', 'drill_title', 'scheduled_date', 'scheduled_time', 'location', 'coordinator', 'expected_duration', 'participating_groups', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency contact update reminder (push)
+                'event_key' => 'emergency.contact_update_reminder',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Emergency Contact Update Reminder',
+                'body_template' => '{contacts_count} emergency contact(s) need review (not updated for 6 months). Oldest update: {oldest_update_date}. {message}',
+                'variables' => ['contacts_count', 'contacts_list', 'oldest_update_date', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 16 (Security Management 4): Emergency contact update reminder (email)
+                'event_key' => 'emergency.contact_update_reminder',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Emergency Contact Update Reminder',
+                'body_template' => "{message}\nContacts Due: {contacts_count}\nOldest Update: {oldest_update_date}\nContacts: {contacts_list}\nTime: {time}, {date}\nSchool: {school_name}",
+                'variables' => ['contacts_count', 'contacts_list', 'oldest_update_date', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
         ];
 
         foreach ($templates as $template) {
