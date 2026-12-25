@@ -133,6 +133,11 @@ use App\Http\Controllers\Api\EmergencyProtocolController;
 use App\Http\Controllers\Api\EmergencyContactController;
 use App\Http\Controllers\Api\EmergencyDrillController;
 use App\Http\Controllers\Api\SecurityAnalyticsController;
+use App\Http\Controllers\Api\MedicalRoomController;
+use App\Http\Controllers\Api\HealthRestRoomController;
+use App\Http\Controllers\Api\HealthReferralController;
+use App\Http\Controllers\Api\HealthDoctorController;
+use App\Http\Controllers\Api\HealthMedicineController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -2259,6 +2264,115 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('compliance/cctv-coverage', [SecurityAnalyticsController::class, 'cctvCoverageReport']);
             Route::get('compliance/audit-checklist', [SecurityAnalyticsController::class, 'securityAuditChecklist']);
         });
+    });
+
+    // Module 17: Health Management (Phase 1: Medical Room Management)
+    Route::prefix('health/medical')->group(function () {
+        // Medical room meta & patient lookup
+        Route::get('meta', [MedicalRoomController::class, 'meta']);
+        Route::get('lookup', [MedicalRoomController::class, 'lookup']);
+
+        // Patient visits
+        Route::get('visits', [MedicalRoomController::class, 'visitsIndex']);
+        Route::post('visits', [MedicalRoomController::class, 'visitsStore']);
+        Route::get('visits/{visit}', [MedicalRoomController::class, 'visitsShow'])->whereUuid('visit');
+        Route::post('visits/{visit}/update', [MedicalRoomController::class, 'visitsUpdate'])->whereUuid('visit');
+        Route::post('visits/{visit}/status', [MedicalRoomController::class, 'visitsStatus'])->whereUuid('visit');
+        Route::get('patients/{patientType}/{patient}/history', [MedicalRoomController::class, 'patientHistory']);
+
+        // Visit queue
+        Route::get('queue', [MedicalRoomController::class, 'queueIndex']);
+        Route::post('visits/{visit}/queue', [MedicalRoomController::class, 'queueStore'])->whereUuid('visit');
+        Route::post('queue/{queue}/call', [MedicalRoomController::class, 'queueCall'])->whereUuid('queue');
+        Route::post('queue/{queue}/start', [MedicalRoomController::class, 'queueStart'])->whereUuid('queue');
+        Route::post('queue/{queue}/complete', [MedicalRoomController::class, 'queueComplete'])->whereUuid('queue');
+        Route::post('queue/{queue}/cancel', [MedicalRoomController::class, 'queueCancel'])->whereUuid('queue');
+
+        // Diagnosis & treatment
+        Route::get('visits/{visit}/diagnosis', [MedicalRoomController::class, 'diagnosisShow'])->whereUuid('visit');
+        Route::post('visits/{visit}/diagnosis', [MedicalRoomController::class, 'diagnosisSave'])->whereUuid('visit');
+        Route::get('visits/{visit}/treatment', [MedicalRoomController::class, 'treatmentShow'])->whereUuid('visit');
+        Route::post('visits/{visit}/treatment', [MedicalRoomController::class, 'treatmentSave'])->whereUuid('visit');
+
+        // Rest room management
+        Route::get('rest/meta', [HealthRestRoomController::class, 'meta']);
+        Route::get('rest/beds', [HealthRestRoomController::class, 'bedsIndex']);
+        Route::post('rest/beds', [HealthRestRoomController::class, 'bedsStore']);
+        Route::get('rest/beds/{bed}', [HealthRestRoomController::class, 'bedsShow'])->whereUuid('bed');
+        Route::post('rest/beds/{bed}/update', [HealthRestRoomController::class, 'bedsUpdate'])->whereUuid('bed');
+        Route::post('rest/beds/{bed}/delete', [HealthRestRoomController::class, 'bedsDestroy'])->whereUuid('bed');
+        Route::get('rest/active', [HealthRestRoomController::class, 'activeRest']);
+        Route::get('rest/records', [HealthRestRoomController::class, 'restRecordsIndex']);
+        Route::post('rest/records', [HealthRestRoomController::class, 'restRecordsStore']);
+        Route::get('rest/records/{rest}', [HealthRestRoomController::class, 'restRecordsShow'])->whereUuid('rest');
+        Route::post('rest/records/{rest}/discharge', [HealthRestRoomController::class, 'restDischarge'])->whereUuid('rest');
+
+        // Referrals
+        Route::get('referrals/meta', [HealthReferralController::class, 'meta']);
+        Route::get('referrals', [HealthReferralController::class, 'index']);
+        Route::post('referrals', [HealthReferralController::class, 'store']);
+        Route::post('referrals/emergency', [HealthReferralController::class, 'emergencyStore']);
+        Route::post('referrals/followups/{followup}/remind', [HealthReferralController::class, 'followupRemind'])->whereUuid('followup');
+        Route::get('referrals/{referral}', [HealthReferralController::class, 'show'])->whereUuid('referral');
+        Route::post('referrals/{referral}/update', [HealthReferralController::class, 'update'])->whereUuid('referral');
+        Route::post('referrals/{referral}/ambulance-call', [HealthReferralController::class, 'ambulanceCall'])->whereUuid('referral');
+        Route::post('referrals/{referral}/followups', [HealthReferralController::class, 'followupStore'])->whereUuid('referral');
+
+        // Visiting doctors & schedules
+        Route::get('doctors/meta', [HealthDoctorController::class, 'meta']);
+        Route::get('doctors', [HealthDoctorController::class, 'doctorsIndex']);
+        Route::post('doctors', [HealthDoctorController::class, 'doctorsStore']);
+        Route::get('doctors/{doctor}', [HealthDoctorController::class, 'doctorsShow'])->whereUuid('doctor');
+        Route::post('doctors/{doctor}/update', [HealthDoctorController::class, 'doctorsUpdate'])->whereUuid('doctor');
+        Route::post('doctors/{doctor}/delete', [HealthDoctorController::class, 'doctorsDestroy'])->whereUuid('doctor');
+        Route::get('doctor-schedules/calendar', [HealthDoctorController::class, 'schedulesCalendar']);
+        Route::get('doctor-schedules', [HealthDoctorController::class, 'schedulesIndex']);
+        Route::post('doctor-schedules', [HealthDoctorController::class, 'schedulesStore']);
+        Route::get('doctor-schedules/{schedule}', [HealthDoctorController::class, 'schedulesShow'])->whereUuid('schedule');
+        Route::post('doctor-schedules/{schedule}/update', [HealthDoctorController::class, 'schedulesUpdate'])->whereUuid('schedule');
+        Route::post('doctor-schedules/{schedule}/publish', [HealthDoctorController::class, 'schedulesPublish'])->whereUuid('schedule');
+        Route::post('doctor-schedules/{schedule}/remind', [HealthDoctorController::class, 'schedulesRemind'])->whereUuid('schedule');
+        Route::post('doctor-schedules/{schedule}/delete', [HealthDoctorController::class, 'schedulesDestroy'])->whereUuid('schedule');
+
+        // Appointments
+        Route::get('appointments', [HealthDoctorController::class, 'appointmentsIndex']);
+        Route::post('appointments', [HealthDoctorController::class, 'appointmentsStore']);
+        Route::get('appointments/{appointment}', [HealthDoctorController::class, 'appointmentsShow'])->whereUuid('appointment');
+        Route::post('appointments/{appointment}/check-in', [HealthDoctorController::class, 'appointmentsCheckIn'])->whereUuid('appointment');
+        Route::post('appointments/{appointment}/start', [HealthDoctorController::class, 'appointmentsStart'])->whereUuid('appointment');
+        Route::post('appointments/{appointment}/complete', [HealthDoctorController::class, 'appointmentsComplete'])->whereUuid('appointment');
+        Route::post('appointments/{appointment}/cancel', [HealthDoctorController::class, 'appointmentsCancel'])->whereUuid('appointment');
+        Route::get('doctor-dashboard', [HealthDoctorController::class, 'doctorDashboard']);
+    });
+
+    Route::prefix('health/inventory')->group(function () {
+        // Medicine inventory meta & medicines
+        Route::get('meta', [HealthMedicineController::class, 'meta']);
+        Route::get('medicines', [HealthMedicineController::class, 'medicinesIndex']);
+        Route::post('medicines', [HealthMedicineController::class, 'medicinesStore']);
+        Route::get('medicines/{medicine}', [HealthMedicineController::class, 'medicinesShow'])->whereUuid('medicine');
+        Route::post('medicines/{medicine}/update', [HealthMedicineController::class, 'medicinesUpdate'])->whereUuid('medicine');
+        Route::post('medicines/{medicine}/delete', [HealthMedicineController::class, 'medicinesDestroy'])->whereUuid('medicine');
+
+        // Stock batches & current stock summary
+        Route::get('batches', [HealthMedicineController::class, 'batchesIndex']);
+        Route::post('batches', [HealthMedicineController::class, 'batchesStore']);
+        Route::get('stock-summary', [HealthMedicineController::class, 'stockSummary']);
+
+        // Prescriptions
+        Route::get('visits/{visit}/prescriptions', [HealthMedicineController::class, 'visitPrescriptions'])->whereUuid('visit');
+        Route::post('prescriptions', [HealthMedicineController::class, 'prescriptionsStore']);
+        Route::get('prescriptions/{prescription}', [HealthMedicineController::class, 'prescriptionsShow'])->whereUuid('prescription');
+        Route::post('prescriptions/{prescription}/cancel', [HealthMedicineController::class, 'prescriptionsCancel'])->whereUuid('prescription');
+
+        // Dispensing
+        Route::get('dispensings', [HealthMedicineController::class, 'dispensingsIndex']);
+        Route::post('dispensings', [HealthMedicineController::class, 'dispensingsStore']);
+        Route::get('dispensings/{dispensing}', [HealthMedicineController::class, 'dispensingsShow'])->whereUuid('dispensing');
+
+        // Controlled medicine logs
+        Route::get('controlled-logs/monthly', [HealthMedicineController::class, 'controlledLogsMonthly']);
+        Route::get('controlled-logs', [HealthMedicineController::class, 'controlledLogsIndex']);
     });
 
     // Module 15: Event Management (Phase 1: Event Planning)

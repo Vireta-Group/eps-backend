@@ -2186,6 +2186,177 @@ class SettingsSeeder extends Seeder
                 'body_template' => "{message}\nContacts Due: {contacts_count}\nOldest Update: {oldest_update_date}\nContacts: {contacts_list}\nTime: {time}, {date}\nSchool: {school_name}",
                 'variables' => ['contacts_count', 'contacts_list', 'oldest_update_date', 'message', 'school_name', 'time', 'date', 'subject'],
             ],
+            [
+                // Doc 17 (Health Management 1): Rest room parent notice (SMS)
+                'event_key' => 'health.rest.parent_notice',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Medical Room - {student_name}',
+                'body_template' => 'Dear Parent, {student_name} ({class}-{section}) is resting in {room_name} (Bed {bed_number}). Expected: {expected_duration}. {message} Started: {started_at}. School: {school_name}',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'bed_number', 'room_name', 'expected_duration', 'expected_duration_minutes', 'started_at', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Rest room parent notice (push)
+                'event_key' => 'health.rest.parent_notice',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{student_name} is in the Medical Room',
+                'body_template' => '{message} Bed {bed_number}, {room_name}. Expected rest: {expected_duration}.',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'bed_number', 'room_name', 'expected_duration', 'expected_duration_minutes', 'started_at', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Rest room class teacher notice (push)
+                'event_key' => 'health.rest.teacher_notice',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{student_name} resting in Medical Room',
+                'body_template' => '{message} Class {class}-{section}, Bed {bed_number}, {room_name}. Started {started_at}.',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'bed_number', 'room_name', 'expected_duration', 'expected_duration_minutes', 'started_at', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Rest room class teacher notice (email)
+                'event_key' => 'health.rest.teacher_notice',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Medical Room Rest Notice - {student_name}',
+                'body_template' => "{message}\nClass: {class} {section}\nBed: {bed_number} ({room_name})\nExpected: {expected_duration}\nStarted: {started_at}\nTime: {time}, {date}\nSchool: {school_name}",
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'bed_number', 'room_name', 'expected_duration', 'expected_duration_minutes', 'started_at', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Referral created (SMS)
+                'event_key' => 'health.referral.created',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Health Referral - {referral_code}',
+                'body_template' => 'Health referral for {student_name} to {referred_to_name} ({urgency_label}). Call: {nurse_contact}. Reason: {referral_reason}',
+                'variables' => ['referral_code', 'patient_name', 'student_name', 'patient_type', 'patient_type_label', 'referred_to_type', 'referred_to_type_label', 'referred_to_name', 'hospital_name', 'specialty', 'destination_address', 'referral_reason', 'referral_note', 'urgency', 'urgency_label', 'referral_date', 'referral_time', 'referring_name', 'nurse_contact', 'contact_number', 'ambulance_contact_number', 'hospital_contact_name', 'hospital_contact_phone', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Referral created (push)
+                'event_key' => 'health.referral.created',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Referral created - {patient_name}',
+                'body_template' => '{message} Referred to: {referred_to_name} ({urgency_label}). Contact: {nurse_contact}.',
+                'variables' => ['referral_code', 'patient_name', 'student_name', 'patient_type', 'patient_type_label', 'referred_to_type', 'referred_to_type_label', 'referred_to_name', 'hospital_name', 'specialty', 'destination_address', 'referral_reason', 'referral_note', 'urgency', 'urgency_label', 'referral_date', 'referral_time', 'referring_name', 'nurse_contact', 'contact_number', 'ambulance_contact_number', 'hospital_contact_name', 'hospital_contact_phone', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Emergency referral parent alert (SMS)
+                'event_key' => 'health.referral.emergency_parent',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'EMERGENCY REFERRAL - {patient_name}',
+                'body_template' => 'EMERGENCY: {patient_name} is being taken to {hospital_name} ({urgency_label}). Call {referral_code}: {nurse_contact}. Ambulance: {ambulance_contact_number}.',
+                'variables' => ['referral_code', 'patient_name', 'student_name', 'patient_type', 'patient_type_label', 'referred_to_type', 'referred_to_type_label', 'referred_to_name', 'hospital_name', 'specialty', 'destination_address', 'referral_reason', 'referral_note', 'urgency', 'urgency_label', 'referral_date', 'referral_time', 'referring_name', 'nurse_contact', 'contact_number', 'ambulance_contact_number', 'hospital_contact_name', 'hospital_contact_phone', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Emergency referral parent alert (push)
+                'event_key' => 'health.referral.emergency_parent',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Emergency Referral - {patient_name}',
+                'body_template' => '{message} Hospital: {hospital_name}. Contact: {nurse_contact}. Ambulance: {ambulance_contact_number}.',
+                'variables' => ['referral_code', 'patient_name', 'student_name', 'patient_type', 'patient_type_label', 'referred_to_type', 'referred_to_type_label', 'referred_to_name', 'hospital_name', 'specialty', 'destination_address', 'referral_reason', 'referral_note', 'urgency', 'urgency_label', 'referral_date', 'referral_time', 'referring_name', 'nurse_contact', 'contact_number', 'ambulance_contact_number', 'hospital_contact_name', 'hospital_contact_phone', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Emergency referral parent alert (email)
+                'event_key' => 'health.referral.emergency_parent',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'EMERGENCY REFERRAL - {patient_name}',
+                'body_template' => "{message}\nReferral: {referral_code}\nPatient: {patient_name} ({patient_type_label})\nHospital: {hospital_name}\nUrgency: {urgency_label}\nContact: {nurse_contact}\nAmbulance: {ambulance_contact_number}\nTime: {time}, {date}\nSchool: {school_name}",
+                'variables' => ['referral_code', 'patient_name', 'student_name', 'patient_type', 'patient_type_label', 'referred_to_type', 'referred_to_type_label', 'referred_to_name', 'hospital_name', 'specialty', 'destination_address', 'referral_reason', 'referral_note', 'urgency', 'urgency_label', 'referral_date', 'referral_time', 'referring_name', 'nurse_contact', 'contact_number', 'ambulance_contact_number', 'hospital_contact_name', 'hospital_contact_phone', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Emergency referral admin alert (SMS)
+                'event_key' => 'health.referral.emergency_admin',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'EMERGENCY - {patient_name}',
+                'body_template' => 'EMERGENCY: {patient_name} referred to {hospital_name}. Ref {referral_code}. Ambulance: {ambulance_contact_number}. Contact: {nurse_contact}.',
+                'variables' => ['referral_code', 'patient_name', 'student_name', 'patient_type', 'patient_type_label', 'referred_to_type', 'referred_to_type_label', 'referred_to_name', 'hospital_name', 'specialty', 'destination_address', 'referral_reason', 'referral_note', 'urgency', 'urgency_label', 'referral_date', 'referral_time', 'referring_name', 'nurse_contact', 'contact_number', 'ambulance_contact_number', 'hospital_contact_name', 'hospital_contact_phone', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Emergency referral admin alert (push)
+                'event_key' => 'health.referral.emergency_admin',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Emergency Referral Alert - {patient_name}',
+                'body_template' => '{message} Ref: {referral_code}. Hospital: {hospital_name}. Contact: {nurse_contact}.',
+                'variables' => ['referral_code', 'patient_name', 'student_name', 'patient_type', 'patient_type_label', 'referred_to_type', 'referred_to_type_label', 'referred_to_name', 'hospital_name', 'specialty', 'destination_address', 'referral_reason', 'referral_note', 'urgency', 'urgency_label', 'referral_date', 'referral_time', 'referring_name', 'nurse_contact', 'contact_number', 'ambulance_contact_number', 'hospital_contact_name', 'hospital_contact_phone', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Emergency referral admin alert (email)
+                'event_key' => 'health.referral.emergency_admin',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'EMERGENCY - Referral {referral_code}',
+                'body_template' => "{message}\nReferral: {referral_code}\nPatient: {patient_name} ({patient_type_label})\nHospital: {hospital_name}\nUrgency: {urgency_label}\nReason: {referral_reason}\nContact: {nurse_contact}\nAmbulance: {ambulance_contact_number}\nTime: {time}, {date}\nSchool: {school_name}",
+                'variables' => ['referral_code', 'patient_name', 'student_name', 'patient_type', 'patient_type_label', 'referred_to_type', 'referred_to_type_label', 'referred_to_name', 'hospital_name', 'specialty', 'destination_address', 'referral_reason', 'referral_note', 'urgency', 'urgency_label', 'referral_date', 'referral_time', 'referring_name', 'nurse_contact', 'contact_number', 'ambulance_contact_number', 'hospital_contact_name', 'hospital_contact_phone', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Referral follow-up reminder (SMS)
+                'event_key' => 'health.referral.followup_reminder',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Follow-up Reminder - {patient_name}',
+                'body_template' => 'Reminder: {patient_name} follow-up with {doctor_name} on {appointment_date} (Ref {referral_code}). {followup_instructions} Call {nurse_contact}.',
+                'variables' => ['referral_code', 'patient_name', 'student_name', 'patient_type', 'patient_type_label', 'referred_to_type', 'referred_to_type_label', 'referred_to_name', 'hospital_name', 'specialty', 'destination_address', 'referral_reason', 'referral_note', 'urgency', 'urgency_label', 'referral_date', 'referral_time', 'referring_name', 'nurse_contact', 'contact_number', 'ambulance_contact_number', 'hospital_contact_name', 'hospital_contact_phone', 'appointment_date', 'next_appointment_date', 'doctor_name', 'external_diagnosis', 'followup_instructions', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Referral follow-up reminder (push)
+                'event_key' => 'health.referral.followup_reminder',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Referral Follow-up Reminder',
+                'body_template' => '{message} Doctor: {doctor_name}. Date: {appointment_date}. Next: {next_appointment_date}.',
+                'variables' => ['referral_code', 'patient_name', 'student_name', 'patient_type', 'patient_type_label', 'referred_to_type', 'referred_to_type_label', 'referred_to_name', 'hospital_name', 'specialty', 'destination_address', 'referral_reason', 'referral_note', 'urgency', 'urgency_label', 'referral_date', 'referral_time', 'referring_name', 'nurse_contact', 'contact_number', 'ambulance_contact_number', 'hospital_contact_name', 'hospital_contact_phone', 'appointment_date', 'next_appointment_date', 'doctor_name', 'external_diagnosis', 'followup_instructions', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Visiting doctor schedule published (push)
+                'event_key' => 'health.doctor.schedule_published',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Doctor Visit - {doctor_name}',
+                'body_template' => '{doctor_name} ({doctor_specialty}) visiting on {visit_date}, {start_time} - {end_time} at {location}. Purpose: {purpose_label}. Max patients: {max_patients}.',
+                'variables' => ['doctor_name', 'doctor_specialty', 'specialty', 'visit_date', 'start_time', 'end_time', 'purpose', 'purpose_label', 'location', 'max_patients', 'duration_minutes', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Visiting doctor schedule published (SMS)
+                'event_key' => 'health.doctor.schedule_published',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Doctor Schedule - {doctor_name}',
+                'body_template' => 'Doctor visit: {doctor_name} ({doctor_specialty}) on {visit_date} {start_time}-{end_time} at {location}. Purpose: {purpose_label}. Max: {max_patients}.',
+                'variables' => ['doctor_name', 'doctor_specialty', 'specialty', 'visit_date', 'start_time', 'end_time', 'purpose', 'purpose_label', 'location', 'max_patients', 'duration_minutes', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Visiting doctor schedule published (email)
+                'event_key' => 'health.doctor.schedule_published',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Visiting Doctor Schedule - {doctor_name}',
+                'body_template' => "{message}\nDoctor: {doctor_name} ({doctor_specialty})\nDate: {visit_date}\nTime: {start_time} - {end_time}\nDuration: {duration_minutes} minutes\nLocation: {location}\nPurpose: {purpose_label}\nMax Patients: {max_patients}\nTime: {time}, {date}\nSchool: {school_name}",
+                'variables' => ['doctor_name', 'doctor_specialty', 'specialty', 'visit_date', 'start_time', 'end_time', 'purpose', 'purpose_label', 'location', 'max_patients', 'duration_minutes', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Medicine dispensed parent notice (SMS)
+                'event_key' => 'health.medicine.dispensed_parent',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Medicine Dispensed - {student_name}',
+                'body_template' => '{student_name} received {medicine_name} {medicine_strength} x {quantity} ({dosage_instructions}). Batch: {batch_number}. {message} Ref: {visit_code}.',
+                'variables' => ['student_name', 'patient_name', 'medicine_name', 'medicine_strength', 'dosage_instructions', 'quantity', 'batch_number', 'expiry_date', 'dispensed_by', 'prescribed_by', 'prescription_type', 'is_controlled', 'visit_code', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 1): Medicine dispensed parent notice (push)
+                'event_key' => 'health.medicine.dispensed_parent',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Medicine Dispensed - {student_name}',
+                'body_template' => '{message} Medicine: {medicine_name} {medicine_strength} x {quantity}. Dosage: {dosage_instructions}. Batch: {batch_number}.',
+                'variables' => ['student_name', 'patient_name', 'medicine_name', 'medicine_strength', 'dosage_instructions', 'quantity', 'batch_number', 'expiry_date', 'dispensed_by', 'prescribed_by', 'prescription_type', 'is_controlled', 'visit_code', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
         ];
 
         foreach ($templates as $template) {

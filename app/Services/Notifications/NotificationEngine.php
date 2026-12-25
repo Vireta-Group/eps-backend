@@ -153,6 +153,14 @@ class NotificationEngine
         ['event_key' => 'birthday.wishes', 'label' => 'Birthday Wishes', 'channels' => ['sms', 'push']],
         ['event_key' => 'general.notice', 'label' => 'General Notice', 'channels' => ['push', 'email']],
         ['event_key' => 'broadcast', 'label' => 'Manual Broadcast (Bulk)', 'channels' => ['sms', 'email', 'push', 'whatsapp']],
+        ['event_key' => 'health.rest.parent_notice', 'label' => 'Health - Rest Room Parent Notice', 'channels' => ['sms', 'push']],
+        ['event_key' => 'health.rest.teacher_notice', 'label' => 'Health - Rest Room Class Teacher Notice', 'channels' => ['push', 'email']],
+        ['event_key' => 'health.referral.created', 'label' => 'Health - Referral Created', 'channels' => ['sms', 'push']],
+        ['event_key' => 'health.referral.emergency_parent', 'label' => 'Health - Emergency Referral Parent Alert', 'channels' => ['sms', 'push', 'email']],
+        ['event_key' => 'health.referral.emergency_admin', 'label' => 'Health - Emergency Referral Admin Alert', 'channels' => ['sms', 'push', 'email']],
+        ['event_key' => 'health.referral.followup_reminder', 'label' => 'Health - Referral Follow-up Reminder', 'channels' => ['sms', 'push']],
+        ['event_key' => 'health.doctor.schedule_published', 'label' => 'Health - Visiting Doctor Schedule Published', 'channels' => ['push', 'sms', 'email']],
+        ['event_key' => 'health.medicine.dispensed_parent', 'label' => 'Health - Medicine Dispensed Parent Notice', 'channels' => ['sms', 'push']],
     ];
 
     public function __construct(private readonly NotificationDispatchService $dispatcher) {}

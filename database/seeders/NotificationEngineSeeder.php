@@ -1286,6 +1286,86 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 17 (Health Management 1): Rest room parent notice
+                'rule_name' => 'Health Rest Room Parent Notice',
+                'event_key' => 'health.rest.parent_notice',
+                'channels' => ['sms', 'push'],
+                'audience' => ['type' => 'parents'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 1): Rest room class teacher notice
+                'rule_name' => 'Health Rest Room Class Teacher Notice',
+                'event_key' => 'health.rest.teacher_notice',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['class_teacher', 'teacher', 'school_nurse', 'nurse', 'medical_officer', 'school_admin', 'principal', 'vice_principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 1): Referral created
+                'rule_name' => 'Health Referral Created',
+                'event_key' => 'health.referral.created',
+                'channels' => ['sms', 'push'],
+                'audience' => ['type' => 'parents'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 1): Emergency referral parent alert
+                'rule_name' => 'Health Emergency Referral Parent Alert',
+                'event_key' => 'health.referral.emergency_parent',
+                'channels' => ['sms', 'push', 'email'],
+                'audience' => ['type' => 'parents'],
+                'priority' => 'urgent',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 1): Emergency referral admin alert
+                'rule_name' => 'Health Emergency Referral Admin Alert',
+                'event_key' => 'health.referral.emergency_admin',
+                'channels' => ['sms', 'push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['principal', 'vice_principal', 'school_admin', 'admin', 'school_nurse', 'nurse', 'medical_officer', 'doctor', 'visiting_doctor', 'first_aid_officer']],
+                'priority' => 'urgent',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 1): Referral follow-up reminder
+                'rule_name' => 'Health Referral Follow-up Reminder',
+                'event_key' => 'health.referral.followup_reminder',
+                'channels' => ['sms', 'push'],
+                'audience' => ['type' => 'parents'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 1): Visiting doctor schedule published
+                'rule_name' => 'Health Visiting Doctor Schedule Published',
+                'event_key' => 'health.doctor.schedule_published',
+                'channels' => ['push', 'sms', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_nurse', 'nurse', 'medical_officer', 'doctor', 'visiting_doctor', 'first_aid_officer', 'teacher', 'class_teacher', 'principal', 'vice_principal', 'school_admin']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 1): Medicine dispensed parent notice
+                'rule_name' => 'Health Medicine Dispensed Parent Notice',
+                'event_key' => 'health.medicine.dispensed_parent',
+                'channels' => ['sms', 'push'],
+                'audience' => ['type' => 'parents'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {
