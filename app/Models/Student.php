@@ -113,6 +113,46 @@ class Student extends Model
         return $this->hasMany(StudentGuardian::class);
     }
 
+    public function healthProfile(): HasOne
+    {
+        return $this->hasOne(StudentHealthProfile::class);
+    }
+
+    public function conditionShares(): HasMany
+    {
+        return $this->hasMany(HealthConditionShare::class);
+    }
+
+    public function allergies(): HasMany
+    {
+        return $this->hasMany(Allergy::class);
+    }
+
+    public function medicalConditions(): HasMany
+    {
+        return $this->hasMany(MedicalCondition::class);
+    }
+
+    public function vaccinationRecords(): HasMany
+    {
+        return $this->hasMany(VaccinationRecord::class);
+    }
+
+    public function healthCheckups(): HasMany
+    {
+        return $this->hasMany(HealthCheckup::class);
+    }
+
+    public function healthRecords(): HasMany
+    {
+        return $this->hasMany(StudentHealthRecord::class);
+    }
+
+    public function emergencyContacts(): HasMany
+    {
+        return $this->hasMany(EmergencyContact::class);
+    }
+
     public function documents(): HasMany
     {
         return $this->hasMany(StudentDocument::class);

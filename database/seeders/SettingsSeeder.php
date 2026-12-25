@@ -2357,6 +2357,105 @@ class SettingsSeeder extends Seeder
                 'body_template' => '{message} Medicine: {medicine_name} {medicine_strength} x {quantity}. Dosage: {dosage_instructions}. Batch: {batch_number}.',
                 'variables' => ['student_name', 'patient_name', 'medicine_name', 'medicine_strength', 'dosage_instructions', 'quantity', 'batch_number', 'expiry_date', 'dispensed_by', 'prescribed_by', 'prescription_type', 'is_controlled', 'visit_code', 'message', 'school_name', 'time', 'date', 'subject'],
             ],
+            [
+                // Doc 17 (Health Management 2): Vaccination due reminder (SMS)
+                'event_key' => 'health.vaccination.due_reminder',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Vaccination Due - {student_name}',
+                'body_template' => 'Reminder: {student_name} ({student_code}) vaccination {vaccine_name} dose {dose_number} is due on {due_date}. {message} School: {school_name}.',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'guardian_name', 'vaccine_name', 'dose_number', 'due_date', 'missed_days', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 2): Vaccination due reminder (push)
+                'event_key' => 'health.vaccination.due_reminder',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Vaccination Due - {student_name}',
+                'body_template' => '{message} Vaccine: {vaccine_name} (dose {dose_number}), due date: {due_date}.',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'guardian_name', 'vaccine_name', 'dose_number', 'due_date', 'missed_days', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 2): Vaccination missed alert (SMS)
+                'event_key' => 'health.vaccination.missed_alert',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Vaccination Overdue - {student_name}',
+                'body_template' => 'Alert: {student_name} ({student_code}) vaccination {vaccine_name} dose {dose_number} is overdue since {due_date}. {message} School: {school_name}.',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'guardian_name', 'vaccine_name', 'dose_number', 'due_date', 'missed_days', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 2): Vaccination missed alert (push)
+                'event_key' => 'health.vaccination.missed_alert',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Vaccination Overdue - {student_name}',
+                'body_template' => '{message} Vaccine: {vaccine_name} (dose {dose_number}), due date: {due_date}.',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'guardian_name', 'vaccine_name', 'dose_number', 'due_date', 'missed_days', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 2): Abnormal growth alert (SMS)
+                'event_key' => 'health.growth.abnormal_alert',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Growth Alert - {student_name}',
+                'body_template' => 'Growth alert for {student_name} ({student_code}): {alert_types} (severity: {severity_label}). {message} School: {school_name}.',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'guardian_name', 'alert_count', 'alert_types', 'severity', 'severity_label', 'latest_bmi', 'latest_weight', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 2): Abnormal growth alert (push)
+                'event_key' => 'health.growth.abnormal_alert',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Growth Alert - {student_name}',
+                'body_template' => '{message} Alerts: {alert_types}. Severity: {severity_label}.',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'guardian_name', 'alert_count', 'alert_types', 'severity', 'severity_label', 'latest_bmi', 'latest_weight', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 2): Growth report (SMS)
+                'event_key' => 'health.growth.report',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Growth Report - {student_name}',
+                'body_template' => 'Growth report for {student_name} ({student_code}) {period_from} to {period_to}: Height {height_cm} cm, Weight {weight_kg} kg, BMI {bmi} ({bmi_status}). {message} School: {school_name}.',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'guardian_name', 'period_from', 'period_to', 'height_cm', 'weight_kg', 'bmi', 'bmi_status', 'percentile_height', 'percentile_weight', 'percentile_bmi', 'growth_summary', 'recommendations', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 2): Growth report (push)
+                'event_key' => 'health.growth.report',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Growth Report - {student_name}',
+                'body_template' => '{message} Height: {height_cm} cm, Weight: {weight_kg} kg, BMI: {bmi} ({bmi_status}).',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'guardian_name', 'period_from', 'period_to', 'height_cm', 'weight_kg', 'bmi', 'bmi_status', 'percentile_height', 'percentile_weight', 'percentile_bmi', 'growth_summary', 'recommendations', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 2): Growth report (email)
+                'event_key' => 'health.growth.report',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Growth Report - {student_name} ({period_from} - {period_to})',
+                'body_template' => "{message}\nStudent: {student_name} ({student_code})\nClass: {class} {section}\nPeriod: {period_from} - {period_to}\nHeight: {height_cm} cm (percentile {percentile_height})\nWeight: {weight_kg} kg (percentile {percentile_weight})\nBMI: {bmi} ({bmi_status}, percentile {percentile_bmi})\nSummary: {growth_summary}\nRecommendations: {recommendations}\nSchool: {school_name}",
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'guardian_name', 'period_from', 'period_to', 'height_cm', 'weight_kg', 'bmi', 'bmi_status', 'percentile_height', 'percentile_weight', 'percentile_bmi', 'growth_summary', 'recommendations', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 2): Health checkup parent notice (SMS)
+                'event_key' => 'health.checkup.parent_notice',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Health Checkup - {student_name}',
+                'body_template' => 'Health checkup for {student_name} ({student_code}) on {checkup_date}: {checkup_type}. Findings: {findings_level}. Referral: {referral_required}. {message} School: {school_name}.',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'guardian_name', 'checkup_type', 'checkup_date', 'findings_level', 'findings', 'recommendations', 'referral_required', 'follow_up_date', 'examiner_name', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
+            [
+                // Doc 17 (Health Management 2): Health checkup parent notice (push)
+                'event_key' => 'health.checkup.parent_notice',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Health Checkup - {student_name}',
+                'body_template' => '{message} Type: {checkup_type}, Date: {checkup_date}, Findings: {findings_level}.',
+                'variables' => ['student_name', 'student_code', 'class', 'section', 'roll', 'guardian_name', 'checkup_type', 'checkup_date', 'findings_level', 'findings', 'recommendations', 'referral_required', 'follow_up_date', 'examiner_name', 'message', 'school_name', 'time', 'date', 'subject'],
+            ],
         ];
 
         foreach ($templates as $template) {

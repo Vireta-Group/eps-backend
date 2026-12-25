@@ -1366,6 +1366,56 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 17 (Health Management 2): Vaccination due reminder
+                'rule_name' => 'Health Vaccination Due Reminder',
+                'event_key' => 'health.vaccination.due_reminder',
+                'channels' => ['sms', 'push'],
+                'audience' => ['type' => 'parents'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 2): Vaccination missed alert
+                'rule_name' => 'Health Vaccination Missed Alert',
+                'event_key' => 'health.vaccination.missed_alert',
+                'channels' => ['sms', 'push'],
+                'audience' => ['type' => 'parents'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 2): Abnormal growth alert
+                'rule_name' => 'Health Abnormal Growth Alert',
+                'event_key' => 'health.growth.abnormal_alert',
+                'channels' => ['sms', 'push'],
+                'audience' => ['type' => 'parents'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 2): Growth report
+                'rule_name' => 'Health Growth Report',
+                'event_key' => 'health.growth.report',
+                'channels' => ['sms', 'push', 'email'],
+                'audience' => ['type' => 'parents'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 2): Health checkup parent notice
+                'rule_name' => 'Health Checkup Parent Notice',
+                'event_key' => 'health.checkup.parent_notice',
+                'channels' => ['sms', 'push'],
+                'audience' => ['type' => 'parents'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {

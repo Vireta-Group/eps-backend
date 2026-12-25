@@ -21,6 +21,8 @@ class StudentHealthRecord extends Model
         'bmi_status',
         'notes',
         'recorded_by',
+        'measured_by_name',
+        'measurement_frequency',
         'is_demo',
         'created_by',
     ];

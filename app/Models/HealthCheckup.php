@@ -21,6 +21,19 @@ class HealthCheckup extends Model
         'recommendations',
         'follow_up_date',
         'report_url',
+        'schedule_id',
+        'status',
+        'findings_level',
+        'referral_required',
+        'parent_notified',
+        'parent_notified_at',
+        'notification_result',
+        'status_reason',
+        'consent_required',
+        'consent_given',
+        'consent_by',
+        'consent_at',
+        'examiner_id',
         'is_demo',
         'created_by',
     ];
@@ -36,6 +49,13 @@ class HealthCheckup extends Model
             'checkup_date' => 'date:Y-m-d',
             'follow_up_date' => 'date:Y-m-d',
             'is_demo' => 'boolean',
+            'referral_required' => 'boolean',
+            'parent_notified' => 'boolean',
+            'parent_notified_at' => 'datetime',
+            'notification_result' => 'array',
+            'consent_required' => 'boolean',
+            'consent_given' => 'boolean',
+            'consent_at' => 'datetime',
         ];
     }
 
@@ -47,5 +67,15 @@ class HealthCheckup extends Model
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
+    }
+
+    public function schedule(): BelongsTo
+    {
+        return $this->belongsTo(HealthCheckupSchedule::class, 'schedule_id');
+    }
+
+    public function examiner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'examiner_id');
     }
 }

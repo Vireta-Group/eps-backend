@@ -138,6 +138,13 @@ use App\Http\Controllers\Api\HealthRestRoomController;
 use App\Http\Controllers\Api\HealthReferralController;
 use App\Http\Controllers\Api\HealthDoctorController;
 use App\Http\Controllers\Api\HealthMedicineController;
+use App\Http\Controllers\Api\StudentHealthProfileController;
+use App\Http\Controllers\Api\HealthVaccinationController;
+use App\Http\Controllers\Api\HealthAllergyController;
+use App\Http\Controllers\Api\HealthConditionController;
+use App\Http\Controllers\Api\HealthCheckupController;
+use App\Http\Controllers\Api\HealthGrowthController;
+use App\Http\Controllers\Api\PublicHealthEmergencyController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
 use App\Http\Controllers\Api\NotificationSettingsController;
@@ -2375,6 +2382,106 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('controlled-logs', [HealthMedicineController::class, 'controlledLogsIndex']);
     });
 
+    // Module 17: Health Management (Phase 2: Student Health Profile)
+    Route::prefix('health/profile')->group(function () {
+        // Health profile & emergency QR
+        Route::get('meta', [StudentHealthProfileController::class, 'meta']);
+        Route::get('students', [StudentHealthProfileController::class, 'studentsIndex']);
+        Route::get('students/{student}', [StudentHealthProfileController::class, 'studentShow']);
+        Route::post('students/{student}/profile', [StudentHealthProfileController::class, 'studentUpsert']);
+        Route::post('students/{student}/qr', [StudentHealthProfileController::class, 'qrGenerate']);
+        Route::get('students/{student}/card', [StudentHealthProfileController::class, 'cardPrint']);
+
+        // Vaccination records, reminders, reports & campaigns
+        Route::prefix('vaccinations')->group(function () {
+            Route::get('meta', [HealthVaccinationController::class, 'meta']);
+            Route::get('schedule', [HealthVaccinationController::class, 'schedule']);
+            Route::get('students/{student}', [HealthVaccinationController::class, 'studentIndex']);
+            Route::get('students/{student}/status', [HealthVaccinationController::class, 'studentStatus']);
+            Route::post('students/{student}/remind', [HealthVaccinationController::class, 'remindStudent']);
+            Route::post('records', [HealthVaccinationController::class, 'store']);
+            Route::get('records/{record}', [HealthVaccinationController::class, 'show'])->whereUuid('record');
+            Route::post('records/{record}/update', [HealthVaccinationController::class, 'update'])->whereUuid('record');
+            Route::post('records/{record}/delete', [HealthVaccinationController::class, 'destroy'])->whereUuid('record');
+            Route::post('records/{record}/verify', [HealthVaccinationController::class, 'verify'])->whereUuid('record');
+            Route::post('records/{record}/remind', [HealthVaccinationController::class, 'remindRecord'])->whereUuid('record');
+            Route::get('reports/coverage', [HealthVaccinationController::class, 'coverageReport']);
+            Route::get('reports/pending', [HealthVaccinationController::class, 'pendingReport']);
+            Route::get('reports/overdue', [HealthVaccinationController::class, 'overdueReport']);
+            Route::get('reports/by-class', [HealthVaccinationController::class, 'byClassReport']);
+            Route::get('reports/export', [HealthVaccinationController::class, 'exportReport']);
+            Route::get('campaigns', [HealthVaccinationController::class, 'campaignsIndex']);
+            Route::post('campaigns', [HealthVaccinationController::class, 'campaignStore']);
+            Route::get('campaigns/{campaign}', [HealthVaccinationController::class, 'campaignShow'])->whereUuid('campaign');
+            Route::post('campaigns/{campaign}/update', [HealthVaccinationController::class, 'campaignUpdate'])->whereUuid('campaign');
+            Route::post('campaigns/{campaign}/delete', [HealthVaccinationController::class, 'campaignDestroy'])->whereUuid('campaign');
+            Route::get('campaigns/{campaign}/coverage', [HealthVaccinationController::class, 'campaignCoverage'])->whereUuid('campaign');
+        });
+
+        // Allergy management
+        Route::prefix('allergies')->group(function () {
+            Route::get('meta', [HealthAllergyController::class, 'meta']);
+            Route::get('critical', [HealthAllergyController::class, 'criticalList']);
+            Route::get('students/{student}', [HealthAllergyController::class, 'studentIndex']);
+            Route::post('students/{student}', [HealthAllergyController::class, 'store']);
+            Route::get('{allergy}', [HealthAllergyController::class, 'show'])->whereUuid('allergy');
+            Route::post('{allergy}/update', [HealthAllergyController::class, 'update'])->whereUuid('allergy');
+            Route::post('{allergy}/delete', [HealthAllergyController::class, 'destroy'])->whereUuid('allergy');
+        });
+
+        // Medical conditions & sharing
+        Route::prefix('conditions')->group(function () {
+            Route::get('meta', [HealthConditionController::class, 'meta']);
+            Route::get('shared-with-me', [HealthConditionController::class, 'sharedWithMe']);
+            Route::get('students/{student}', [HealthConditionController::class, 'studentIndex']);
+            Route::post('students/{student}', [HealthConditionController::class, 'store']);
+            Route::post('shares/{share}/revoke', [HealthConditionController::class, 'shareRevoke'])->whereUuid('share');
+            Route::get('{condition}', [HealthConditionController::class, 'show'])->whereUuid('condition');
+            Route::post('{condition}/update', [HealthConditionController::class, 'update'])->whereUuid('condition');
+            Route::post('{condition}/delete', [HealthConditionController::class, 'destroy'])->whereUuid('condition');
+            Route::post('{condition}/share', [HealthConditionController::class, 'share'])->whereUuid('condition');
+            Route::get('{condition}/shares', [HealthConditionController::class, 'shares'])->whereUuid('condition');
+        });
+
+        // Health checkups
+        Route::prefix('checkups')->group(function () {
+            Route::get('meta', [HealthCheckupController::class, 'meta']);
+            Route::get('summary', [HealthCheckupController::class, 'summary']);
+            Route::get('schedules', [HealthCheckupController::class, 'schedulesIndex']);
+            Route::post('schedules', [HealthCheckupController::class, 'scheduleStore']);
+            Route::get('schedules/{schedule}', [HealthCheckupController::class, 'scheduleShow'])->whereUuid('schedule');
+            Route::post('schedules/{schedule}/update', [HealthCheckupController::class, 'scheduleUpdate'])->whereUuid('schedule');
+            Route::post('schedules/{schedule}/delete', [HealthCheckupController::class, 'scheduleDestroy'])->whereUuid('schedule');
+            Route::post('schedules/{schedule}/generate', [HealthCheckupController::class, 'scheduleGenerate'])->whereUuid('schedule');
+            Route::get('records', [HealthCheckupController::class, 'checkupsIndex']);
+            Route::post('records', [HealthCheckupController::class, 'checkupStore']);
+            Route::get('records/{checkup}', [HealthCheckupController::class, 'checkupShow'])->whereUuid('checkup');
+            Route::post('records/{checkup}/update', [HealthCheckupController::class, 'checkupUpdate'])->whereUuid('checkup');
+            Route::post('records/{checkup}/delete', [HealthCheckupController::class, 'checkupDestroy'])->whereUuid('checkup');
+            Route::post('records/{checkup}/status', [HealthCheckupController::class, 'checkupStatus'])->whereUuid('checkup');
+            Route::post('records/{checkup}/notify-parent', [HealthCheckupController::class, 'notifyParent'])->whereUuid('checkup');
+        });
+
+        // Growth monitoring & analytics
+        Route::prefix('growth')->group(function () {
+            Route::get('meta', [HealthGrowthController::class, 'meta']);
+            Route::get('class-analytics', [HealthGrowthController::class, 'classAnalytics']);
+            Route::get('gender-analytics', [HealthGrowthController::class, 'genderAnalytics']);
+            Route::get('year-analytics', [HealthGrowthController::class, 'yearAnalytics']);
+            Route::get('national-analytics', [HealthGrowthController::class, 'nationalAnalytics']);
+            Route::get('alerts', [HealthGrowthController::class, 'alertsIndex']);
+            Route::post('alerts/{alert}/resolve', [HealthGrowthController::class, 'alertResolve'])->whereUuid('alert');
+            Route::get('students/{student}/measurements', [HealthGrowthController::class, 'measurementsIndex']);
+            Route::post('students/{student}/measurements', [HealthGrowthController::class, 'measurementStore']);
+            Route::get('students/{student}/growth-chart', [HealthGrowthController::class, 'growthChart']);
+            Route::post('students/{student}/send-report', [HealthGrowthController::class, 'sendReport']);
+            Route::post('measurements/bulk', [HealthGrowthController::class, 'measurementsBulkStore']);
+            Route::get('measurements/{measurement}', [HealthGrowthController::class, 'measurementShow'])->whereUuid('measurement');
+            Route::post('measurements/{measurement}/update', [HealthGrowthController::class, 'measurementUpdate'])->whereUuid('measurement');
+            Route::post('measurements/{measurement}/delete', [HealthGrowthController::class, 'measurementDestroy'])->whereUuid('measurement');
+        });
+    });
+
     // Module 15: Event Management (Phase 1: Event Planning)
     Route::prefix('events')->group(function () {
         // Static paths first
@@ -2770,6 +2877,9 @@ Route::prefix('public/library/{tenant}/opac')->group(function () {
 
 // Module 15: Public Event Volunteer Certificate Verification (no login required)
 Route::get('public/events/certificate/{code}', [PublicEventVolunteerController::class, 'verifyCertificate'])->where('code', '.*');
+
+// Module 17: Public Student Health Emergency Page (QR scan, no login required)
+Route::get('public/health/emergency/{token}', [PublicHealthEmergencyController::class, 'emergency']);
 
 // Module 15: Public Event Registration (School Website - no login required)
 Route::prefix('public/events/{tenant}')->group(function () {

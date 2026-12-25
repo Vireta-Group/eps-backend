@@ -161,6 +161,11 @@ class NotificationEngine
         ['event_key' => 'health.referral.followup_reminder', 'label' => 'Health - Referral Follow-up Reminder', 'channels' => ['sms', 'push']],
         ['event_key' => 'health.doctor.schedule_published', 'label' => 'Health - Visiting Doctor Schedule Published', 'channels' => ['push', 'sms', 'email']],
         ['event_key' => 'health.medicine.dispensed_parent', 'label' => 'Health - Medicine Dispensed Parent Notice', 'channels' => ['sms', 'push']],
+        ['event_key' => 'health.vaccination.due_reminder', 'label' => 'Health - Vaccination Due Reminder', 'channels' => ['sms', 'push']],
+        ['event_key' => 'health.vaccination.missed_alert', 'label' => 'Health - Vaccination Missed Alert', 'channels' => ['sms', 'push']],
+        ['event_key' => 'health.growth.abnormal_alert', 'label' => 'Health - Abnormal Growth Alert', 'channels' => ['sms', 'push']],
+        ['event_key' => 'health.growth.report', 'label' => 'Health - Growth Report', 'channels' => ['sms', 'push', 'email']],
+        ['event_key' => 'health.checkup.parent_notice', 'label' => 'Health - Checkup Parent Notice', 'channels' => ['sms', 'push']],
     ];
 
     public function __construct(private readonly NotificationDispatchService $dispatcher) {}
