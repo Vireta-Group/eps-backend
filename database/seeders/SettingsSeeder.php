@@ -2564,6 +2564,132 @@ class SettingsSeeder extends Seeder
                 'body_template' => '{message} Medicine: {medicine_name} ({medicine_code}), Last 7 days: {week_quantity} {unit}, Average Weekly: {average_weekly_quantity}, Threshold: {threshold_quantity}, Multiplier: {multiplier}x. School: {school_name}.',
                 'variables' => ['medicine_name', 'medicine_code', 'unit', 'week_quantity', 'average_weekly_quantity', 'threshold_quantity', 'multiplier', 'message', 'school_name', 'date', 'time', 'subject'],
             ],
+            [
+                // Doc 17 (Health Management 4): Campaign parent notice (sms)
+                'event_key' => 'health.campaign.parent_notice',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Health Campaign Notice - {campaign_name}',
+                'body_template' => '{message} {student_name} ({class} {section}), Campaign: {campaign_name} on {campaign_date} at {venue}. Consent: {consent_status_label}. School: {school_name}.',
+                'variables' => ['message', 'school_name', 'date', 'time', 'subject', 'campaign_name', 'campaign_code', 'campaign_type', 'campaign_type_label', 'campaign_date', 'campaign_time', 'venue', 'organizer_name', 'organizer_type_label', 'doctor_name', 'health_worker_name', 'service_organization', 'consent_required', 'student_name', 'student_code', 'participant_name', 'participant_code', 'class', 'section', 'roll', 'guardian_name', 'guardian_mobile', 'token_number', 'token_code', 'batch_group', 'scheduled_time', 'consent_status_label', 'participation_status_label'],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign parent notice (push)
+                'event_key' => 'health.campaign.parent_notice',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Health Campaign - {campaign_name}',
+                'body_template' => '{message} {student_name} ({class}), Campaign: {campaign_name} on {campaign_date} at {venue}. Consent: {consent_status_label}. School: {school_name}.',
+                'variables' => ['message', 'school_name', 'date', 'time', 'subject', 'campaign_name', 'campaign_code', 'campaign_type', 'campaign_type_label', 'campaign_date', 'campaign_time', 'venue', 'organizer_name', 'organizer_type_label', 'doctor_name', 'health_worker_name', 'service_organization', 'consent_required', 'student_name', 'student_code', 'participant_name', 'participant_code', 'class', 'section', 'roll', 'guardian_name', 'guardian_mobile', 'token_number', 'token_code', 'batch_group', 'scheduled_time', 'consent_status_label', 'participation_status_label'],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign student information (push)
+                'event_key' => 'health.campaign.student_info',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Health Campaign - {campaign_name}',
+                'body_template' => '{message} Campaign: {campaign_name} on {campaign_date} at {campaign_time}, Venue: {venue}, Token: {token_number}. School: {school_name}.',
+                'variables' => ['message', 'school_name', 'date', 'time', 'subject', 'campaign_name', 'campaign_code', 'campaign_type', 'campaign_type_label', 'campaign_date', 'campaign_time', 'venue', 'organizer_name', 'organizer_type_label', 'doctor_name', 'health_worker_name', 'service_organization', 'consent_required', 'student_name', 'student_code', 'participant_name', 'participant_code', 'class', 'section', 'roll', 'guardian_name', 'guardian_mobile', 'token_number', 'token_code', 'batch_group', 'scheduled_time', 'consent_status_label', 'participation_status_label'],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign staff assignment (push)
+                'event_key' => 'health.campaign.staff_assignment',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Campaign Staff Assignment - {campaign_name}',
+                'body_template' => '{message} Campaign: {campaign_name} on {campaign_date} at {campaign_time}, Venue: {venue}, Organizer: {organizer_name}. School: {school_name}.',
+                'variables' => ['message', 'school_name', 'date', 'time', 'subject', 'campaign_name', 'campaign_code', 'campaign_type', 'campaign_type_label', 'campaign_date', 'campaign_time', 'venue', 'organizer_name', 'organizer_type_label', 'doctor_name', 'health_worker_name', 'service_organization', 'consent_required', 'participants_count', 'required_equipment', 'required_medicines', 'submitted_by', 'action'],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign staff assignment (email)
+                'event_key' => 'health.campaign.staff_assignment',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Campaign Staff Assignment - {campaign_name}',
+                'body_template' => "{message}\nCampaign: {campaign_name} ({campaign_code})\nType: {campaign_type_label}\nDate: {campaign_date} {campaign_time}\nVenue: {venue}\nOrganizer: {organizer_name}\nDoctor: {doctor_name}\nHealth Worker: {health_worker_name}\nParticipants: {participants_count}\nSchool: {school_name}",
+                'variables' => ['message', 'school_name', 'date', 'time', 'subject', 'campaign_name', 'campaign_code', 'campaign_type', 'campaign_type_label', 'campaign_date', 'campaign_time', 'venue', 'organizer_name', 'organizer_type_label', 'doctor_name', 'health_worker_name', 'service_organization', 'consent_required', 'participants_count', 'required_equipment', 'required_medicines', 'submitted_by', 'action', 'participant_name', 'participant_code'],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign reminder (push)
+                'event_key' => 'health.campaign.reminder',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Campaign Reminder - {campaign_name}',
+                'body_template' => '{message} Campaign: {campaign_name} on {campaign_date} at {campaign_time}, Venue: {venue}. Student: {student_name}, Token: {token_number}. School: {school_name}.',
+                'variables' => ['message', 'school_name', 'date', 'time', 'subject', 'campaign_name', 'campaign_code', 'campaign_type', 'campaign_type_label', 'campaign_date', 'campaign_time', 'venue', 'organizer_name', 'organizer_type_label', 'doctor_name', 'health_worker_name', 'service_organization', 'consent_required', 'student_name', 'student_code', 'participant_name', 'participant_code', 'class', 'section', 'roll', 'guardian_name', 'guardian_mobile', 'token_number', 'token_code', 'batch_group', 'scheduled_time', 'consent_status_label', 'participation_status_label'],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign reminder (sms)
+                'event_key' => 'health.campaign.reminder',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Campaign Reminder - {campaign_name}',
+                'body_template' => '{message} {student_name}: {campaign_name} on {campaign_date} at {campaign_time}, Venue: {venue}, Token: {token_number}. School: {school_name}.',
+                'variables' => ['message', 'school_name', 'date', 'time', 'subject', 'campaign_name', 'campaign_code', 'campaign_type', 'campaign_type_label', 'campaign_date', 'campaign_time', 'venue', 'organizer_name', 'organizer_type_label', 'doctor_name', 'health_worker_name', 'service_organization', 'consent_required', 'student_name', 'student_code', 'participant_name', 'participant_code', 'class', 'section', 'roll', 'guardian_name', 'guardian_mobile', 'token_number', 'token_code', 'batch_group', 'scheduled_time', 'consent_status_label', 'participation_status_label'],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign consent reminder (sms)
+                'event_key' => 'health.campaign.consent_reminder',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Consent Reminder - {campaign_name}',
+                'body_template' => '{message} {student_name}: please submit consent for {campaign_name} on {campaign_date} at {venue}. Primary contact: {guardian_name}. School: {school_name}.',
+                'variables' => ['message', 'school_name', 'date', 'time', 'subject', 'campaign_name', 'campaign_code', 'campaign_type', 'campaign_type_label', 'campaign_date', 'campaign_time', 'venue', 'organizer_name', 'organizer_type_label', 'doctor_name', 'health_worker_name', 'service_organization', 'consent_required', 'student_name', 'student_code', 'participant_name', 'participant_code', 'class', 'section', 'roll', 'guardian_name', 'guardian_mobile', 'token_number', 'token_code', 'batch_group', 'scheduled_time', 'consent_status_label', 'participation_status_label'],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign abnormal result parent alert (push)
+                'event_key' => 'health.campaign.abnormal_result',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Campaign Health Result - {student_name}',
+                'body_template' => '{message} {student_name}: Service: {service_received}, Findings: {findings_status_label}, Details: {findings_details}, Action: {action_required_label}. School: {school_name}.',
+                'variables' => ['message', 'school_name', 'date', 'time', 'subject', 'campaign_name', 'campaign_code', 'campaign_type', 'campaign_type_label', 'campaign_date', 'campaign_time', 'venue', 'student_name', 'student_code', 'participant_name', 'participant_code', 'class', 'section', 'roll', 'guardian_name', 'guardian_mobile', 'service_type', 'service_received', 'findings_status_label', 'findings_details', 'action_required_label', 'result_summary', 'recorded_by_name', 'letter_number', 'letter_type_label', 'findings_summary', 'recommended_action', 'doctor_suggestion'],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign abnormal result parent alert (sms)
+                'event_key' => 'health.campaign.abnormal_result',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Campaign Health Result - {student_name}',
+                'body_template' => '{message} {student_name}: Service: {service_received}, Findings: {findings_status_label}, Action: {action_required_label}. School: {school_name}.',
+                'variables' => ['message', 'school_name', 'date', 'time', 'subject', 'campaign_name', 'campaign_code', 'campaign_type', 'campaign_type_label', 'campaign_date', 'campaign_time', 'venue', 'student_name', 'student_code', 'participant_name', 'participant_code', 'class', 'section', 'roll', 'guardian_name', 'guardian_mobile', 'service_type', 'service_received', 'findings_status_label', 'findings_details', 'action_required_label', 'result_summary', 'recorded_by_name', 'letter_number', 'letter_type_label', 'findings_summary', 'recommended_action', 'doctor_suggestion'],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign follow-up notice (push)
+                'event_key' => 'health.campaign.followup',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Campaign Follow-up - {student_name}',
+                'body_template' => '{message} {student_name}: Follow-up: {followup_type_label}, Priority: {priority_label}, Due: {due_date}, Details: {description}. School: {school_name}.',
+                'variables' => ['message', 'school_name', 'date', 'time', 'subject', 'campaign_name', 'campaign_code', 'campaign_type', 'campaign_type_label', 'campaign_date', 'campaign_time', 'venue', 'student_name', 'student_code', 'participant_name', 'participant_code', 'class', 'section', 'roll', 'guardian_name', 'guardian_mobile', 'followup_type_label', 'priority_label', 'due_date', 'description', 'outcome', 'notes', 'assigned_to_name'],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign follow-up notice (sms)
+                'event_key' => 'health.campaign.followup',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => 'Campaign Follow-up - {student_name}',
+                'body_template' => '{message} {student_name}: Follow-up: {followup_type_label}, Priority: {priority_label}, Due: {due_date}. School: {school_name}.',
+                'variables' => ['message', 'school_name', 'date', 'time', 'subject', 'campaign_name', 'campaign_code', 'campaign_type', 'campaign_type_label', 'campaign_date', 'campaign_time', 'venue', 'student_name', 'student_code', 'participant_name', 'participant_code', 'class', 'section', 'roll', 'guardian_name', 'guardian_mobile', 'followup_type_label', 'priority_label', 'due_date', 'description', 'outcome', 'notes', 'assigned_to_name'],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign approval notice (push)
+                'event_key' => 'health.campaign.approval',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Campaign {action} - {campaign_name}',
+                'body_template' => '{message} Campaign: {campaign_name} ({campaign_code}), Status: {status_label}, By: {submitted_by}. School: {school_name}.',
+                'variables' => ['message', 'school_name', 'date', 'time', 'subject', 'campaign_name', 'campaign_code', 'campaign_type', 'campaign_type_label', 'campaign_date', 'campaign_time', 'venue', 'organizer_name', 'organizer_type_label', 'doctor_name', 'health_worker_name', 'service_organization', 'status', 'status_label', 'action', 'submitted_by', 'rejection_reason', 'comments'],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign approval notice (email)
+                'event_key' => 'health.campaign.approval',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Campaign {action} - {campaign_name}',
+                'body_template' => "{message}\nCampaign: {campaign_name} ({campaign_code})\nType: {campaign_type_label}\nDate: {campaign_date}\nVenue: {venue}\nStatus: {status_label}\nAction By: {submitted_by}\nRejection Reason: {rejection_reason}\nComments: {comments}\nSchool: {school_name}",
+                'variables' => ['message', 'school_name', 'date', 'time', 'subject', 'campaign_name', 'campaign_code', 'campaign_type', 'campaign_type_label', 'campaign_date', 'campaign_time', 'venue', 'organizer_name', 'organizer_type_label', 'doctor_name', 'health_worker_name', 'service_organization', 'status', 'status_label', 'action', 'submitted_by', 'rejection_reason', 'comments'],
+            ],
         ];
 
         foreach ($templates as $template) {

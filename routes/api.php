@@ -147,6 +147,9 @@ use App\Http\Controllers\Api\HealthAllergyController;
 use App\Http\Controllers\Api\HealthConditionController;
 use App\Http\Controllers\Api\HealthCheckupController;
 use App\Http\Controllers\Api\HealthGrowthController;
+use App\Http\Controllers\Api\HealthCampaignController;
+use App\Http\Controllers\Api\HealthCampaignResultController;
+use App\Http\Controllers\Api\HealthAnalyticsController;
 use App\Http\Controllers\Api\PublicHealthEmergencyController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -2553,6 +2556,101 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('measurements/{measurement}/update', [HealthGrowthController::class, 'measurementUpdate'])->whereUuid('measurement');
             Route::post('measurements/{measurement}/delete', [HealthGrowthController::class, 'measurementDestroy'])->whereUuid('measurement');
         });
+    });
+
+    // Module 17: Health Management (Phase 4: Health Campaign Management)
+    Route::prefix('health/campaigns')->group(function () {
+        // Campaign static endpoints
+        Route::get('meta', [HealthCampaignController::class, 'meta']);
+        Route::get('dashboard', [HealthCampaignController::class, 'dashboard']);
+        Route::post('process-reminders', [HealthCampaignController::class, 'processReminders']);
+
+        // Result static endpoints
+        Route::post('auto-identify-followups', [HealthCampaignResultController::class, 'autoIdentifyFollowups']);
+        Route::get('results/{result}', [HealthCampaignResultController::class, 'resultsShow'])->whereUuid('result');
+        Route::post('results/{result}/update', [HealthCampaignResultController::class, 'resultsUpdate'])->whereUuid('result');
+        Route::post('results/{result}/delete', [HealthCampaignResultController::class, 'resultsDestroy'])->whereUuid('result');
+
+        // Follow-ups global endpoints
+        Route::get('followups', [HealthCampaignResultController::class, 'followupsIndex']);
+        Route::get('followups/dashboard', [HealthCampaignResultController::class, 'followupDashboard']);
+        Route::get('followups/{followup}', [HealthCampaignResultController::class, 'followupsShow'])->whereUuid('followup');
+        Route::post('followups/{followup}/update', [HealthCampaignResultController::class, 'followupsUpdate'])->whereUuid('followup');
+        Route::post('followups/{followup}/delete', [HealthCampaignResultController::class, 'followupsDestroy'])->whereUuid('followup');
+        Route::post('followups/{followup}/notify-parent', [HealthCampaignResultController::class, 'followupNotifyParent'])->whereUuid('followup');
+
+        // Certificates global endpoints
+        Route::get('certificates', [HealthCampaignResultController::class, 'certificatesIndex']);
+        Route::get('certificates/{certificate}', [HealthCampaignResultController::class, 'certificateShow'])->whereUuid('certificate');
+        Route::get('certificates/{certificate}/print', [HealthCampaignResultController::class, 'certificatePrint'])->whereUuid('certificate');
+        Route::get('certificates/{certificate}/download', [HealthCampaignResultController::class, 'certificateDownload'])->whereUuid('certificate');
+        Route::post('certificates/{certificate}/send-parent', [HealthCampaignResultController::class, 'certificateSendParent'])->whereUuid('certificate');
+
+        // Parent communications global endpoints
+        Route::get('parent-communications', [HealthCampaignResultController::class, 'parentCommunicationsIndex']);
+        Route::get('parent-communications/{communication}', [HealthCampaignResultController::class, 'parentCommunicationShow'])->whereUuid('communication');
+        Route::post('parent-communications/{communication}/notify', [HealthCampaignResultController::class, 'parentCommunicationNotify'])->whereUuid('communication');
+        Route::post('parent-communications/{communication}/respond', [HealthCampaignResultController::class, 'parentCommunicationRespond'])->whereUuid('communication');
+        Route::post('parent-communications/{communication}/schedule-meeting', [HealthCampaignResultController::class, 'parentCommunicationScheduleMeeting'])->whereUuid('communication');
+
+        // Campaign CRUD, approval workflow, checklist & announcements
+        Route::get('/', [HealthCampaignController::class, 'index']);
+        Route::post('/', [HealthCampaignController::class, 'store']);
+        Route::get('{campaign}', [HealthCampaignController::class, 'show'])->whereUuid('campaign');
+        Route::post('{campaign}/update', [HealthCampaignController::class, 'update'])->whereUuid('campaign');
+        Route::post('{campaign}/delete', [HealthCampaignController::class, 'destroy'])->whereUuid('campaign');
+        Route::post('{campaign}/submit', [HealthCampaignController::class, 'submit'])->whereUuid('campaign');
+        Route::post('{campaign}/approve', [HealthCampaignController::class, 'approve'])->whereUuid('campaign');
+        Route::post('{campaign}/reject', [HealthCampaignController::class, 'reject'])->whereUuid('campaign');
+        Route::get('{campaign}/approval-history', [HealthCampaignController::class, 'approvalHistory'])->whereUuid('campaign');
+        Route::get('{campaign}/checklist', [HealthCampaignController::class, 'checklist'])->whereUuid('campaign');
+        Route::post('{campaign}/checklist', [HealthCampaignController::class, 'checklistUpdate'])->whereUuid('campaign');
+        Route::post('{campaign}/announce', [HealthCampaignController::class, 'announce'])->whereUuid('campaign');
+        Route::post('{campaign}/consent-reminders', [HealthCampaignController::class, 'consentReminders'])->whereUuid('campaign');
+
+        // Participant list management
+        Route::get('{campaign}/participants', [HealthCampaignController::class, 'participantsIndex'])->whereUuid('campaign');
+        Route::post('{campaign}/participants', [HealthCampaignController::class, 'storeParticipant'])->whereUuid('campaign');
+        Route::post('{campaign}/participants/generate', [HealthCampaignController::class, 'generateParticipants'])->whereUuid('campaign');
+        Route::post('{campaign}/participants/schedule', [HealthCampaignController::class, 'scheduleParticipants'])->whereUuid('campaign');
+        Route::post('{campaign}/participants/assign-tokens', [HealthCampaignController::class, 'assignTokens'])->whereUuid('campaign');
+        Route::post('{campaign}/participants/{participant}/update', [HealthCampaignController::class, 'updateParticipant'])->whereUuid(['campaign', 'participant']);
+        Route::post('{campaign}/participants/{participant}/delete', [HealthCampaignController::class, 'destroyParticipant'])->whereUuid(['campaign', 'participant']);
+        Route::post('{campaign}/participants/{participant}/status', [HealthCampaignController::class, 'participantStatus'])->whereUuid(['campaign', 'participant']);
+        Route::post('{campaign}/participants/{participant}/consent', [HealthCampaignController::class, 'recordConsent'])->whereUuid(['campaign', 'participant']);
+
+        // Consent management
+        Route::get('{campaign}/consents', [HealthCampaignController::class, 'consentsIndex'])->whereUuid('campaign');
+        Route::post('{campaign}/consents/auto-exclude', [HealthCampaignController::class, 'autoExcludeNonConsented'])->whereUuid('campaign');
+
+        // Check-in & live tracking
+        Route::post('{campaign}/check-in', [HealthCampaignController::class, 'checkIn'])->whereUuid('campaign');
+        Route::get('{campaign}/live', [HealthCampaignController::class, 'live'])->whereUuid('campaign');
+
+        // Campaign-scoped results
+        Route::get('{campaign}/results', [HealthCampaignResultController::class, 'resultsIndex'])->whereUuid('campaign');
+        Route::post('{campaign}/results', [HealthCampaignResultController::class, 'resultsStore'])->whereUuid('campaign');
+        Route::get('{campaign}/results/template', [HealthCampaignResultController::class, 'resultTemplate'])->whereUuid('campaign');
+        Route::post('{campaign}/results/bulk-import', [HealthCampaignResultController::class, 'resultBulkImport'])->whereUuid('campaign');
+        Route::get('{campaign}/results/report', [HealthCampaignResultController::class, 'campaignReport'])->whereUuid('campaign');
+
+        // Campaign-scoped follow-ups, certificates & parent letters
+        Route::post('{campaign}/followups', [HealthCampaignResultController::class, 'followupsStore'])->whereUuid('campaign');
+        Route::post('{campaign}/certificates/generate', [HealthCampaignResultController::class, 'certificateGenerate'])->whereUuid('campaign');
+        Route::post('{campaign}/certificates/bulk-generate', [HealthCampaignResultController::class, 'certificatesBulkGenerate'])->whereUuid('campaign');
+        Route::post('{campaign}/parent-communications/generate', [HealthCampaignResultController::class, 'parentCommunicationGenerate'])->whereUuid('campaign');
+    });
+
+    // Module 17: Health Management (Phase 4: Health Analytics & Reporting)
+    Route::prefix('health/analytics')->group(function () {
+        Route::get('meta', [HealthAnalyticsController::class, 'meta']);
+        Route::get('dashboard', [HealthAnalyticsController::class, 'dashboard']);
+        Route::get('monthly-summary', [HealthAnalyticsController::class, 'monthlySummary']);
+        Route::get('morbidity-report', [HealthAnalyticsController::class, 'morbidityReport']);
+        Route::get('medicine-report', [HealthAnalyticsController::class, 'medicineReport']);
+        Route::get('campaign-report', [HealthAnalyticsController::class, 'campaignReport']);
+        Route::get('annual-report', [HealthAnalyticsController::class, 'annualReport']);
+        Route::get('annual-report/export', [HealthAnalyticsController::class, 'annualExport']);
     });
 
     // Module 15: Event Management (Phase 1: Event Planning)

@@ -1486,6 +1486,86 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 17 (Health Management 4): Campaign parent notice
+                'rule_name' => 'Health Campaign Parent Notice',
+                'event_key' => 'health.campaign.parent_notice',
+                'channels' => ['sms', 'push'],
+                'audience' => ['type' => 'parents'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign student info
+                'rule_name' => 'Health Campaign Student Information',
+                'event_key' => 'health.campaign.student_info',
+                'channels' => ['push'],
+                'audience' => ['type' => 'students'],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign staff assignment
+                'rule_name' => 'Health Campaign Staff Assignment',
+                'event_key' => 'health.campaign.staff_assignment',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'medical_officer', 'school_nurse', 'nurse', 'teacher', 'class_teacher']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign reminder
+                'rule_name' => 'Health Campaign Reminder',
+                'event_key' => 'health.campaign.reminder',
+                'channels' => ['push', 'sms'],
+                'audience' => ['type' => 'parents'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign consent reminder
+                'rule_name' => 'Health Campaign Consent Reminder',
+                'event_key' => 'health.campaign.consent_reminder',
+                'channels' => ['sms'],
+                'audience' => ['type' => 'parents'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign abnormal result parent alert
+                'rule_name' => 'Health Campaign Abnormal Result Alert',
+                'event_key' => 'health.campaign.abnormal_result',
+                'channels' => ['push', 'sms'],
+                'audience' => ['type' => 'parents'],
+                'priority' => 'urgent',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign follow-up notice
+                'rule_name' => 'Health Campaign Follow-up Notice',
+                'event_key' => 'health.campaign.followup',
+                'channels' => ['push', 'sms'],
+                'audience' => ['type' => 'parents'],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 17 (Health Management 4): Campaign approval notice
+                'rule_name' => 'Health Campaign Approval Notice',
+                'event_key' => 'health.campaign.approval',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {

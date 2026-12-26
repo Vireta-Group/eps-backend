@@ -173,6 +173,14 @@ class NotificationEngine
         ['event_key' => 'health.inventory.stock_entry_approval', 'label' => 'Health - Stock Entry Approval Required', 'channels' => ['push', 'email']],
         ['event_key' => 'health.inventory.purchase_request', 'label' => 'Health - Medicine Purchase Request', 'channels' => ['push', 'email']],
         ['event_key' => 'health.inventory.high_consumption', 'label' => 'Health - High Medicine Consumption Alert', 'channels' => ['push']],
+        ['event_key' => 'health.campaign.parent_notice', 'label' => 'Health - Campaign Parent Notice', 'channels' => ['sms', 'push']],
+        ['event_key' => 'health.campaign.student_info', 'label' => 'Health - Campaign Student Information', 'channels' => ['push']],
+        ['event_key' => 'health.campaign.staff_assignment', 'label' => 'Health - Campaign Staff Assignment', 'channels' => ['push', 'email']],
+        ['event_key' => 'health.campaign.reminder', 'label' => 'Health - Campaign Reminder', 'channels' => ['push', 'sms']],
+        ['event_key' => 'health.campaign.consent_reminder', 'label' => 'Health - Campaign Consent Reminder', 'channels' => ['sms']],
+        ['event_key' => 'health.campaign.abnormal_result', 'label' => 'Health - Campaign Abnormal Result Parent Alert', 'channels' => ['push', 'sms']],
+        ['event_key' => 'health.campaign.followup', 'label' => 'Health - Campaign Follow-up Notice', 'channels' => ['push', 'sms']],
+        ['event_key' => 'health.campaign.approval', 'label' => 'Health - Campaign Approval Notice', 'channels' => ['push', 'email']],
     ];
 
     public function __construct(private readonly NotificationDispatchService $dispatcher) {}
