@@ -150,6 +150,9 @@ use App\Http\Controllers\Api\HealthGrowthController;
 use App\Http\Controllers\Api\HealthCampaignController;
 use App\Http\Controllers\Api\HealthCampaignResultController;
 use App\Http\Controllers\Api\HealthAnalyticsController;
+use App\Http\Controllers\Api\CertificateTypeController;
+use App\Http\Controllers\Api\CertificateTemplateController;
+use App\Http\Controllers\Api\CertificateAssetController;
 use App\Http\Controllers\Api\PublicHealthEmergencyController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -2651,6 +2654,69 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('campaign-report', [HealthAnalyticsController::class, 'campaignReport']);
         Route::get('annual-report', [HealthAnalyticsController::class, 'annualReport']);
         Route::get('annual-report/export', [HealthAnalyticsController::class, 'annualExport']);
+    });
+
+    // Module 18: Certificate Management (Phase 1: Certificate Types & Template Management)
+    Route::prefix('certificate')->group(function () {
+        // Certificate Types & Custom Fields
+        Route::prefix('types')->group(function () {
+            Route::get('meta', [CertificateTypeController::class, 'meta']);
+            Route::get('/', [CertificateTypeController::class, 'index']);
+            Route::post('/', [CertificateTypeController::class, 'store']);
+            Route::get('{type}', [CertificateTypeController::class, 'show'])->whereUuid('type');
+            Route::post('{type}/update', [CertificateTypeController::class, 'update'])->whereUuid('type');
+            Route::post('{type}/delete', [CertificateTypeController::class, 'destroy'])->whereUuid('type');
+            Route::get('{type}/fields', [CertificateTypeController::class, 'fieldsIndex'])->whereUuid('type');
+            Route::post('{type}/fields', [CertificateTypeController::class, 'fieldStore'])->whereUuid('type');
+            Route::post('{type}/fields/{field}/update', [CertificateTypeController::class, 'fieldUpdate'])->whereUuid(['type', 'field']);
+            Route::post('{type}/fields/{field}/delete', [CertificateTypeController::class, 'fieldDestroy'])->whereUuid(['type', 'field']);
+        });
+
+        // Certificate Templates
+        Route::prefix('templates')->group(function () {
+            Route::get('meta', [CertificateTemplateController::class, 'meta']);
+            Route::get('/', [CertificateTemplateController::class, 'index']);
+            Route::post('/', [CertificateTemplateController::class, 'store']);
+            Route::get('{template}', [CertificateTemplateController::class, 'show'])->whereUuid('template');
+            Route::post('{template}/update', [CertificateTemplateController::class, 'update'])->whereUuid('template');
+            Route::post('{template}/delete', [CertificateTemplateController::class, 'destroy'])->whereUuid('template');
+            Route::post('{template}/publish', [CertificateTemplateController::class, 'publish'])->whereUuid('template');
+            Route::get('{template}/versions', [CertificateTemplateController::class, 'versions'])->whereUuid('template');
+            Route::get('{template}/versions/{version}', [CertificateTemplateController::class, 'versionShow'])->whereUuid('template')->whereNumber('version');
+            Route::get('{template}/compare', [CertificateTemplateController::class, 'compare'])->whereUuid('template');
+            Route::post('{template}/rollback', [CertificateTemplateController::class, 'rollback'])->whereUuid('template');
+            Route::get('{template}/preview', [CertificateTemplateController::class, 'preview'])->whereUuid('template');
+            Route::post('{template}/batch-preview', [CertificateTemplateController::class, 'batchPreview'])->whereUuid('template');
+            Route::post('{template}/test-generate', [CertificateTemplateController::class, 'testGenerate'])->whereUuid('template');
+        });
+
+        // Certificate Logo, Signature & Seal Library
+        Route::prefix('assets')->group(function () {
+            Route::get('meta', [CertificateAssetController::class, 'meta']);
+
+            Route::get('logos', [CertificateAssetController::class, 'logosIndex']);
+            Route::post('logos', [CertificateAssetController::class, 'logoStore']);
+            Route::get('logos/{logo}', [CertificateAssetController::class, 'logoShow'])->whereUuid('logo');
+            Route::post('logos/{logo}/update', [CertificateAssetController::class, 'logoUpdate'])->whereUuid('logo');
+            Route::post('logos/{logo}/delete', [CertificateAssetController::class, 'logoDestroy'])->whereUuid('logo');
+            Route::post('logos/{logo}/set-default', [CertificateAssetController::class, 'logoSetDefault'])->whereUuid('logo');
+
+            Route::get('signatures', [CertificateAssetController::class, 'signaturesIndex']);
+            Route::post('signatures', [CertificateAssetController::class, 'signatureStore']);
+            Route::get('signatures/{signature}', [CertificateAssetController::class, 'signatureShow'])->whereUuid('signature');
+            Route::post('signatures/{signature}/update', [CertificateAssetController::class, 'signatureUpdate'])->whereUuid('signature');
+            Route::post('signatures/{signature}/delete', [CertificateAssetController::class, 'signatureDestroy'])->whereUuid('signature');
+            Route::post('signatures/{signature}/set-default', [CertificateAssetController::class, 'signatureSetDefault'])->whereUuid('signature');
+            Route::get('signatures/{signature}/verify', [CertificateAssetController::class, 'signatureVerify'])->whereUuid('signature');
+
+            Route::get('seals', [CertificateAssetController::class, 'sealsIndex']);
+            Route::post('seals', [CertificateAssetController::class, 'sealStore']);
+            Route::get('seals/{seal}', [CertificateAssetController::class, 'sealShow'])->whereUuid('seal');
+            Route::post('seals/{seal}/update', [CertificateAssetController::class, 'sealUpdate'])->whereUuid('seal');
+            Route::post('seals/{seal}/delete', [CertificateAssetController::class, 'sealDestroy'])->whereUuid('seal');
+            Route::post('seals/{seal}/set-default', [CertificateAssetController::class, 'sealSetDefault'])->whereUuid('seal');
+            Route::get('seals/{seal}/verify', [CertificateAssetController::class, 'sealVerify'])->whereUuid('seal');
+        });
     });
 
     // Module 15: Event Management (Phase 1: Event Planning)
