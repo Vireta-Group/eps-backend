@@ -934,7 +934,7 @@ trait CertificateIssueHelpers
         ], $recipient, $fields);
     }
 
-    protected function certificateTamperHash(
+    protected function certificateTamperPayload(
         string $tenantId,
         string $certificateNumber,
         CertificateType $type,
@@ -942,8 +942,8 @@ trait CertificateIssueHelpers
         string $issueDate,
         string $verifyUrl,
         string $templateName = ''
-    ): string {
-        $payload = [
+    ): array {
+        return [
             'tenant_id' => $tenantId,
             'school_code' => $this->certificateTenantSchoolCode($tenantId),
             'certificate_number' => $certificateNumber,
@@ -954,8 +954,33 @@ trait CertificateIssueHelpers
             'verify_url' => $verifyUrl,
             'template' => $templateName,
         ];
+    }
 
+    protected function certificateTamperHashFromPayload(array $payload): string
+    {
         return hash('sha256', json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '');
+    }
+
+    protected function certificateTamperHash(
+        string $tenantId,
+        string $certificateNumber,
+        CertificateType $type,
+        array $recipient,
+        string $issueDate,
+        string $verifyUrl,
+        string $templateName = ''
+    ): string {
+        $payload = $this->certificateTamperPayload(
+            $tenantId,
+            $certificateNumber,
+            $type,
+            $recipient,
+            $issueDate,
+            $verifyUrl,
+            $templateName
+        );
+
+        return $this->certificateTamperHashFromPayload($payload);
     }
 
     // ===== Date formatting =====

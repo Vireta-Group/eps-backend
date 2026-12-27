@@ -18,6 +18,7 @@ class CertificateIssuance extends Model
         'scheduled' => 'Scheduled',
         'issued' => 'Issued',
         'rejected' => 'Rejected',
+        'revoked' => 'Revoked',
     ];
 
     public const SOURCES = [
@@ -69,6 +70,7 @@ class CertificateIssuance extends Model
         'language',
         'date_format',
         'issue_date',
+        'expiry_date',
         'issue_date_text',
         'is_backdated',
         'backdate_reason',
@@ -98,6 +100,7 @@ class CertificateIssuance extends Model
             'field_values' => 'array',
             'resolution_data' => 'array',
             'issue_date' => 'date:Y-m-d',
+            'expiry_date' => 'date:Y-m-d',
             'is_backdated' => 'boolean',
             'authority_snapshot' => 'array',
             'issued_at' => 'datetime',
@@ -179,5 +182,30 @@ class CertificateIssuance extends Model
     public function batchItem(): HasOne
     {
         return $this->hasOne(CertificateIssueBatchItem::class, 'certificate_issuance_id');
+    }
+
+    public function qrCode(): HasOne
+    {
+        return $this->hasOne(CertificateQrCode::class, 'certificate_issuance_id');
+    }
+
+    public function revocations(): HasMany
+    {
+        return $this->hasMany(CertificateRevocation::class, 'certificate_issuance_id')->orderByDesc('revoked_at');
+    }
+
+    public function verificationLogs(): HasMany
+    {
+        return $this->hasMany(CertificateVerificationLog::class, 'certificate_issuance_id')->orderByDesc('verified_at');
+    }
+
+    public function holderAlerts(): HasMany
+    {
+        return $this->hasMany(CertificateHolderAlert::class, 'certificate_issuance_id');
+    }
+
+    public function suspiciousReports(): HasMany
+    {
+        return $this->hasMany(CertificateSuspiciousReport::class, 'certificate_issuance_id');
     }
 }

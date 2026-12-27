@@ -155,6 +155,11 @@ use App\Http\Controllers\Api\CertificateTemplateController;
 use App\Http\Controllers\Api\CertificateAssetController;
 use App\Http\Controllers\Api\CertificateNumberController;
 use App\Http\Controllers\Api\CertificateIssueController;
+use App\Http\Controllers\Api\CertificateQrController;
+use App\Http\Controllers\Api\CertificateRevocationController;
+use App\Http\Controllers\Api\CertificateVerificationController;
+use App\Http\Controllers\Api\PublicCertificateVerificationController;
+use App\Http\Controllers\Api\ExternalCertificateVerificationController;
 use App\Http\Controllers\Api\CertificateBulkController;
 use App\Http\Controllers\Api\CertificateRequestController;
 use App\Http\Controllers\Api\PublicHealthEmergencyController;
@@ -2804,6 +2809,49 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('{certificateRequest}/issue', [CertificateRequestController::class, 'issue'])->whereUuid('certificateRequest');
             Route::post('{certificateRequest}/deliver', [CertificateRequestController::class, 'deliver'])->whereUuid('certificateRequest');
         });
+
+        // Phase 3: QR Code Generation & Download
+        Route::prefix('qr')->group(function () {
+            Route::get('meta', [CertificateQrController::class, 'meta']);
+            Route::get('issuances/{issuance}', [CertificateQrController::class, 'showForIssuance'])->whereUuid('issuance');
+            Route::post('issuances/{issuance}/generate', [CertificateQrController::class, 'generateForIssuance'])->whereUuid('issuance');
+            Route::get('issuances/{issuance}/download', [CertificateQrController::class, 'downloadForIssuance'])->whereUuid('issuance');
+        });
+
+        // Phase 3: Certificate Revocation & Reinstatement
+        Route::prefix('revocations')->group(function () {
+            Route::get('/', [CertificateRevocationController::class, 'index']);
+            Route::get('issuances/{issuance}/history', [CertificateRevocationController::class, 'issuanceHistory'])->whereUuid('issuance');
+            Route::post('issuances/{issuance}/revoke', [CertificateRevocationController::class, 'revoke'])->whereUuid('issuance');
+            Route::post('issuances/{issuance}/reinstate', [CertificateRevocationController::class, 'reinstate'])->whereUuid('issuance');
+            Route::get('{revocation}', [CertificateRevocationController::class, 'show'])->whereUuid('revocation');
+            Route::get('{revocation}/certificate', [CertificateRevocationController::class, 'certificate'])->whereUuid('revocation');
+            Route::get('{revocation}/print', [CertificateRevocationController::class, 'printRevocationCertificate'])->whereUuid('revocation');
+        });
+
+        // Phase 3: Digital Verification administration
+        Route::prefix('verification')->group(function () {
+            Route::get('meta', [CertificateVerificationController::class, 'meta']);
+            Route::get('settings', [CertificateVerificationController::class, 'settingsShow']);
+            Route::post('settings', [CertificateVerificationController::class, 'settingsUpdate']);
+            Route::get('logs', [CertificateVerificationController::class, 'logsIndex']);
+            Route::get('logs/verify', [CertificateVerificationController::class, 'logVerify']);
+            Route::get('logs/{log}', [CertificateVerificationController::class, 'logShow'])->whereUuid('log');
+            Route::get('fake-attempts', [CertificateVerificationController::class, 'fakeAttempts']);
+            Route::get('suspicious-reports', [CertificateVerificationController::class, 'suspiciousReports']);
+            Route::get('suspicious-reports/{report}', [CertificateVerificationController::class, 'suspiciousReportShow'])->whereUuid('report');
+            Route::post('suspicious-reports/{report}/investigate', [CertificateVerificationController::class, 'suspiciousReportInvestigate'])->whereUuid('report');
+            Route::post('suspicious-reports/{report}/resolve', [CertificateVerificationController::class, 'suspiciousReportResolve'])->whereUuid('report');
+            Route::get('analytics', [CertificateVerificationController::class, 'analytics']);
+            Route::get('api-usage', [CertificateVerificationController::class, 'apiUsage']);
+        });
+
+        // Phase 3: Certificate Holder dashboard & alerts
+        Route::prefix('holder')->group(function () {
+            Route::get('dashboard', [CertificateVerificationController::class, 'holderDashboard']);
+            Route::get('alerts', [CertificateVerificationController::class, 'holderAlerts']);
+            Route::post('alerts/{alert}/read', [CertificateVerificationController::class, 'holderAlertRead'])->whereUuid('alert');
+        });
     });
 
     // Module 15: Event Management (Phase 1: Event Planning)
@@ -3199,6 +3247,14 @@ Route::prefix('public/library/{tenant}/opac')->group(function () {
     Route::get('books/{book}/similar', [LibraryPublicOpacController::class, 'similarBooks'])->whereUuid('book');
 });
 
+// Module 18 Phase 3: Public Certificate Verification Portal (no login required)
+Route::prefix('v1/certificates/verify')->group(function () {
+    Route::post('/', [PublicCertificateVerificationController::class, 'verify']);
+    Route::post('report', [PublicCertificateVerificationController::class, 'report']);
+    Route::get('{number}/offline', [PublicCertificateVerificationController::class, 'offlineSnapshot'])->where('number', '.*');
+    Route::get('{number}', [PublicCertificateVerificationController::class, 'verifyNumber'])->where('number', '.*');
+});
+
 // Module 15: Public Event Volunteer Certificate Verification (no login required)
 Route::get('public/events/certificate/{code}', [PublicEventVolunteerController::class, 'verifyCertificate'])->where('code', '.*');
 
@@ -3233,6 +3289,9 @@ Route::prefix('public/events/{tenant}')->group(function () {
 // auth:sanctum এর বাইরে — third-party কাছে user token নেই
 Route::middleware(['auth.apikey', 'audit:settings'])->prefix('external')->group(function () {
     Route::get('/ping', [ApiKeyManagementController::class, 'ping']);
+    // Module 18 Phase 3: Third-party Certificate Verification API
+    Route::post('/certificates/verify', [ExternalCertificateVerificationController::class, 'verify']);
+    Route::get('/certificates/verify/{number}', [ExternalCertificateVerificationController::class, 'verifyNumber'])->where('number', '.*');
 });
 
 

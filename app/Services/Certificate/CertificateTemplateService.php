@@ -705,7 +705,9 @@ class CertificateTemplateService
             ? '<img src="'.e((string) $variables['authority_signature']).'" alt="Signature" style="max-height:48px;display:block;margin:0 auto 4px">'
             : '';
         $verifyUrl = (string) ($variables['verify_url'] ?? '');
-        $qr = $verifyUrl !== '' ? $this->pseudoQrSvg($verifyUrl, 86) : '';
+        $qrData = (string) ($variables['qr_data'] ?? '');
+        $qrValue = $qrData !== '' ? $qrData : $verifyUrl;
+        $qr = $qrValue !== '' ? $this->pseudoQrSvg($qrValue, 86) : '';
         $authorityName = e((string) ($variables['authority_name'] ?? 'Issuing Authority'));
         $authorityDesignation = e((string) ($variables['authority_designation'] ?? 'Principal'));
         $issueDate = e((string) ($variables['issue_date_text'] ?? ($variables['issue_date'] ?? '')));
@@ -838,7 +840,12 @@ class CertificateTemplateService
         }
 
         if ($type === 'qr_code') {
-            $value = $this->replaceVariables((string) ($element['value'] ?? '{{verify_url}}'), $variables);
+            $configuredValue = trim((string) ($element['value'] ?? ''));
+            if ($configuredValue === '' || $configuredValue === '{{verify_url}}') {
+                $value = (string) ($variables['qr_data'] ?? $this->replaceVariables('{{verify_url}}', $variables));
+            } else {
+                $value = $this->replaceVariables($configuredValue, $variables);
+            }
             $label = (string) ($element['label'] ?? '');
             $labelHtml = $label !== '' ? '<div style="font-size:8pt;text-align:center;margin-top:2px">'.e($this->replaceVariables($label, $variables)).'</div>' : '';
 
@@ -967,6 +974,11 @@ class CertificateTemplateService
             }
         }
         if ($sourceType === 'qr_code') {
+            $qrValue = (string) ($variables['qr_data'] ?? '');
+            if ($qrValue !== '') {
+                return $qrValue;
+            }
+
             return (string) ($element['image_url'] ?? $variables['verify_url'] ?? '');
         }
 

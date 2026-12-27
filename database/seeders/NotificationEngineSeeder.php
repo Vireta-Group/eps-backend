@@ -1646,6 +1646,46 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 18 Phase 3: Repeated fake verification attempts
+                'rule_name' => 'Certificate Repeated Fake Verification Attempt',
+                'event_key' => 'certificate.verification.fake_attempt',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'admin']],
+                'priority' => 'urgent',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 18 Phase 3: Suspicious certificate report submitted
+                'rule_name' => 'Certificate Suspicious Report',
+                'event_key' => 'certificate.verification.suspicious_report',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'admin']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 18 Phase 3: Certificate verified from a new location
+                'rule_name' => 'Certificate Verified From New Location',
+                'event_key' => 'certificate.verification.new_location',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['student', 'parent', 'staff', 'teacher', 'school_admin', 'principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 18 Phase 3: Certificate revoked
+                'rule_name' => 'Certificate Revoked',
+                'event_key' => 'certificate.revoked',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['student', 'parent', 'staff', 'teacher', 'school_admin', 'principal']],
+                'priority' => 'urgent',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {

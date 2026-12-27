@@ -189,6 +189,10 @@ class NotificationEngine
         ['event_key' => 'certificate.bulk.completed', 'label' => 'Certificate - Bulk Issue Completed', 'channels' => ['push', 'email']],
         ['event_key' => 'certificate.issued', 'label' => 'Certificate - Certificate Issued', 'channels' => ['push', 'email']],
         ['event_key' => 'certificate.distributed', 'label' => 'Certificate - Certificate Distributed', 'channels' => ['push', 'email']],
+        ['event_key' => 'certificate.verification.fake_attempt', 'label' => 'Certificate - Repeated Fake Verification Attempt', 'channels' => ['push', 'email']],
+        ['event_key' => 'certificate.verification.suspicious_report', 'label' => 'Certificate - Suspicious Certificate Report', 'channels' => ['push', 'email']],
+        ['event_key' => 'certificate.verification.new_location', 'label' => 'Certificate - Verified From New Location', 'channels' => ['push', 'email']],
+        ['event_key' => 'certificate.revoked', 'label' => 'Certificate - Certificate Revoked', 'channels' => ['push', 'email']],
     ];
 
     public function __construct(private readonly NotificationDispatchService $dispatcher) {}

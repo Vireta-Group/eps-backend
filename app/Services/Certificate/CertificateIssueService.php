@@ -28,7 +28,8 @@ class CertificateIssueService
         protected CertificateTypeService $types,
         protected CertificateNumberService $numbers,
         protected NotificationEngine $engine,
-        protected NotificationDispatchService $dispatcher
+        protected NotificationDispatchService $dispatcher,
+        protected CertificateQrService $qr
     ) {
     }
 
@@ -744,6 +745,19 @@ class CertificateIssueService
         $recipient = $this->recipientFromIssuance($issuance);
         $fieldValues = is_array($issuance->field_values) ? $issuance->field_values : [];
 
+        $tamperPayload = $this->certificateTamperPayload(
+            $issuance->tenant_id,
+            $number,
+            $type,
+            $recipient,
+            $issueDate->format('Y-m-d'),
+            $verifyUrl,
+            (string) ($template->name ?? '')
+        );
+        $tamperHash = $this->certificateTamperHashFromPayload($tamperPayload);
+        $validityDays = (int) ($type->validity_period_days ?? 0);
+        $expiryDate = $validityDays > 0 ? $issueDate->copy()->addDays($validityDays)->format('Y-m-d') : null;
+
         $variables = $this->certificateBuildVariables(
             $issuance->tenant_id,
             $type,
@@ -758,16 +772,18 @@ class CertificateIssueService
             $number,
             $verifyUrl
         );
+
+        // Phase 3: QR payload includes certificate number, type, hashed recipient name,
+        // issue/expiry date, issuing school, verification URL and tamper hash.
+        $issuance->certificate_number = $number;
+        $issuance->issue_date = $issueDate->format('Y-m-d');
+        $issuance->expiry_date = $expiryDate;
+        $issuance->verify_url = $verifyUrl;
+        $issuance->tamper_hash = $tamperHash;
+        $qrPayload = $this->qr->payloadStringForIssuance($issuance);
+        $variables['qr_data'] = $qrPayload;
         $html = $this->templates->renderTemplateHtml($template, $variables, $language);
-        $tamperHash = $this->certificateTamperHash(
-            $issuance->tenant_id,
-            $number,
-            $type,
-            $recipient,
-            $issueDate->format('Y-m-d'),
-            $verifyUrl,
-            (string) ($template->name ?? '')
-        );
+
         $issuedBy = $actor ? $this->certificateDisplayName($actor) : ($issuance->issued_by_name ?: 'System');
         $metadata = is_array($issuance->metadata) ? $issuance->metadata : [];
         $metadata['number_generation'] = [
@@ -778,11 +794,13 @@ class CertificateIssueService
             'scope_key' => $numberData['scope_key'] ?? null,
             'reset_occurred' => $numberData['reset_occurred'] ?? false,
         ];
+        $metadata['tamper_payload'] = $tamperPayload;
 
         $issuance->update([
             'certificate_number' => $number,
             'status' => 'issued',
             'issue_date' => $issueDate->format('Y-m-d'),
+            'expiry_date' => $expiryDate,
             'issue_date_text' => $issueDateText,
             'authority_snapshot' => $authority,
             'verify_url' => $verifyUrl,
@@ -803,11 +821,17 @@ class CertificateIssueService
             $actor,
             now()
         );
-        $this->syncCertificateBatchItem($issuance, 'issued');
-        $this->syncLinkedRequestFromIssuance($issuance, 'issued', $actor);
-        $this->notifyIssued($issuance, $type, $actor);
+        $freshIssuance = $issuance->fresh();
+        try {
+            $this->qr->generateForIssuance($freshIssuance, $actor);
+        } catch (\Throwable $e) {
+            // QR generation must not roll back an issued certificate.
+        }
+        $this->syncCertificateBatchItem($freshIssuance, 'issued');
+        $this->syncLinkedRequestFromIssuance($freshIssuance, 'issued', $actor);
+        $this->notifyIssued($freshIssuance, $type, $actor);
 
-        return $issuance->fresh();
+        return $freshIssuance;
     }
 
     // ===== Payloads =====
@@ -872,6 +896,7 @@ class CertificateIssueService
             'date_format' => $issuance->date_format,
             'date_format_label' => CertificateIssuance::DATE_FORMATS[$issuance->date_format] ?? $issuance->date_format,
             'issue_date' => $issuance->issue_date?->format('Y-m-d'),
+            'expiry_date' => $issuance->expiry_date?->format('Y-m-d'),
             'issue_date_text' => $issuance->issue_date_text,
             'is_backdated' => (bool) $issuance->is_backdated,
             'backdate_reason' => $issuance->backdate_reason,
@@ -998,6 +1023,7 @@ class CertificateIssueService
             'language' => $issuance->language,
             'date_format' => $issuance->date_format,
             'issue_date' => $issuance->issue_date?->format('Y-m-d'),
+            'expiry_date' => $issuance->expiry_date?->format('Y-m-d'),
             'issue_date_text' => $issuance->issue_date_text,
             'recipient_name' => $issuance->recipient_name,
             'recipient_type' => $issuance->recipient_type,

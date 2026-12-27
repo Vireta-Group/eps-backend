@@ -46,6 +46,12 @@ class SettingsSeeder extends Seeder
             'pending_approval_items', 'scheduled_items', 'failed_items', 'reason', 'rejection_reason',
             'approver_role', 'approver_roles', 'comments', 'distribution_type', 'delivered_count',
             'failed_count',
+            'expiry_date', 'verification_method', 'verification_result', 'verification_result_label',
+            'verification_url', 'verifier_ip', 'verifier_location', 'verifier_device', 'verifier_browser',
+            'attempt_count', 'report_reason', 'report_reason_label', 'report_description',
+            'reporter_name', 'reporter_email', 'reporter_phone', 'location', 'alert_title',
+            'alert_message', 'revocation_certificate_number', 'revocation_date',
+            'reinstatement_reason', 'revoked_by',
         ];
 
         $templates = [
@@ -2844,6 +2850,78 @@ class SettingsSeeder extends Seeder
                 'language' => 'bn',
                 'subject' => 'Certificate Distributed - {batch_number}',
                 'body_template' => "{message}\nBatch: {batch_number} - {batch_title}\nCertificate Type: {certificate_type}\nRecipient: {recipient_name}\nCertificate No: {certificate_number}\nDistribution: {distribution_type}\nDelivered: {delivered_count}\nFailed: {failed_count}\nDistributed By: {issued_by}\nSchool: {school_name}",
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 Phase 3: Repeated fake verification attempt (push)
+                'event_key' => 'certificate.verification.fake_attempt',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Fake Certificate Verification Attempt - {certificate_number}',
+                'body_template' => '{message} Certificate: {certificate_number}. Attempts: {attempt_count}. IP: {verifier_ip}. Location: {verifier_location}.',
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 Phase 3: Repeated fake verification attempt (email)
+                'event_key' => 'certificate.verification.fake_attempt',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Fake Certificate Verification Attempt - {certificate_number}',
+                'body_template' => "{message}\nCertificate No: {certificate_number}\nCertificate Type: {certificate_type}\nRecipient: {recipient_name}\nAttempts: {attempt_count}\nMethod: {verification_method}\nIP: {verifier_ip}\nLocation: {verifier_location}\nDevice: {verifier_device} / {verifier_browser}\nReason: {reason}\nSchool: {school_name}",
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 Phase 3: Suspicious certificate report (push)
+                'event_key' => 'certificate.verification.suspicious_report',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Suspicious Certificate Report - {certificate_number}',
+                'body_template' => '{message} Certificate: {certificate_number}. Reason: {report_reason_label}.',
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 Phase 3: Suspicious certificate report (email)
+                'event_key' => 'certificate.verification.suspicious_report',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Suspicious Certificate Report - {certificate_number}',
+                'body_template' => "{message}\nCertificate No: {certificate_number}\nCertificate Type: {certificate_type}\nRecipient: {recipient_name}\nReport Reason: {report_reason_label}\nDescription: {report_description}\nReporter: {reporter_name} ({reporter_email}, {reporter_phone})\nIP: {verifier_ip}\nLocation: {verifier_location}\nSchool: {school_name}",
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 Phase 3: New location verification alert (push)
+                'event_key' => 'certificate.verification.new_location',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{alert_title}',
+                'body_template' => '{alert_message}',
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 Phase 3: New location verification alert (email)
+                'event_key' => 'certificate.verification.new_location',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{alert_title}',
+                'body_template' => "{alert_message}\nCertificate No: {certificate_number}\nCertificate Type: {certificate_type}\nRecipient: {recipient_name}\nMethod: {verification_method}\nLocation: {location}\nDevice: {verifier_device} / {verifier_browser}\nTime: {date} {time}\nSchool: {school_name}",
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 Phase 3: Certificate revoked (push)
+                'event_key' => 'certificate.revoked',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Certificate Revoked - {certificate_number}',
+                'body_template' => '{message} Certificate: {certificate_number}. Revocation Record: {revocation_certificate_number}.',
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 Phase 3: Certificate revoked (email)
+                'event_key' => 'certificate.revoked',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Certificate Revoked - {certificate_number}',
+                'body_template' => "{message}\nCertificate No: {certificate_number}\nCertificate Type: {certificate_type}\nRecipient: {recipient_name}\nIssue Date: {issue_date}\nReason: {reason}\nRevocation Record: {revocation_certificate_number}\nRevocation Date: {revocation_date}\nRevoked By: {revoked_by}\nSchool: {school_name}",
                 'variables' => $certificateVariables,
             ],
         ];
