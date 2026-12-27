@@ -43,6 +43,17 @@ class AuditLog extends Model
         'is_demo',
     ];
 
+    protected static function booted(): void
+    {
+        static::updating(function (): void {
+            throw new \RuntimeException('Audit log entries are append-only and cannot be modified.');
+        });
+
+        static::deleting(function (): void {
+            throw new \RuntimeException('Audit log entries are append-only and cannot be deleted.');
+        });
+    }
+
     protected function casts(): array
     {
         return [

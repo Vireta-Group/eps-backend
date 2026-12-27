@@ -192,7 +192,7 @@ class CertificateTemplateController extends Controller
         }
 
         return $this->attempt(
-            fn () => $this->templates->deleteTemplate($request->user()->tenant_id, $template),
+            fn () => $this->templates->deleteTemplate($request->user()->tenant_id, $template, $request->user()),
             'Certificate template deleted.'
         );
     }

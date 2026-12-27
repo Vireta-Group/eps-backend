@@ -195,6 +195,26 @@ class CertificateRevocationService
         $this->notifyRevocation($issuance->fresh(), $revocation, $actor);
         $this->createHolderAlert($issuance->fresh(), 'revoked', 'Certificate Revoked', 'আপনার Certificate ('.$issuance->certificate_number.') Revocation করা হয়েছে। কারণ: '.$revocation->reason_category_label.'.');
 
+        $this->certificateLogAudit(
+            $tenantId,
+            $actor,
+            'certificate_revoked',
+            'certificate_revocation',
+            $revocation->id,
+            ['status' => 'issued'],
+            [
+                'certificate_issuance_id' => $issuance->id,
+                'certificate_number' => $issuance->certificate_number,
+                'revocation_certificate_number' => $revocation->revocation_certificate_number,
+                'reason_category' => $category,
+                'reason_category_label' => CertificateRevocation::REASON_CATEGORIES[$category] ?? $category,
+                'reason' => $reason !== '' ? $reason : (CertificateRevocation::REASON_CATEGORIES[$category] ?? 'Certificate revoked.'),
+                'effective_date' => $effectiveDate->format('Y-m-d'),
+                'revoked_by_name' => $actorName,
+                'status' => 'revoked',
+            ]
+        );
+
         return $this->revocationPayload($revocation, true) + ['issuance' => $this->issuanceStatusSummary($issuance->fresh())];
     }
 
@@ -247,6 +267,24 @@ class CertificateRevocationService
 
         $freshIssuance = $issuance->fresh();
         $this->createHolderAlert($freshIssuance, 'reinstated', 'Certificate Reinstated', 'আপনার Certificate ('.$freshIssuance->certificate_number.') পুনরায় সক্রিয় (Reinstate) করা হয়েছে।');
+
+        $this->certificateLogAudit(
+            $tenantId,
+            $actor,
+            'certificate_reinstated',
+            'certificate_revocation',
+            $revocation->id,
+            ['status' => 'revoked'],
+            [
+                'certificate_issuance_id' => $issuance->id,
+                'certificate_number' => $freshIssuance->certificate_number,
+                'revocation_certificate_number' => $revocation->revocation_certificate_number,
+                'reason' => $reason,
+                'reinstated_by_name' => $actorName,
+                'status' => 'issued',
+                'reinstated_at' => $reinstatedAt->toIso8601String(),
+            ]
+        );
 
         return $this->revocationPayload($revocation->fresh(), true) + [
             'issuance' => $this->issuanceStatusSummary($freshIssuance),

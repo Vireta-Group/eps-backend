@@ -12,6 +12,7 @@ use App\Models\CertificateTypeField;
 use App\Models\Student;
 use App\Models\Tenant;
 use App\Models\TenantBranding;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -21,6 +22,37 @@ trait CertificateHelpers
     protected function fail(string $field, string $message): never
     {
         throw ValidationException::withMessages([$field => $message]);
+    }
+
+    /**
+     * Append a certificate module audit entry. Never throws so existing flows are unaffected.
+     */
+    protected function certificateLogAudit(
+        string $tenantId,
+        ?User $actor,
+        string $action,
+        ?string $entityType = null,
+        ?string $entityId = null,
+        ?array $oldValues = null,
+        ?array $newValues = null,
+        bool $success = true,
+        ?string $errorMessage = null
+    ): void {
+        try {
+            app(\App\Services\Certificate\CertificateAuditService::class)->recordAction(
+                $tenantId,
+                $actor,
+                $action,
+                $entityType,
+                $entityId,
+                $oldValues,
+                $newValues,
+                $success,
+                $errorMessage
+            );
+        } catch (\Throwable) {
+            // Audit failures must never block certificate operations.
+        }
     }
 
     protected function findCertificateType(string $tenantId, string $id): CertificateType

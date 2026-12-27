@@ -340,6 +340,31 @@ class CertificateIssueService
             return $issuance->fresh();
         });
 
+        $auditAction = $issuance->status === 'pending_approval'
+            ? 'issue_requested'
+            : ($issuance->status === 'scheduled' ? 'issue_scheduled' : null);
+        if ($auditAction !== null) {
+            $this->certificateLogAudit(
+                $tenantId,
+                $actor,
+                $auditAction,
+                'certificate_issuance',
+                $issuance->id,
+                null,
+                [
+                    'certificate_number' => $issuance->certificate_number,
+                    'certificate_type_id' => $type->id,
+                    'certificate_type' => $type->name,
+                    'recipient_name' => $issuance->recipient_name,
+                    'recipient_type' => $issuance->recipient_type,
+                    'status' => $issuance->status,
+                    'issue_date' => $issuance->issue_date?->format('Y-m-d') ?? (string) $issuance->issue_date,
+                    'source' => $source,
+                    'reason' => $auditAction === 'issue_requested' ? 'Approval required before issuance.' : 'Scheduled for future issue date.',
+                ]
+            );
+        }
+
         return $issuance;
     }
 
@@ -609,6 +634,24 @@ class CertificateIssueService
             return $updated;
         });
 
+        $this->certificateLogAudit(
+            $tenantId,
+            $actor,
+            'issue_approved',
+            'certificate_issuance',
+            $result->id,
+            null,
+            [
+                'approval_id' => $approval->id,
+                'certificate_number' => $result->certificate_number,
+                'certificate_type_id' => $approval->issuance?->certificate_type_id,
+                'recipient_name' => $result->recipient_name,
+                'status' => $result->status,
+                'decision' => 'approved',
+                'reason' => $comments !== '' ? $comments : null,
+            ]
+        );
+
         return [
             'approval' => $this->approvalPayload($approval->fresh(['decider:id,name_en,name_bn,email', 'issuance.certificateType:id,name,code'])),
             'issuance' => $this->issuancePayload($result->fresh(['certificateType:id,name,code', 'template:id,name,version,canvas_size', 'approvals', 'signatures']), false),
@@ -656,6 +699,23 @@ class CertificateIssueService
 
             return $issuance->fresh();
         });
+
+        $this->certificateLogAudit(
+            $tenantId,
+            $actor,
+            'issue_rejected',
+            'certificate_issuance',
+            $result->id,
+            null,
+            [
+                'approval_id' => $approval->id,
+                'certificate_number' => $result->certificate_number,
+                'recipient_name' => $result->recipient_name,
+                'status' => $result->status,
+                'decision' => 'rejected',
+                'reason' => $reason,
+            ]
+        );
 
         return [
             'approval' => $this->approvalPayload($approval->fresh(['decider:id,name_en,name_bn,email', 'issuance.certificateType:id,name,code'])),
@@ -707,6 +767,22 @@ class CertificateIssueService
             ]);
             $this->syncCertificateBatchItem($issuance, 'scheduled');
             $this->syncLinkedRequestFromIssuance($issuance, 'scheduled', $actor);
+            $this->certificateLogAudit(
+                $issuance->tenant_id,
+                $actor,
+                'issue_scheduled',
+                'certificate_issuance',
+                $issuance->id,
+                null,
+                [
+                    'certificate_number' => $issuance->certificate_number,
+                    'certificate_type_id' => $issuance->certificate_type_id,
+                    'recipient_name' => $issuance->recipient_name,
+                    'status' => 'scheduled',
+                    'issue_date' => $issueDate->format('Y-m-d'),
+                    'reason' => 'Scheduled for future issue date.',
+                ]
+            );
 
             return $issuance->fresh();
         }
@@ -830,6 +906,42 @@ class CertificateIssueService
         $this->syncCertificateBatchItem($freshIssuance, 'issued');
         $this->syncLinkedRequestFromIssuance($freshIssuance, 'issued', $actor);
         $this->notifyIssued($freshIssuance, $type, $actor);
+
+        $this->certificateLogAudit(
+            $issuance->tenant_id,
+            $actor,
+            'issued',
+            'certificate_issuance',
+            $freshIssuance->id,
+            null,
+            [
+                'certificate_number' => $freshIssuance->certificate_number,
+                'certificate_type_id' => $type->id,
+                'certificate_type' => $type->name,
+                'recipient_type' => $freshIssuance->recipient_type,
+                'recipient_name' => $freshIssuance->recipient_name,
+                'issue_date' => $freshIssuance->issue_date?->format('Y-m-d') ?? (string) $freshIssuance->issue_date,
+                'expiry_date' => $freshIssuance->expiry_date?->format('Y-m-d') ?? ($freshIssuance->expiry_date ? (string) $freshIssuance->expiry_date : null),
+                'issued_by_name' => $freshIssuance->issued_by_name,
+                'status' => 'issued',
+                'verify_url' => $freshIssuance->verify_url,
+                'tamper_hash' => $freshIssuance->tamper_hash,
+                'source' => $freshIssuance->source,
+                'reason' => $issuance->is_backdated ? ($issuance->backdate_reason ?: 'Backdated issuance.') : null,
+            ]
+        );
+
+        if ($freshIssuance->tenant_id) {
+            try {
+                app(\App\Services\Certificate\CertificateBlockchainService::class)->autoAnchor(
+                    (string) $freshIssuance->tenant_id,
+                    $freshIssuance->id,
+                    $actor
+                );
+            } catch (\Throwable) {
+                // Optional blockchain auto-anchor must never break certificate issuance.
+            }
+        }
 
         return $freshIssuance;
     }

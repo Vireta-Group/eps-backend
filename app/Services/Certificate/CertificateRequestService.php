@@ -148,6 +148,23 @@ class CertificateRequestService
             return $request;
         });
 
+        $this->certificateLogAudit(
+            $tenantId,
+            $actor,
+            'request_submitted',
+            'certificate_request',
+            $request->id,
+            null,
+            [
+                'request_number' => $request->request_number,
+                'certificate_type_id' => $request->certificate_type_id,
+                'certificate_type' => $type->name,
+                'student_name' => $request->student_name,
+                'status' => 'submitted',
+                'reason' => $purpose,
+            ]
+        );
+
         return [
             'request' => $this->requestPayload($request->fresh(), true),
         ];
@@ -277,6 +294,21 @@ class CertificateRequestService
             'updated_by' => $viewer->id,
         ]);
         $request = $request->fresh();
+
+        $this->certificateLogAudit(
+            $tenantId,
+            $viewer,
+            'request_cancelled',
+            'certificate_request',
+            $request->id,
+            null,
+            [
+                'request_number' => $request->request_number,
+                'student_name' => $request->student_name,
+                'status' => 'cancelled',
+                'reason' => $reason !== '' ? $reason : 'Request cancelled.',
+            ]
+        );
 
         return [
             'request' => $this->requestPayload($request->fresh(), true),
@@ -491,6 +523,22 @@ class CertificateRequestService
             'Your certificate request '.$request->request_number.' is now under review.'
         );
 
+        $this->certificateLogAudit(
+            $tenantId,
+            $actor,
+            'request_reviewed',
+            'certificate_request',
+            $request->id,
+            null,
+            [
+                'request_number' => $request->request_number,
+                'certificate_type_id' => $request->certificate_type_id,
+                'student_name' => $request->student_name,
+                'status' => 'under_review',
+                'reason' => $notes !== '' ? $notes : 'Request moved under review.',
+            ]
+        );
+
         return [
             'request' => $this->requestPayload($request->fresh(), true),
         ];
@@ -531,6 +579,7 @@ class CertificateRequestService
             $notes = trim((string) $data['review_notes']);
             $updates['review_notes'] = $notes !== '' ? $notes : null;
         }
+        $previousStatus = $request->status;
         $request->update($updates);
         $request->loadMissing(['certificateType', 'requester']);
         $statusLabel = CertificateRequest::STATUSES[$target] ?? $target;
@@ -538,6 +587,23 @@ class CertificateRequestService
             $request,
             $target,
             'Your certificate request '.$request->request_number.' status changed to '.$statusLabel.'.'
+        );
+
+        $this->certificateLogAudit(
+            $tenantId,
+            $actor,
+            'request_status_updated',
+            'certificate_request',
+            $request->id,
+            ['status' => $previousStatus],
+            [
+                'request_number' => $request->request_number,
+                'certificate_type_id' => $request->certificate_type_id,
+                'student_name' => $request->student_name,
+                'status' => $target,
+                'status_label' => $statusLabel,
+                'reason' => trim((string) ($data['review_notes'] ?? $data['reason'] ?? 'Request status updated.')) ?: 'Request status updated.',
+            ]
         );
 
         return [
@@ -571,6 +637,22 @@ class CertificateRequestService
             [
                 'reason' => $reason,
                 'rejection_reason' => $reason,
+            ]
+        );
+
+        $this->certificateLogAudit(
+            $tenantId,
+            $actor,
+            'request_rejected',
+            'certificate_request',
+            $request->id,
+            null,
+            [
+                'request_number' => $request->request_number,
+                'certificate_type_id' => $request->certificate_type_id,
+                'student_name' => $request->student_name,
+                'status' => 'rejected',
+                'reason' => $reason,
             ]
         );
 
@@ -630,12 +712,29 @@ class CertificateRequestService
                 'is_urgent' => (bool) $request->is_urgent,
             ],
         ];
+        $previousRequestStatus = $request->status;
         $issuance = $this->issues->createIssuance($tenantId, $input, $actor, 'request', null, $request->id);
         $request->update([
             'certificate_issuance_id' => $issuance->id,
             'updated_by' => $actor->id,
         ]);
         $request = $request->fresh();
+        $this->certificateLogAudit(
+            $tenantId,
+            $actor,
+            'request_issued',
+            'certificate_request',
+            $request->id,
+            ['status' => $previousRequestStatus],
+            [
+                'request_number' => $request->request_number,
+                'certificate_issuance_id' => $issuance->id,
+                'certificate_number' => $issuance->certificate_number,
+                'certificate_issuance_status' => $issuance->status,
+                'status' => $request->status,
+                'reason' => $notes,
+            ]
+        );
 
         return [
             'request' => $this->requestPayload($request->fresh(), true),

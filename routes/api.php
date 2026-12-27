@@ -162,6 +162,14 @@ use App\Http\Controllers\Api\PublicCertificateVerificationController;
 use App\Http\Controllers\Api\ExternalCertificateVerificationController;
 use App\Http\Controllers\Api\CertificateBulkController;
 use App\Http\Controllers\Api\CertificateRequestController;
+use App\Http\Controllers\Api\CertificateAnalyticsController;
+use App\Http\Controllers\Api\CertificateReportController;
+use App\Http\Controllers\Api\CertificateAuditController;
+use App\Http\Controllers\Api\CertificatePortfolioController;
+use App\Http\Controllers\Api\PublicCertificatePortfolioController;
+use App\Http\Controllers\Api\CertificateBlockchainController;
+use App\Http\Controllers\Api\PublicCertificateBlockchainController;
+use App\Http\Controllers\Api\CertificateIntegrationController;
 use App\Http\Controllers\Api\PublicHealthEmergencyController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -2852,6 +2860,72 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('alerts', [CertificateVerificationController::class, 'holderAlerts']);
             Route::post('alerts/{alert}/read', [CertificateVerificationController::class, 'holderAlertRead'])->whereUuid('alert');
         });
+
+        // Phase 4: Certificate Analytics Dashboard
+        Route::get('analytics/dashboard', [CertificateAnalyticsController::class, 'dashboard']);
+
+        // Phase 4: Certificate Reports & Official Register
+        Route::prefix('reports')->group(function () {
+            Route::get('issue', [CertificateReportController::class, 'issue']);
+            Route::get('issue/export', [CertificateReportController::class, 'issueExport']);
+            Route::get('verification', [CertificateReportController::class, 'verification']);
+            Route::get('verification/export', [CertificateReportController::class, 'verificationExport']);
+            Route::get('register', [CertificateReportController::class, 'register']);
+            Route::get('register/export', [CertificateReportController::class, 'registerExport']);
+            Route::get('register/print', [CertificateReportController::class, 'registerPrint']);
+        });
+
+        // Phase 4: Certificate Audit Trail
+        Route::prefix('audit')->group(function () {
+            Route::get('meta', [CertificateAuditController::class, 'meta']);
+            Route::get('/', [CertificateAuditController::class, 'index']);
+            Route::get('report', [CertificateAuditController::class, 'report']);
+            Route::get('export', [CertificateAuditController::class, 'export']);
+            Route::get('verify', [CertificateAuditController::class, 'verify']);
+            Route::get('{audit}', [CertificateAuditController::class, 'show'])->whereUuid('audit');
+        });
+
+        // Phase 4: Digital Certificate Portfolio
+        Route::prefix('portfolio')->group(function () {
+            Route::get('meta', [CertificatePortfolioController::class, 'meta']);
+            Route::post('sync', [CertificatePortfolioController::class, 'syncAll']);
+            Route::get('portfolios', [CertificatePortfolioController::class, 'index']);
+            Route::post('portfolios', [CertificatePortfolioController::class, 'store']);
+            Route::get('portfolios/{portfolio}', [CertificatePortfolioController::class, 'show'])->whereUuid('portfolio');
+            Route::post('portfolios/{portfolio}/update', [CertificatePortfolioController::class, 'update'])->whereUuid('portfolio');
+            Route::post('portfolios/{portfolio}/sync', [CertificatePortfolioController::class, 'syncPortfolio'])->whereUuid('portfolio');
+            Route::post('portfolios/{portfolio}/public', [CertificatePortfolioController::class, 'setPublic'])->whereUuid('portfolio');
+            Route::post('portfolios/{portfolio}/private', [CertificatePortfolioController::class, 'privateUpdate'])->whereUuid('portfolio');
+            Route::post('portfolios/{portfolio}/private/disable', [CertificatePortfolioController::class, 'privateDisable'])->whereUuid('portfolio');
+            Route::get('portfolios/{portfolio}/export', [CertificatePortfolioController::class, 'exportPdf'])->whereUuid('portfolio');
+            Route::get('portfolios/{portfolio}/share-links', [CertificatePortfolioController::class, 'shareLinks'])->whereUuid('portfolio');
+        });
+
+        // Phase 4: Blockchain Certificate Verification (optional premium)
+        Route::prefix('blockchain')->group(function () {
+            Route::get('meta', [CertificateBlockchainController::class, 'meta']);
+            Route::get('settings', [CertificateBlockchainController::class, 'settingsShow']);
+            Route::post('settings', [CertificateBlockchainController::class, 'settingsUpdate']);
+            Route::get('records', [CertificateBlockchainController::class, 'records']);
+            Route::get('records/{record}', [CertificateBlockchainController::class, 'recordShow'])->whereUuid('record');
+            Route::get('records/{record}/verify', [CertificateBlockchainController::class, 'recordVerify'])->whereUuid('record');
+            Route::get('records/{record}/proof', [CertificateBlockchainController::class, 'recordProof'])->whereUuid('record');
+            Route::post('issuances/{issuance}/anchor', [CertificateBlockchainController::class, 'anchor'])->whereUuid('issuance');
+        });
+
+        // Phase 4: External System Integration
+        Route::prefix('integrations')->group(function () {
+            Route::get('meta', [CertificateIntegrationController::class, 'meta']);
+            Route::get('settings', [CertificateIntegrationController::class, 'settingsIndex']);
+            Route::get('settings/{type}', [CertificateIntegrationController::class, 'settingsShow']);
+            Route::post('settings/{type}', [CertificateIntegrationController::class, 'settingsUpdate']);
+            Route::get('submissions', [CertificateIntegrationController::class, 'submissionsIndex']);
+            Route::post('submissions', [CertificateIntegrationController::class, 'submit']);
+            Route::get('submissions/{submission}', [CertificateIntegrationController::class, 'submissionShow'])->whereUuid('submission');
+            Route::post('submissions/{submission}/retry', [CertificateIntegrationController::class, 'retry'])->whereUuid('submission');
+            Route::post('professional-body/verify', [CertificateIntegrationController::class, 'professionalBodyVerify']);
+            Route::post('hr-system/validate', [CertificateIntegrationController::class, 'validateHrCertificate']);
+        });
     });
 
     // Module 15: Event Management (Phase 1: Event Planning)
@@ -3253,6 +3327,18 @@ Route::prefix('v1/certificates/verify')->group(function () {
     Route::post('report', [PublicCertificateVerificationController::class, 'report']);
     Route::get('{number}/offline', [PublicCertificateVerificationController::class, 'offlineSnapshot'])->where('number', '.*');
     Route::get('{number}', [PublicCertificateVerificationController::class, 'verifyNumber'])->where('number', '.*');
+});
+
+// Module 18 Phase 4: Public Digital Certificate Portfolio (no login required)
+Route::prefix('v1/portfolio')->group(function () {
+    Route::get('private/{token}', [PublicCertificatePortfolioController::class, 'privateShow']);
+    Route::post('private/{token}/unlock', [PublicCertificatePortfolioController::class, 'unlock']);
+    Route::get('{identifier}', [PublicCertificatePortfolioController::class, 'show'])->where('identifier', '.*');
+});
+
+// Module 18 Phase 4: Public Blockchain Certificate Verification (no login required)
+Route::prefix('v1/certificates/blockchain')->group(function () {
+    Route::get('verify/{number}', [PublicCertificateBlockchainController::class, 'verify'])->where('number', '.*');
 });
 
 // Module 15: Public Event Volunteer Certificate Verification (no login required)

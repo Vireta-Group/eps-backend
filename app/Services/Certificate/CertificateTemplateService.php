@@ -166,6 +166,22 @@ class CertificateTemplateService
         ]);
 
         $this->storeVersionSnapshot($template, 'Initial version', $actor->id);
+        $this->certificateLogAudit(
+            $tenantId,
+            $actor,
+            'template_created',
+            'certificate_template',
+            $template->id,
+            null,
+            [
+                'template_name' => $template->name,
+                'certificate_type_id' => $template->certificate_type_id,
+                'canvas_size' => $template->canvas_size,
+                'status' => $template->status,
+                'version' => (int) $template->version,
+                'reason' => 'Template created with initial version.',
+            ]
+        );
 
         return $this->showTemplate($tenantId, $template->id);
     }
@@ -270,20 +286,54 @@ class CertificateTemplateService
             $newVersion = 1;
         }
         $updates['version'] = max($newVersion, (int) $template->version + 1);
+        $previousSnapshot = $template->only(['name', 'status', 'version', 'canvas_size', 'certificate_type_id', 'description']);
         $template->update($updates);
         $template->refresh();
-        $this->storeVersionSnapshot($template, $data['change_notes'] ?? 'Template updated', $actor->id);
+        $changeNotes = $data['change_notes'] ?? 'Template updated';
+        $this->storeVersionSnapshot($template, $changeNotes, $actor->id);
+        $this->certificateLogAudit(
+            $tenantId,
+            $actor,
+            'template_updated',
+            'certificate_template',
+            $template->id,
+            $previousSnapshot,
+            [
+                'template_name' => $template->name,
+                'certificate_type_id' => $template->certificate_type_id,
+                'canvas_size' => $template->canvas_size,
+                'status' => $template->status,
+                'version' => (int) $template->version,
+                'change_notes' => $changeNotes,
+                'reason' => $changeNotes,
+            ]
+        );
 
         return $this->showTemplate($tenantId, $template->id);
     }
 
-    public function deleteTemplate(string $tenantId, string $id): array
+    public function deleteTemplate(string $tenantId, string $id, ?User $actor = null): array
     {
         $template = $this->findCertificateTemplate($tenantId, $id);
+        $previousSnapshot = $template->only(['name', 'status', 'version', 'canvas_size', 'certificate_type_id']);
         CertificateType::where('tenant_id', $tenantId)
             ->where('default_template_id', $template->id)
             ->update(['default_template_id' => null]);
         $template->delete();
+        $this->certificateLogAudit(
+            $tenantId,
+            $actor,
+            'template_deleted',
+            'certificate_template',
+            $id,
+            $previousSnapshot,
+            [
+                'template_name' => $previousSnapshot['name'] ?? null,
+                'status' => $previousSnapshot['status'] ?? null,
+                'version' => $previousSnapshot['version'] ?? null,
+                'reason' => 'Template deleted.',
+            ]
+        );
 
         return [
             'deleted' => true,
@@ -306,6 +356,21 @@ class CertificateTemplateService
         if (! $exists) {
             $this->storeVersionSnapshot($template->fresh(), 'Published version', $actor->id);
         }
+        $this->certificateLogAudit(
+            $tenantId,
+            $actor,
+            'template_published',
+            'certificate_template',
+            $template->id,
+            null,
+            [
+                'template_name' => $template->name,
+                'certificate_type_id' => $template->certificate_type_id,
+                'status' => 'published',
+                'version' => (int) $template->version,
+                'reason' => 'Template published.',
+            ]
+        );
 
         $payload = $this->showTemplate($tenantId, $template->id);
         $payload['published'] = true;
@@ -411,6 +476,7 @@ class CertificateTemplateService
             ((int) CertificateTemplateVersion::where('template_id', $template->id)->max('version')) + 1
         );
 
+        $previousSnapshot = $template->only(['name', 'status', 'version', 'canvas_size', 'certificate_type_id', 'description']);
         $template->update([
             'name' => $design['name'] ?? $template->name,
             'description' => $design['description'] ?? $template->description,
@@ -440,6 +506,21 @@ class CertificateTemplateService
             ? $changeNotes
             : 'Rolled back to version '.$version;
         $this->storeVersionSnapshot($template, $notes, $actor->id);
+        $this->certificateLogAudit(
+            $tenantId,
+            $actor,
+            'template_rolled_back',
+            'certificate_template',
+            $template->id,
+            $previousSnapshot,
+            [
+                'template_name' => $template->name,
+                'rolled_back_from' => $version,
+                'version' => $newVersion,
+                'change_notes' => $notes,
+                'reason' => $notes,
+            ]
+        );
 
         $payload = $this->showTemplate($tenantId, $template->id);
         $payload['rolled_back_from'] = $version;
