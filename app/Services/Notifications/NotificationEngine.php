@@ -181,6 +181,14 @@ class NotificationEngine
         ['event_key' => 'health.campaign.abnormal_result', 'label' => 'Health - Campaign Abnormal Result Parent Alert', 'channels' => ['push', 'sms']],
         ['event_key' => 'health.campaign.followup', 'label' => 'Health - Campaign Follow-up Notice', 'channels' => ['push', 'sms']],
         ['event_key' => 'health.campaign.approval', 'label' => 'Health - Campaign Approval Notice', 'channels' => ['push', 'email']],
+        ['event_key' => 'certificate.approval.requested', 'label' => 'Certificate - Issue Approval Requested', 'channels' => ['push', 'email']],
+        ['event_key' => 'certificate.approval.approved', 'label' => 'Certificate - Issue Approved', 'channels' => ['push', 'email']],
+        ['event_key' => 'certificate.approval.rejected', 'label' => 'Certificate - Issue Rejected', 'channels' => ['push', 'email']],
+        ['event_key' => 'certificate.request.submitted', 'label' => 'Certificate - Request Submitted', 'channels' => ['push', 'email']],
+        ['event_key' => 'certificate.request.status', 'label' => 'Certificate - Request Status Updated', 'channels' => ['push', 'email']],
+        ['event_key' => 'certificate.bulk.completed', 'label' => 'Certificate - Bulk Issue Completed', 'channels' => ['push', 'email']],
+        ['event_key' => 'certificate.issued', 'label' => 'Certificate - Certificate Issued', 'channels' => ['push', 'email']],
+        ['event_key' => 'certificate.distributed', 'label' => 'Certificate - Certificate Distributed', 'channels' => ['push', 'email']],
     ];
 
     public function __construct(private readonly NotificationDispatchService $dispatcher) {}

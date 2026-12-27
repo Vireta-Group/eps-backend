@@ -36,6 +36,18 @@ class SettingsSeeder extends Seeder
         }
 
         // ── Default notification templates (requirements এর exact text) ──
+        // Doc 18 (Certificate Management 3): shared variable superset for certificate notification templates
+        $certificateVariables = [
+            'message', 'school_name', 'date', 'time', 'subject', 'action', 'status', 'status_label',
+            'certificate_type', 'certificate_type_code', 'certificate_number', 'recipient_name',
+            'student_name', 'student_code', 'class_name', 'section_name', 'issue_date', 'authority_name',
+            'issued_by', 'request_number', 'purpose', 'fee_amount', 'payment_status_label',
+            'estimated_delivery_date', 'batch_number', 'batch_title', 'total_items', 'issued_items',
+            'pending_approval_items', 'scheduled_items', 'failed_items', 'reason', 'rejection_reason',
+            'approver_role', 'approver_roles', 'comments', 'distribution_type', 'delivered_count',
+            'failed_count',
+        ];
+
         $templates = [
             [
                 'event_key' => 'attendance.absent',
@@ -2689,6 +2701,150 @@ class SettingsSeeder extends Seeder
                 'subject' => 'Campaign {action} - {campaign_name}',
                 'body_template' => "{message}\nCampaign: {campaign_name} ({campaign_code})\nType: {campaign_type_label}\nDate: {campaign_date}\nVenue: {venue}\nStatus: {status_label}\nAction By: {submitted_by}\nRejection Reason: {rejection_reason}\nComments: {comments}\nSchool: {school_name}",
                 'variables' => ['message', 'school_name', 'date', 'time', 'subject', 'campaign_name', 'campaign_code', 'campaign_type', 'campaign_type_label', 'campaign_date', 'campaign_time', 'venue', 'organizer_name', 'organizer_type_label', 'doctor_name', 'health_worker_name', 'service_organization', 'status', 'status_label', 'action', 'submitted_by', 'rejection_reason', 'comments'],
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Issue approval requested (push)
+                'event_key' => 'certificate.approval.requested',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Certificate Approval Required - {certificate_type}',
+                'body_template' => '{message} Type: {certificate_type}. Recipient: {recipient_name}. Requested by: {issued_by}. Approver: {approver_role}. Certificate No: {certificate_number}.',
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Issue approval requested (email)
+                'event_key' => 'certificate.approval.requested',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Certificate Approval Required - {certificate_type}',
+                'body_template' => "{message}\nCertificate Type: {certificate_type} ({certificate_type_code})\nRecipient: {recipient_name} ({student_code})\nClass: {class_name} {section_name}\nIssue Date: {issue_date}\nCertificate No: {certificate_number}\nApprover Role: {approver_role}\nApprover Roles: {approver_roles}\nRequested By: {issued_by}\nComments: {comments}\nSchool: {school_name}",
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Issue approved (push)
+                'event_key' => 'certificate.approval.approved',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Certificate Approved - {certificate_type}',
+                'body_template' => '{message} Type: {certificate_type}. Recipient: {recipient_name}. Certificate No: {certificate_number}. Status: {status_label}.',
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Issue approved (email)
+                'event_key' => 'certificate.approval.approved',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Certificate Approved - {certificate_type}',
+                'body_template' => "{message}\nCertificate Type: {certificate_type} ({certificate_type_code})\nRecipient: {recipient_name} ({student_code})\nClass: {class_name} {section_name}\nCertificate No: {certificate_number}\nIssue Date: {issue_date}\nAuthority: {authority_name}\nApproved By: {issued_by}\nComments: {comments}\nSchool: {school_name}",
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Issue rejected (push)
+                'event_key' => 'certificate.approval.rejected',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Certificate Rejected - {certificate_type}',
+                'body_template' => '{message} Type: {certificate_type}. Recipient: {recipient_name}. Reason: {rejection_reason}. Status: {status_label}.',
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Issue rejected (email)
+                'event_key' => 'certificate.approval.rejected',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Certificate Rejected - {certificate_type}',
+                'body_template' => "{message}\nCertificate Type: {certificate_type} ({certificate_type_code})\nRecipient: {recipient_name} ({student_code})\nClass: {class_name} {section_name}\nCertificate No: {certificate_number}\nRejection Reason: {rejection_reason}\nRejected By: {issued_by}\nComments: {comments}\nSchool: {school_name}",
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Request submitted (push)
+                'event_key' => 'certificate.request.submitted',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Certificate Request {request_number}',
+                'body_template' => '{message} Request: {request_number}. Type: {certificate_type}. Student: {student_name}. Purpose: {purpose}. Estimated Delivery: {estimated_delivery_date}.',
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Request submitted (email)
+                'event_key' => 'certificate.request.submitted',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Certificate Request {request_number}',
+                'body_template' => "{message}\nRequest No: {request_number}\nCertificate Type: {certificate_type} ({certificate_type_code})\nStudent: {student_name} ({student_code})\nClass: {class_name} {section_name}\nPurpose: {purpose}\nFee: {fee_amount}\nPayment Status: {payment_status_label}\nEstimated Delivery: {estimated_delivery_date}\nSubmitted By: {issued_by}\nSchool: {school_name}",
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Request status updated (push)
+                'event_key' => 'certificate.request.status',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Certificate Request {request_number} - {status_label}',
+                'body_template' => '{message} Request: {request_number}. Status: {status_label}. Certificate No: {certificate_number}. Estimated Delivery: {estimated_delivery_date}.',
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Request status updated (email)
+                'event_key' => 'certificate.request.status',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Certificate Request {request_number} - {status_label}',
+                'body_template' => "{message}\nRequest No: {request_number}\nCertificate Type: {certificate_type} ({certificate_type_code})\nStudent: {student_name} ({student_code})\nClass: {class_name} {section_name}\nPurpose: {purpose}\nStatus: {status_label}\nCertificate No: {certificate_number}\nFee: {fee_amount}\nPayment Status: {payment_status_label}\nEstimated Delivery: {estimated_delivery_date}\nReason: {reason}\nComments: {comments}\nSchool: {school_name}",
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Bulk issue completed (push)
+                'event_key' => 'certificate.bulk.completed',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Bulk Certificate Batch {batch_number} - {status_label}',
+                'body_template' => '{message} Batch: {batch_number} ({batch_title}). Type: {certificate_type}. Total: {total_items}, Issued: {issued_items}, Pending Approval: {pending_approval_items}, Scheduled: {scheduled_items}, Failed: {failed_items}.',
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Bulk issue completed (email)
+                'event_key' => 'certificate.bulk.completed',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Bulk Certificate Batch {batch_number} - {status_label}',
+                'body_template' => "{message}\nBatch: {batch_number} - {batch_title}\nCertificate Type: {certificate_type} ({certificate_type_code})\nIssue Date: {issue_date}\nStatus: {status_label}\nTotal Items: {total_items}\nIssued: {issued_items}\nPending Approval: {pending_approval_items}\nScheduled: {scheduled_items}\nFailed: {failed_items}\nCompleted By: {issued_by}\nSchool: {school_name}",
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Certificate issued (push)
+                'event_key' => 'certificate.issued',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Certificate Issued - {certificate_type}',
+                'body_template' => '{message} Type: {certificate_type}. Recipient: {recipient_name}. Certificate No: {certificate_number}. Issue Date: {issue_date}.',
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Certificate issued (email)
+                'event_key' => 'certificate.issued',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Certificate Issued - {certificate_type}',
+                'body_template' => "{message}\nCertificate Type: {certificate_type} ({certificate_type_code})\nRecipient: {recipient_name} ({student_code})\nClass: {class_name} {section_name}\nCertificate No: {certificate_number}\nIssue Date: {issue_date}\nAuthority: {authority_name}\nIssued By: {issued_by}\nRequest No: {request_number}\nPurpose: {purpose}\nSchool: {school_name}",
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Certificate distributed (push)
+                'event_key' => 'certificate.distributed',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Certificate Distributed - {batch_number}',
+                'body_template' => '{message} Batch: {batch_number}. Type: {certificate_type}. Distribution: {distribution_type}. Delivered: {delivered_count}, Failed: {failed_count}.',
+                'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Certificate distributed (email)
+                'event_key' => 'certificate.distributed',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Certificate Distributed - {batch_number}',
+                'body_template' => "{message}\nBatch: {batch_number} - {batch_title}\nCertificate Type: {certificate_type}\nRecipient: {recipient_name}\nCertificate No: {certificate_number}\nDistribution: {distribution_type}\nDelivered: {delivered_count}\nFailed: {failed_count}\nDistributed By: {issued_by}\nSchool: {school_name}",
+                'variables' => $certificateVariables,
             ],
         ];
 

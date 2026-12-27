@@ -1566,6 +1566,86 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 18 (Certificate Management 3): Issue approval requested
+                'rule_name' => 'Certificate Issue Approval Requested',
+                'event_key' => 'certificate.approval.requested',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'academic_coordinator']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Issue approved
+                'rule_name' => 'Certificate Issue Approved',
+                'event_key' => 'certificate.approval.approved',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Issue rejected
+                'rule_name' => 'Certificate Issue Rejected',
+                'event_key' => 'certificate.approval.rejected',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Request submitted
+                'rule_name' => 'Certificate Request Submitted',
+                'event_key' => 'certificate.request.submitted',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Request status updated
+                'rule_name' => 'Certificate Request Status Updated',
+                'event_key' => 'certificate.request.status',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'class_teacher']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Bulk issue completed
+                'rule_name' => 'Certificate Bulk Issue Completed',
+                'event_key' => 'certificate.bulk.completed',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Certificate issued
+                'rule_name' => 'Certificate Issued',
+                'event_key' => 'certificate.issued',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 18 (Certificate Management 3): Certificate distributed
+                'rule_name' => 'Certificate Distributed',
+                'event_key' => 'certificate.distributed',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {

@@ -153,6 +153,10 @@ use App\Http\Controllers\Api\HealthAnalyticsController;
 use App\Http\Controllers\Api\CertificateTypeController;
 use App\Http\Controllers\Api\CertificateTemplateController;
 use App\Http\Controllers\Api\CertificateAssetController;
+use App\Http\Controllers\Api\CertificateNumberController;
+use App\Http\Controllers\Api\CertificateIssueController;
+use App\Http\Controllers\Api\CertificateBulkController;
+use App\Http\Controllers\Api\CertificateRequestController;
 use App\Http\Controllers\Api\PublicHealthEmergencyController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -2716,6 +2720,89 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('seals/{seal}/delete', [CertificateAssetController::class, 'sealDestroy'])->whereUuid('seal');
             Route::post('seals/{seal}/set-default', [CertificateAssetController::class, 'sealSetDefault'])->whereUuid('seal');
             Route::get('seals/{seal}/verify', [CertificateAssetController::class, 'sealVerify'])->whereUuid('seal');
+        });
+
+        // Phase 2: Unique Certificate Number Management
+        Route::prefix('numbers')->group(function () {
+            Route::get('meta', [CertificateNumberController::class, 'meta']);
+            Route::get('formats', [CertificateNumberController::class, 'formatsIndex']);
+            Route::post('formats', [CertificateNumberController::class, 'formatStore']);
+            Route::get('formats/{format}', [CertificateNumberController::class, 'formatShow'])->whereUuid('format');
+            Route::post('formats/{format}/update', [CertificateNumberController::class, 'formatUpdate'])->whereUuid('format');
+            Route::post('formats/{format}/delete', [CertificateNumberController::class, 'formatDestroy'])->whereUuid('format');
+            Route::post('formats/{format}/set-default', [CertificateNumberController::class, 'setDefault'])->whereUuid('format');
+            Route::post('preview', [CertificateNumberController::class, 'preview']);
+            Route::get('sequences', [CertificateNumberController::class, 'sequences']);
+            Route::post('reset', [CertificateNumberController::class, 'reset']);
+            Route::get('reset-history', [CertificateNumberController::class, 'resetHistory']);
+            Route::get('reserved-ranges', [CertificateNumberController::class, 'reservedIndex']);
+            Route::post('reserved-ranges', [CertificateNumberController::class, 'reservedStore']);
+            Route::post('reserved-ranges/{range}/update', [CertificateNumberController::class, 'reservedUpdate'])->whereUuid('range');
+            Route::post('reserved-ranges/{range}/delete', [CertificateNumberController::class, 'reservedDestroy'])->whereUuid('range');
+            Route::get('serials', [CertificateNumberController::class, 'serials']);
+            Route::get('last-used', [CertificateNumberController::class, 'lastUsed']);
+            Route::get('lookup', [CertificateNumberController::class, 'lookup']);
+        });
+
+        // Phase 2: Certificate Issue (Individual Issue, Issue Approval, Multi-signature)
+        Route::prefix('issues')->group(function () {
+            Route::get('meta', [CertificateIssueController::class, 'meta']);
+            Route::get('recipients', [CertificateIssueController::class, 'recipientsSearch']);
+            Route::post('preview', [CertificateIssueController::class, 'preview']);
+            Route::get('by-number', [CertificateIssueController::class, 'byNumber']);
+            Route::get('approvals', [CertificateIssueController::class, 'approvalsIndex']);
+            Route::post('approvals/{approval}/approve', [CertificateIssueController::class, 'approve'])->whereUuid('approval');
+            Route::post('approvals/{approval}/reject', [CertificateIssueController::class, 'reject'])->whereUuid('approval');
+            Route::get('/', [CertificateIssueController::class, 'index']);
+            Route::post('/', [CertificateIssueController::class, 'store']);
+            Route::get('{issuance}', [CertificateIssueController::class, 'show'])->whereUuid('issuance');
+            Route::get('{issuance}/print', [CertificateIssueController::class, 'print'])->whereUuid('issuance');
+            Route::post('{issuance}/signatures', [CertificateIssueController::class, 'signatureStore'])->whereUuid('issuance');
+            Route::post('{issuance}/signatures/{signature}/delete', [CertificateIssueController::class, 'signatureDestroy'])->whereUuid(['issuance', 'signature']);
+        });
+
+        // Phase 2: Bulk Issue & Bulk Distribution
+        Route::prefix('bulk')->group(function () {
+            Route::get('meta', [CertificateBulkController::class, 'meta']);
+            Route::get('recipients-preview', [CertificateBulkController::class, 'recipientsPreview']);
+            Route::post('recipients-preview', [CertificateBulkController::class, 'recipientsPreview']);
+            Route::get('import-template', [CertificateBulkController::class, 'importTemplate']);
+            Route::post('import-preview', [CertificateBulkController::class, 'importPreview']);
+            Route::post('preview', [CertificateBulkController::class, 'preview']);
+            Route::get('batches', [CertificateBulkController::class, 'batchesIndex']);
+            Route::post('batches', [CertificateBulkController::class, 'batchStore']);
+            Route::get('batches/{batch}', [CertificateBulkController::class, 'batchShow'])->whereUuid('batch');
+            Route::get('batches/{batch}/items', [CertificateBulkController::class, 'batchItems'])->whereUuid('batch');
+            Route::post('batches/{batch}/process', [CertificateBulkController::class, 'batchProcess'])->whereUuid('batch');
+            Route::get('batches/{batch}/progress', [CertificateBulkController::class, 'batchProgress'])->whereUuid('batch');
+            Route::get('batches/{batch}/failed-items', [CertificateBulkController::class, 'batchFailedItems'])->whereUuid('batch');
+            Route::post('batches/{batch}/retry', [CertificateBulkController::class, 'batchRetry'])->whereUuid('batch');
+            Route::post('batches/{batch}/cancel', [CertificateBulkController::class, 'batchCancel'])->whereUuid('batch');
+            Route::post('batches/{batch}/distribute-zip', [CertificateBulkController::class, 'distributeZip'])->whereUuid('batch');
+            Route::post('batches/{batch}/distribute-single-pdf', [CertificateBulkController::class, 'distributeSinglePdf'])->whereUuid('batch');
+            Route::post('batches/{batch}/distribute-email', [CertificateBulkController::class, 'distributeEmail'])->whereUuid('batch');
+            Route::post('batches/{batch}/distribute-app', [CertificateBulkController::class, 'distributeApp'])->whereUuid('batch');
+            Route::get('distributions', [CertificateBulkController::class, 'distributionsIndex']);
+            Route::get('distributions/{distribution}', [CertificateBulkController::class, 'distributionShow'])->whereUuid('distribution');
+        });
+
+        // Phase 2: Certificate Request System
+        Route::prefix('requests')->group(function () {
+            Route::get('meta', [CertificateRequestController::class, 'meta']);
+            Route::get('track', [CertificateRequestController::class, 'track']);
+            Route::get('/', [CertificateRequestController::class, 'index']);
+            Route::post('/', [CertificateRequestController::class, 'store']);
+            Route::get('{certificateRequest}', [CertificateRequestController::class, 'show'])->whereUuid('certificateRequest');
+            Route::post('{certificateRequest}/cancel', [CertificateRequestController::class, 'cancel'])->whereUuid('certificateRequest');
+            Route::post('{certificateRequest}/pay', [CertificateRequestController::class, 'pay'])->whereUuid('certificateRequest');
+            Route::get('{certificateRequest}/payments', [CertificateRequestController::class, 'payments'])->whereUuid('certificateRequest');
+            Route::post('{certificateRequest}/payments/{payment}/confirm', [CertificateRequestController::class, 'confirmPayment'])->whereUuid(['certificateRequest', 'payment']);
+            Route::post('{certificateRequest}/payments/{payment}/fail', [CertificateRequestController::class, 'failPayment'])->whereUuid(['certificateRequest', 'payment']);
+            Route::post('{certificateRequest}/review', [CertificateRequestController::class, 'review'])->whereUuid('certificateRequest');
+            Route::post('{certificateRequest}/status', [CertificateRequestController::class, 'updateStatus'])->whereUuid('certificateRequest');
+            Route::post('{certificateRequest}/reject', [CertificateRequestController::class, 'reject'])->whereUuid('certificateRequest');
+            Route::post('{certificateRequest}/issue', [CertificateRequestController::class, 'issue'])->whereUuid('certificateRequest');
+            Route::post('{certificateRequest}/deliver', [CertificateRequestController::class, 'deliver'])->whereUuid('certificateRequest');
         });
     });
 

@@ -102,3 +102,6 @@ Schedule::command('health:process-campaign-reminders')->dailyAt('07:00');
 // Module 26: automated backups (default schedule — tenant-specific settings থেকে override)
 Schedule::command('settings:auto-backup')->dailyAt('02:00');
 Schedule::command('settings:backup-retention')->dailyAt('03:00');
+
+// Module 18 (Certificate Management): future-dated scheduled certificate issue + pending bulk issue batch processing
+Schedule::command('certificate:process-scheduled')->everyFiveMinutes();
