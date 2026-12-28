@@ -54,6 +54,17 @@ class SettingsSeeder extends Seeder
             'reinstatement_reason', 'revoked_by',
         ];
 
+        // Doc 19 (Alumni Management Phase 1): shared variable superset for alumni notification templates
+        $alumniVariables = [
+            'message', 'school_name', 'date', 'time', 'subject', 'alumni_name', 'alumni_id',
+            'school_student_id', 'batch_name', 'batch_year', 'graduation_year', 'source',
+            'profile_completion_percent', 'profile_completion_label', 'missing_fields',
+            'channel', 'target', 'verification_url', 'otp_code', 'expiry_minutes', 'expiry_date',
+            'campaign_title', 'campaign_year', 'target_count', 'sent_count', 'failed_count',
+            'skipped_count', 'verified_count', 'communication_type', 'recipient_count',
+            'status_label',
+        ];
+
         $templates = [
             [
                 'event_key' => 'attendance.absent',
@@ -2923,6 +2934,186 @@ class SettingsSeeder extends Seeder
                 'subject' => 'Certificate Revoked - {certificate_number}',
                 'body_template' => "{message}\nCertificate No: {certificate_number}\nCertificate Type: {certificate_type}\nRecipient: {recipient_name}\nIssue Date: {issue_date}\nReason: {reason}\nRevocation Record: {revocation_certificate_number}\nRevocation Date: {revocation_date}\nRevoked By: {revoked_by}\nSchool: {school_name}",
                 'variables' => $certificateVariables,
+            ],
+            [
+                // Doc 19 Phase 1: New alumni registered (push)
+                'event_key' => 'alumni.registered',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'New Alumni Registered - {alumni_name}',
+                'body_template' => '{message} Alumni ID: {alumni_id}. School ID: {school_student_id}. Batch: {batch_name}.',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: New alumni registered (email)
+                'event_key' => 'alumni.registered',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'New Alumni Registered - {alumni_name}',
+                'body_template' => "{message}\nAlumni ID: {alumni_id}\nSchool ID: {school_student_id}\nGraduation Year: {graduation_year}\nBatch: {batch_name}\nSource: {source}\nSchool: {school_name}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Incomplete profile reminder (sms)
+                'event_key' => 'alumni.profile_incomplete_reminder',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{alumni_name} ({alumni_id}), your alumni profile is {profile_completion_percent}% complete. {message} - {school_name}',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Incomplete profile reminder (email)
+                'event_key' => 'alumni.profile_incomplete_reminder',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Complete Your Alumni Profile - {alumni_name}',
+                'body_template' => "{message}\nAlumni ID: {alumni_id}\nProfile Completion: {profile_completion_percent}% ({profile_completion_label})\nMissing Fields: {missing_fields}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Contact verification link (email)
+                'event_key' => 'alumni.contact_verification',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Verify Your Alumni Contact Email',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nVerification Link: {verification_url}\nExpires: {expiry_date}\nSchool: {school_name}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Contact verification OTP (sms)
+                'event_key' => 'alumni.contact_verification',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{message} OTP: {otp_code}. Expires in {expiry_minutes} minutes. {school_name}',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Contact verified (push)
+                'event_key' => 'alumni.contact_verified',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Alumni Contact Verified - {alumni_name}',
+                'body_template' => '{message} Channel: {channel}. Target: {target}.',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Contact verified (email)
+                'event_key' => 'alumni.contact_verified',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Alumni Contact Verified - {alumni_name}',
+                'body_template' => "{message}\nAlumni ID: {alumni_id}\nChannel: {channel}\nTarget: {target}\nTime: {date} {time}\nSchool: {school_name}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Annual verification request (email)
+                'event_key' => 'alumni.annual_verification_request',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Annual Alumni Verification - {alumni_name}',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nVerification Link: {verification_url}\nExpires: {expiry_date}\nSchool: {school_name}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Annual verification request (sms)
+                'event_key' => 'alumni.annual_verification_request',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{message} Code: {otp_code}. Expires in {expiry_minutes} minutes. {school_name}',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Annual verification campaign completed (push)
+                'event_key' => 'alumni.annual_verification_campaign_completed',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Annual Verification Campaign Completed - {campaign_title}',
+                'body_template' => '{message} Year: {campaign_year}. Target: {target_count}, Sent: {sent_count}, Verified: {verified_count}.',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Annual verification campaign completed (email)
+                'event_key' => 'alumni.annual_verification_campaign_completed',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Annual Verification Campaign Completed - {campaign_title}',
+                'body_template' => "{message}\nCampaign: {campaign_title} ({campaign_year})\nTarget: {target_count}\nSent: {sent_count}\nVerified: {verified_count}\nCompleted: {date}\nSchool: {school_name}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Mass update request (email)
+                'event_key' => 'alumni.mass_update_request',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nBatch: {batch_name}\nCampaign: {campaign_title}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Mass update campaign sent (push)
+                'event_key' => 'alumni.mass_update_campaign_sent',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Mass Update Campaign Sent - {campaign_title}',
+                'body_template' => '{message} Channel: {channel}. Recipients: {recipient_count}, Sent: {sent_count}, Failed: {failed_count}, Skipped: {skipped_count}.',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Mass update campaign sent (email)
+                'event_key' => 'alumni.mass_update_campaign_sent',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Mass Update Campaign Sent - {campaign_title}',
+                'body_template' => "{message}\nCampaign: {campaign_title}\nChannel: {channel}\nRecipients: {recipient_count}\nSent: {sent_count}\nFailed: {failed_count}\nSkipped: {skipped_count}\nDate: {date}\nSchool: {school_name}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Batch communication (email)
+                'event_key' => 'alumni.batch_message',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => "{message}\nBatch: {batch_name}\nType: {communication_type}\nAlumni: {alumni_name} ({alumni_id})\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Batch communication (sms)
+                'event_key' => 'alumni.batch_message',
+                'channel' => 'sms',
+                'language' => 'bn',
+                'subject' => null,
+                'body_template' => '{message} Batch: {batch_name}. {school_name}',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Batch communication (push)
+                'event_key' => 'alumni.batch_message',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => '{subject}',
+                'body_template' => '{message} ({batch_name})',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Batch communication sent (push)
+                'event_key' => 'alumni.batch_message_sent',
+                'channel' => 'push',
+                'language' => 'bn',
+                'subject' => 'Batch Communication Sent - {batch_name}',
+                'body_template' => '{message} Type: {communication_type}. Recipients: {recipient_count}, Sent: {sent_count}, Failed: {failed_count}.',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 1: Batch communication sent (email)
+                'event_key' => 'alumni.batch_message_sent',
+                'channel' => 'email',
+                'language' => 'bn',
+                'subject' => 'Batch Communication Sent - {batch_name}',
+                'body_template' => "{message}\nBatch: {batch_name}\nType: {communication_type}\nChannel: {channel}\nRecipients: {recipient_count}\nSent: {sent_count}\nFailed: {failed_count}\nDate: {date}\nSchool: {school_name}",
+                'variables' => $alumniVariables,
             ],
         ];
 

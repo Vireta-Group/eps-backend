@@ -193,6 +193,16 @@ class NotificationEngine
         ['event_key' => 'certificate.verification.suspicious_report', 'label' => 'Certificate - Suspicious Certificate Report', 'channels' => ['push', 'email']],
         ['event_key' => 'certificate.verification.new_location', 'label' => 'Certificate - Verified From New Location', 'channels' => ['push', 'email']],
         ['event_key' => 'certificate.revoked', 'label' => 'Certificate - Certificate Revoked', 'channels' => ['push', 'email']],
+        ['event_key' => 'alumni.registered', 'label' => 'Alumni - New Alumni Registered', 'channels' => ['push', 'email']],
+        ['event_key' => 'alumni.profile_incomplete_reminder', 'label' => 'Alumni - Incomplete Profile Reminder', 'channels' => ['sms', 'email']],
+        ['event_key' => 'alumni.contact_verification', 'label' => 'Alumni - Contact Verification Request', 'channels' => ['email', 'sms']],
+        ['event_key' => 'alumni.contact_verified', 'label' => 'Alumni - Contact Verified', 'channels' => ['push', 'email']],
+        ['event_key' => 'alumni.annual_verification_request', 'label' => 'Alumni - Annual Verification Request', 'channels' => ['email', 'sms']],
+        ['event_key' => 'alumni.annual_verification_campaign_completed', 'label' => 'Alumni - Annual Verification Campaign Completed', 'channels' => ['push', 'email']],
+        ['event_key' => 'alumni.mass_update_request', 'label' => 'Alumni - Mass Update Request', 'channels' => ['email']],
+        ['event_key' => 'alumni.mass_update_campaign_sent', 'label' => 'Alumni - Mass Update Campaign Sent', 'channels' => ['push', 'email']],
+        ['event_key' => 'alumni.batch_message', 'label' => 'Alumni - Batch Communication', 'channels' => ['email', 'sms', 'push']],
+        ['event_key' => 'alumni.batch_message_sent', 'label' => 'Alumni - Batch Communication Sent', 'channels' => ['push', 'email']],
     ];
 
     public function __construct(private readonly NotificationDispatchService $dispatcher) {}

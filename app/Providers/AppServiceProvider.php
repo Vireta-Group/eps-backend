@@ -6,6 +6,8 @@ use App\Models\Employee;
 use App\Models\Student;
 use App\Models\StudentAcademicHistory;
 use App\Models\Teacher;
+use App\Models\TransferCertificate;
+use App\Services\Alumni\AlumniRegistrationService;
 use App\Services\Library\LibraryMemberService;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\SecurityScheme;
@@ -52,6 +54,23 @@ class AppServiceProvider extends ServiceProvider
         StudentAcademicHistory::saved(function (StudentAcademicHistory $history) {
             try {
                 app(LibraryMemberService::class)->syncAcademicHistory($history);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+
+        // Module 19 (Alumni Management): auto alumni registration on outgoing
+        // Transfer Certificate issue and graduation-status sync from students.
+        TransferCertificate::created(function (TransferCertificate $tc) {
+            try {
+                app(AlumniRegistrationService::class)->registerFromTransferCertificate($tc);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+        Student::saved(function (Student $student) {
+            try {
+                app(AlumniRegistrationService::class)->syncFromStudentSaved($student);
             } catch (\Throwable $e) {
                 report($e);
             }

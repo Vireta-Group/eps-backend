@@ -170,6 +170,14 @@ use App\Http\Controllers\Api\PublicCertificatePortfolioController;
 use App\Http\Controllers\Api\CertificateBlockchainController;
 use App\Http\Controllers\Api\PublicCertificateBlockchainController;
 use App\Http\Controllers\Api\CertificateIntegrationController;
+use App\Http\Controllers\Api\AlumniController;
+use App\Http\Controllers\Api\AlumniRegistrationController;
+use App\Http\Controllers\Api\AlumniProfessionalController;
+use App\Http\Controllers\Api\AlumniLocationController;
+use App\Http\Controllers\Api\AlumniContactController;
+use App\Http\Controllers\Api\AlumniBatchController;
+use App\Http\Controllers\Api\AlumniCampaignController;
+use App\Http\Controllers\Api\PublicAlumniVerificationController;
 use App\Http\Controllers\Api\PublicHealthEmergencyController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -2928,6 +2936,91 @@ Route::middleware('auth:sanctum')->group(function () {
         });
     });
 
+    // Module 19 Phase 1: Alumni Management (Alumni Database)
+    Route::prefix('alumni')->group(function () {
+        Route::get('meta', [AlumniController::class, 'meta']);
+
+        // Registration / graduation
+        Route::prefix('registration')->group(function () {
+            Route::get('meta', [AlumniRegistrationController::class, 'meta']);
+            Route::get('eligible-students', [AlumniRegistrationController::class, 'eligibleStudents']);
+            Route::post('graduate', [AlumniRegistrationController::class, 'graduate']);
+            Route::post('student/{student}', [AlumniRegistrationController::class, 'registerFromStudent']);
+        });
+
+        // Batches
+        Route::prefix('batches')->group(function () {
+            Route::get('meta', [AlumniBatchController::class, 'meta']);
+            Route::get('/', [AlumniBatchController::class, 'index']);
+            Route::post('/', [AlumniBatchController::class, 'store']);
+            Route::get('{batch}', [AlumniBatchController::class, 'show'])->whereUuid('batch');
+            Route::post('{batch}/update', [AlumniBatchController::class, 'update'])->whereUuid('batch');
+            Route::get('{batch}/members', [AlumniBatchController::class, 'members'])->whereUuid('batch');
+            Route::get('{batch}/stats', [AlumniBatchController::class, 'stats'])->whereUuid('batch');
+            Route::post('{batch}/representative', [AlumniBatchController::class, 'assignRepresentative'])->whereUuid('batch');
+            Route::get('{batch}/communications', [AlumniBatchController::class, 'communications'])->whereUuid('batch');
+            Route::post('{batch}/communications', [AlumniBatchController::class, 'sendCommunication'])->whereUuid('batch');
+            Route::get('{batch}/communications/{communication}/print', [AlumniBatchController::class, 'communicationPrint'])->whereUuid(['batch', 'communication']);
+        });
+
+        // Mass Update Request (Letter / Email Campaign)
+        Route::prefix('campaigns')->group(function () {
+            Route::get('meta', [AlumniCampaignController::class, 'meta']);
+            Route::get('/', [AlumniCampaignController::class, 'index']);
+            Route::post('/', [AlumniCampaignController::class, 'store']);
+            Route::get('{campaign}', [AlumniCampaignController::class, 'show'])->whereUuid('campaign');
+            Route::post('{campaign}/update', [AlumniCampaignController::class, 'update'])->whereUuid('campaign');
+            Route::post('{campaign}/send', [AlumniCampaignController::class, 'send'])->whereUuid('campaign');
+            Route::post('{campaign}/cancel', [AlumniCampaignController::class, 'cancel'])->whereUuid('campaign');
+            Route::get('{campaign}/recipients', [AlumniCampaignController::class, 'recipients'])->whereUuid('campaign');
+            Route::get('{campaign}/letter-print', [AlumniCampaignController::class, 'letterPrint'])->whereUuid('campaign');
+        });
+
+        // Annual Verification Campaigns
+        Route::prefix('verification-campaigns')->group(function () {
+            Route::get('meta', [AlumniContactController::class, 'annualCampaignMeta']);
+            Route::get('/', [AlumniContactController::class, 'annualCampaignIndex']);
+            Route::post('/', [AlumniContactController::class, 'annualCampaignStore']);
+            Route::get('{campaign}', [AlumniContactController::class, 'annualCampaignShow'])->whereUuid('campaign');
+            Route::post('{campaign}/update', [AlumniContactController::class, 'annualCampaignUpdate'])->whereUuid('campaign');
+            Route::post('{campaign}/start', [AlumniContactController::class, 'annualCampaignStart'])->whereUuid('campaign');
+            Route::post('{campaign}/send', [AlumniContactController::class, 'annualCampaignSend'])->whereUuid('campaign');
+            Route::post('{campaign}/complete', [AlumniContactController::class, 'annualCampaignComplete'])->whereUuid('campaign');
+            Route::post('{campaign}/cancel', [AlumniContactController::class, 'annualCampaignCancel'])->whereUuid('campaign');
+        });
+
+        // Static paths before {alumni}
+        Route::get('location/meta', [AlumniLocationController::class, 'meta']);
+        Route::get('contact/meta', [AlumniContactController::class, 'meta']);
+        Route::post('profile-reminder', [AlumniController::class, 'sendProfileReminder']);
+
+        // Alumni profiles
+        Route::get('/', [AlumniController::class, 'index']);
+        Route::get('{alumni}', [AlumniController::class, 'show'])->whereUuid('alumni');
+        Route::post('{alumni}/update', [AlumniController::class, 'update'])->whereUuid('alumni');
+        Route::post('{alumni}/status', [AlumniController::class, 'status'])->whereUuid('alumni');
+        Route::get('{alumni}/completion', [AlumniController::class, 'completion'])->whereUuid('alumni');
+        Route::post('{alumni}/recalculate', [AlumniController::class, 'recalculation'])->whereUuid('alumni');
+
+        // Professional profile, skills & career history
+        Route::get('{alumni}/professional', [AlumniProfessionalController::class, 'show'])->whereUuid('alumni');
+        Route::post('{alumni}/professional', [AlumniProfessionalController::class, 'update'])->whereUuid('alumni');
+        Route::get('{alumni}/career', [AlumniProfessionalController::class, 'careerIndex'])->whereUuid('alumni');
+        Route::post('{alumni}/career', [AlumniProfessionalController::class, 'careerStore'])->whereUuid('alumni');
+        Route::post('{alumni}/career/{career}/update', [AlumniProfessionalController::class, 'careerUpdate'])->whereUuid(['alumni', 'career']);
+        Route::post('{alumni}/career/{career}/delete', [AlumniProfessionalController::class, 'careerDelete'])->whereUuid(['alumni', 'career']);
+
+        // Location tracking
+        Route::get('{alumni}/location', [AlumniLocationController::class, 'show'])->whereUuid('alumni');
+        Route::post('{alumni}/location', [AlumniLocationController::class, 'update'])->whereUuid('alumni');
+
+        // Contact information, verification & history
+        Route::get('{alumni}/contact', [AlumniContactController::class, 'show'])->whereUuid('alumni');
+        Route::post('{alumni}/contact', [AlumniContactController::class, 'update'])->whereUuid('alumni');
+        Route::post('{alumni}/contact/verify-request', [AlumniContactController::class, 'requestVerification'])->whereUuid('alumni');
+        Route::post('{alumni}/contact/verifications/{verification}/verify', [AlumniContactController::class, 'verifyRequest'])->whereUuid(['alumni', 'verification']);
+    });
+
     // Module 15: Event Management (Phase 1: Event Planning)
     Route::prefix('events')->group(function () {
         // Static paths first
@@ -3320,6 +3413,9 @@ Route::prefix('public/library/{tenant}/opac')->group(function () {
     Route::get('books/{book}/reviews', [LibraryPublicOpacController::class, 'bookReviews'])->whereUuid('book');
     Route::get('books/{book}/similar', [LibraryPublicOpacController::class, 'similarBooks'])->whereUuid('book');
 });
+
+// Module 19 Phase 1: Public Alumni Email Verification (no login required)
+Route::get('v1/alumni/verify/email/{token}', [PublicAlumniVerificationController::class, 'verifyEmail']);
 
 // Module 18 Phase 3: Public Certificate Verification Portal (no login required)
 Route::prefix('v1/certificates/verify')->group(function () {

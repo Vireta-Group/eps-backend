@@ -1686,6 +1686,56 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 19 Phase 1: New alumni registered from graduation / TC
+                'rule_name' => 'Alumni Registered',
+                'event_key' => 'alumni.registered',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 19 Phase 1: Alumni contact verified
+                'rule_name' => 'Alumni Contact Verified',
+                'event_key' => 'alumni.contact_verified',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 19 Phase 1: Annual verification campaign completed
+                'rule_name' => 'Alumni Annual Verification Campaign Completed',
+                'event_key' => 'alumni.annual_verification_campaign_completed',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 19 Phase 1: Mass update campaign sent
+                'rule_name' => 'Alumni Mass Update Campaign Sent',
+                'event_key' => 'alumni.mass_update_campaign_sent',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 19 Phase 1: Batch communication sent
+                'rule_name' => 'Alumni Batch Communication Sent',
+                'event_key' => 'alumni.batch_message_sent',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {
