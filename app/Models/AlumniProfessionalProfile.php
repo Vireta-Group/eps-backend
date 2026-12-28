@@ -75,6 +75,7 @@ class AlumniProfessionalProfile extends Model
         'certifications',
         'publications',
         'patents',
+        'mentor_available',
         'metadata',
         'created_by',
         'updated_by',
@@ -91,6 +92,7 @@ class AlumniProfessionalProfile extends Model
             'certifications' => 'array',
             'publications' => 'array',
             'patents' => 'array',
+            'mentor_available' => 'boolean',
             'metadata' => 'array',
         ];
     }

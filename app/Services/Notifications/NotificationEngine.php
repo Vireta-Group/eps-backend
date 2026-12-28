@@ -203,6 +203,23 @@ class NotificationEngine
         ['event_key' => 'alumni.mass_update_campaign_sent', 'label' => 'Alumni - Mass Update Campaign Sent', 'channels' => ['push', 'email']],
         ['event_key' => 'alumni.batch_message', 'label' => 'Alumni - Batch Communication', 'channels' => ['email', 'sms', 'push']],
         ['event_key' => 'alumni.batch_message_sent', 'label' => 'Alumni - Batch Communication Sent', 'channels' => ['push', 'email']],
+        // Module 19 Phase 2: Alumni Portal
+        ['event_key' => 'alumni.welcome', 'label' => 'Alumni Portal - Welcome & Activation Email', 'channels' => ['email']],
+        ['event_key' => 'alumni.activation_otp', 'label' => 'Alumni Portal - Account Activation OTP', 'channels' => ['email', 'sms']],
+        ['event_key' => 'alumni.login_otp', 'label' => 'Alumni Portal - Mobile Login OTP', 'channels' => ['sms']],
+        ['event_key' => 'alumni.two_factor', 'label' => 'Alumni Portal - Two-Factor Authentication Code', 'channels' => ['email', 'sms']],
+        ['event_key' => 'alumni.password_reset', 'label' => 'Alumni Portal - Password Reset', 'channels' => ['email', 'sms']],
+        ['event_key' => 'alumni.suspicious_login_alert', 'label' => 'Alumni Portal - Suspicious Login Alert', 'channels' => ['email', 'sms']],
+        ['event_key' => 'alumni.dob_verification', 'label' => 'Alumni Portal - Date of Birth Verification OTP', 'channels' => ['email', 'sms']],
+        ['event_key' => 'alumni.connection_request', 'label' => 'Alumni Portal - Connection Request Received', 'channels' => ['email']],
+        ['event_key' => 'alumni.connection_accepted', 'label' => 'Alumni Portal - Connection Request Accepted', 'channels' => ['email']],
+        ['event_key' => 'alumni.new_message', 'label' => 'Alumni Portal - New Message', 'channels' => ['email']],
+        ['event_key' => 'alumni.event_invitation', 'label' => 'Alumni Portal - Event Invitation', 'channels' => ['email']],
+        ['event_key' => 'alumni.event_rsvp_reminder', 'label' => 'Alumni Portal - Event RSVP Reminder', 'channels' => ['email']],
+        ['event_key' => 'alumni.badge_earned', 'label' => 'Alumni Portal - Badge Earned', 'channels' => ['email']],
+        ['event_key' => 'alumni.account_deletion_requested', 'label' => 'Alumni Portal - Account Deletion Requested', 'channels' => ['email']],
+        ['event_key' => 'alumni.account_deactivated', 'label' => 'Alumni Portal - Account Deactivated', 'channels' => ['email']],
+        ['event_key' => 'alumni.account_reactivated', 'label' => 'Alumni Portal - Account Reactivated', 'channels' => ['email']],
     ];
 
     public function __construct(private readonly NotificationDispatchService $dispatcher) {}

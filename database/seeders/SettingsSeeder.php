@@ -63,6 +63,13 @@ class SettingsSeeder extends Seeder
             'campaign_title', 'campaign_year', 'target_count', 'sent_count', 'failed_count',
             'skipped_count', 'verified_count', 'communication_type', 'recipient_count',
             'status_label',
+            // Module 19 Phase 2: Alumni Portal
+            'activation_url', 'activation_code', 'reset_url', 'login_time', 'login_ip',
+            'device', 'login_method', 'suspicious_reason', 'provider', 'requester_name',
+            'connection_message', 'sender_name', 'message_preview', 'thread_title',
+            'event_title', 'event_type', 'event_date', 'event_time', 'event_venue',
+            'rsvp_deadline', 'rsvp_status', 'rsvp_note', 'badge_name', 'badge_description',
+            'privacy_label', 'account_status', 'reason', 'profile_url', 'share_url',
         ];
 
         $templates = [
@@ -3113,6 +3120,195 @@ class SettingsSeeder extends Seeder
                 'language' => 'bn',
                 'subject' => 'Batch Communication Sent - {batch_name}',
                 'body_template' => "{message}\nBatch: {batch_name}\nType: {communication_type}\nChannel: {channel}\nRecipients: {recipient_count}\nSent: {sent_count}\nFailed: {failed_count}\nDate: {date}\nSchool: {school_name}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Alumni portal welcome & activation email
+                'event_key' => 'alumni.welcome',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Welcome to the Alumni Portal - {alumni_name}',
+                'body_template' => "{message}\nAlumni ID: {alumni_id}\nActivation Link: {activation_url}\nProfile: {profile_url}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Account activation OTP (email)
+                'event_key' => 'alumni.activation_otp',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Activate Your Alumni Portal Account - {otp_code}',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nActivation Code: {activation_code}\nOTP: {otp_code}\nExpires In: {expiry_minutes} minutes ({expiry_date})\nProfile: {profile_url}\nSchool: {school_name}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Account activation OTP (sms)
+                'event_key' => 'alumni.activation_otp',
+                'channel' => 'sms',
+                'language' => 'en',
+                'subject' => null,
+                'body_template' => '{message} OTP: {otp_code}. Expires in {expiry_minutes} minutes. {school_name}',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Mobile login OTP (sms)
+                'event_key' => 'alumni.login_otp',
+                'channel' => 'sms',
+                'language' => 'en',
+                'subject' => null,
+                'body_template' => '{message} OTP: {otp_code}. Expires in {expiry_minutes} minutes. {school_name}',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Two-factor authentication code (email)
+                'event_key' => 'alumni.two_factor',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Alumni Portal Two-Factor Code - {otp_code}',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nLogin Method: {login_method}\nOTP: {otp_code}\nExpires In: {expiry_minutes} minutes ({expiry_date})\nSchool: {school_name}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Two-factor authentication code (sms)
+                'event_key' => 'alumni.two_factor',
+                'channel' => 'sms',
+                'language' => 'en',
+                'subject' => null,
+                'body_template' => '{message} OTP: {otp_code}. Expires in {expiry_minutes} minutes. {school_name}',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Password reset recovery (email)
+                'event_key' => 'alumni.password_reset',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Reset Your Alumni Portal Password',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nReset Link: {reset_url}\nOTP: {otp_code}\nExpires In: {expiry_minutes} minutes ({expiry_date})\nSchool: {school_name}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Password reset recovery (sms)
+                'event_key' => 'alumni.password_reset',
+                'channel' => 'sms',
+                'language' => 'en',
+                'subject' => null,
+                'body_template' => '{message} OTP: {otp_code}. Expires in {expiry_minutes} minutes. {school_name}',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Suspicious login alert (email)
+                'event_key' => 'alumni.suspicious_login_alert',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Suspicious Login Alert - {alumni_name}',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nTime: {login_time}\nIP: {login_ip}\nDevice: {device}\nMethod: {login_method}\nReason: {suspicious_reason}\nSchool: {school_name}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Suspicious login alert (sms)
+                'event_key' => 'alumni.suspicious_login_alert',
+                'channel' => 'sms',
+                'language' => 'en',
+                'subject' => null,
+                'body_template' => '{message} Time: {login_time}. IP: {login_ip}. {suspicious_reason} {school_name}',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Date of birth change verification (email)
+                'event_key' => 'alumni.dob_verification',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Verify Your Date of Birth - {otp_code}',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nVerification Code: {otp_code}\nExpires In: {expiry_minutes} minutes ({expiry_date})\nProfile: {profile_url}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Date of birth change verification (sms)
+                'event_key' => 'alumni.dob_verification',
+                'channel' => 'sms',
+                'language' => 'en',
+                'subject' => null,
+                'body_template' => '{message} Code: {otp_code}. Expires in {expiry_minutes} minutes. {school_name}',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Connection request received (email)
+                'event_key' => 'alumni.connection_request',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'New Alumni Connection Request - {requester_name}',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nRequester: {requester_name}\nMessage: {connection_message}\nConnections: {profile_url}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Connection request accepted (email)
+                'event_key' => 'alumni.connection_accepted',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Connection Request Accepted - {requester_name}',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nAccepted By: {requester_name}\nConnections: {profile_url}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: New alumni message (email)
+                'event_key' => 'alumni.new_message',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'New Alumni Message - {thread_title}',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nFrom: {sender_name}\nThread: {thread_title}\nPreview: {message_preview}\nMessages: {profile_url}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Event invitation (email)
+                'event_key' => 'alumni.event_invitation',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Alumni Event Invitation - {event_title}',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nEvent: {event_title}\nType: {event_type}\nDate: {event_date}\nTime: {event_time}\nVenue: {event_venue}\nRSVP Deadline: {rsvp_deadline}\nEvent Page: {profile_url}\nSchool: {school_name}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Event RSVP reminder (email)
+                'event_key' => 'alumni.event_rsvp_reminder',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'RSVP Reminder - {event_title}',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nEvent: {event_title}\nType: {event_type}\nDate: {event_date}\nTime: {event_time}\nVenue: {event_venue}\nRSVP Deadline: {rsvp_deadline}\nCurrent RSVP: {rsvp_status}\nEvent Page: {profile_url}\nSchool: {school_name}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Badge earned (email)
+                'event_key' => 'alumni.badge_earned',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Alumni Badge Earned - {badge_name}',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nBadge: {badge_name}\nDescription: {badge_description}\nBadges: {profile_url}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Account deletion request received (email)
+                'event_key' => 'alumni.account_deletion_requested',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Alumni Account Deletion Request Received',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nStatus: {account_status}\nReason: {reason}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Account deactivated (email)
+                'event_key' => 'alumni.account_deactivated',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Alumni Account Deactivated',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nStatus: {account_status}\nReason: {reason}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 2: Account reactivated (email)
+                'event_key' => 'alumni.account_reactivated',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Alumni Account Reactivated',
+                'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nStatus: {account_status}\nSchool: {school_name}\nDate: {date}",
                 'variables' => $alumniVariables,
             ],
         ];

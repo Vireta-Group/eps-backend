@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Concerns;
 
+use App\Models\AlumniAccount;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -71,6 +72,22 @@ trait InteractsWithAlumni
         }
 
         return null;
+    }
+
+    protected function portalAccount(Request $request): AlumniAccount|JsonResponse
+    {
+        $user = $request->user();
+        if (! $user instanceof AlumniAccount) {
+            return $this->alumniError('Alumni portal access requires an alumni account token.', 403);
+        }
+        if (! in_array($user->account_status, [AlumniAccount::STATUS_ACTIVE, AlumniAccount::STATUS_DELETION_REQUESTED], true)) {
+            return $this->alumniError('Your alumni account is not active. Please activate or reactivate your account first.', 403);
+        }
+        if (! $user->alumni_id) {
+            return $this->alumniError('Alumni profile is not linked with this account.', 403);
+        }
+
+        return $user;
     }
 
     protected function validationFailure(ValidationException $e): JsonResponse

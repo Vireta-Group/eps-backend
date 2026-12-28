@@ -377,6 +377,12 @@ class AlumniRegistrationService
             } catch (\Throwable) {
                 // Notification failure must never block registration.
             }
+
+            try {
+                app(AlumniPortalAuthService::class)->provisionAccount($alumni);
+            } catch (\Throwable) {
+                // Portal account provisioning must never block registration.
+            }
         }
 
         return [$alumni->load(['batch', 'contact', 'professionalProfile']), $created];

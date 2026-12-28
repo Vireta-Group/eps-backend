@@ -3,11 +3,14 @@
 namespace App\Services\Alumni\Concerns;
 
 use App\Models\Alumni;
+use App\Models\AlumniAccount;
+use App\Models\AlumniAuthToken;
 use App\Models\AlumniBatch;
 use App\Models\AlumniCareerHistory;
 use App\Models\AlumniContact;
 use App\Models\AlumniLocation;
 use App\Models\AlumniMassUpdateCampaign;
+use App\Models\AlumniPortalNotification;
 use App\Models\AlumniProfessionalProfile;
 use App\Models\AlumniUpdateHistory;
 use App\Models\AlumniVerificationCampaign;
@@ -48,6 +51,60 @@ trait AlumniHelpers
         'alumni_verification_campaign_started' => 'Alumni Annual Verification Campaign Started',
         'alumni_verification_campaign_sent' => 'Alumni Annual Verification Campaign Sent',
         'alumni_verification_campaign_completed' => 'Alumni Annual Verification Campaign Completed',
+        'alumni_portal_account_created' => 'Alumni Portal Account Created',
+        'alumni_portal_activation_sent' => 'Alumni Portal Activation Sent',
+        'alumni_portal_account_activated' => 'Alumni Portal Account Activated',
+        'alumni_portal_login' => 'Alumni Portal Login',
+        'alumni_portal_login_failed' => 'Alumni Portal Login Failed',
+        'alumni_portal_login_otp_sent' => 'Alumni Portal Login OTP Sent',
+        'alumni_portal_two_factor_sent' => 'Alumni Portal Two-Factor OTP Sent',
+        'alumni_portal_two_factor_updated' => 'Alumni Portal Two-Factor Setting Updated',
+        'alumni_portal_password_changed' => 'Alumni Portal Password Changed',
+        'alumni_portal_password_reset_requested' => 'Alumni Portal Password Reset Requested',
+        'alumni_portal_password_reset' => 'Alumni Portal Password Reset',
+        'alumni_portal_logout' => 'Alumni Portal Logout',
+        'alumni_portal_account_deactivated' => 'Alumni Portal Account Deactivated',
+        'alumni_portal_account_reactivated' => 'Alumni Portal Account Reactivated',
+        'alumni_portal_deletion_requested' => 'Alumni Portal Account Deletion Requested',
+        'alumni_portal_deletion_approved' => 'Alumni Portal Account Deletion Approved',
+        'alumni_portal_deletion_rejected' => 'Alumni Portal Account Deletion Rejected',
+        'alumni_portal_data_exported' => 'Alumni Portal Data Exported',
+        'alumni_portal_personal_updated' => 'Alumni Portal Personal Information Updated',
+        'alumni_portal_contact_updated' => 'Alumni Portal Contact Information Updated',
+        'alumni_portal_professional_updated' => 'Alumni Portal Professional Information Updated',
+        'alumni_portal_skills_updated' => 'Alumni Portal Skills Updated',
+        'alumni_portal_career_added' => 'Alumni Portal Career Entry Added',
+        'alumni_portal_career_updated' => 'Alumni Portal Career Entry Updated',
+        'alumni_portal_career_deleted' => 'Alumni Portal Career Entry Deleted',
+        'alumni_portal_education_updated' => 'Alumni Portal Education History Updated',
+        'alumni_portal_location_updated' => 'Alumni Portal Location Updated',
+        'alumni_portal_bio_updated' => 'Alumni Portal Bio/Interests Updated',
+        'alumni_portal_privacy_updated' => 'Alumni Portal Privacy Settings Updated',
+        'alumni_dob_verification_requested' => 'Alumni Date of Birth Verification Requested',
+        'alumni_dob_verified' => 'Alumni Date of Birth Verified',
+        'alumni_badge_synced' => 'Alumni Badges Synchronized',
+        'alumni_badge_revoked' => 'Alumni Badge Revoked',
+        'alumni_badge_shared' => 'Alumni Badge Shared on LinkedIn',
+        'alumni_connection_requested' => 'Alumni Connection Requested',
+        'alumni_connection_accepted' => 'Alumni Connection Accepted',
+        'alumni_connection_ignored' => 'Alumni Connection Request Ignored',
+        'alumni_connection_cancelled' => 'Alumni Connection Request Cancelled',
+        'alumni_connection_removed' => 'Alumni Connection Removed',
+        'alumni_message_thread_started' => 'Alumni Message Thread Started',
+        'alumni_message_sent' => 'Alumni Message Sent',
+        'alumni_message_request_accepted' => 'Alumni Message Request Accepted',
+        'alumni_message_request_declined' => 'Alumni Message Request Declined',
+        'alumni_event_created' => 'Alumni Event Created',
+        'alumni_event_updated' => 'Alumni Event Updated',
+        'alumni_event_invited' => 'Alumni Event Invitations Sent',
+        'alumni_event_reminder_sent' => 'Alumni Event RSVP Reminders Sent',
+        'alumni_event_rsvp_submitted' => 'Alumni Event RSVP Submitted',
+        'alumni_event_rsvp_changed' => 'Alumni Event RSVP Changed',
+        'alumni_event_completed' => 'Alumni Event Completed',
+        'alumni_event_cancelled' => 'Alumni Event Cancelled',
+        'alumni_news_created' => 'Alumni News/Update Created',
+        'alumni_news_updated' => 'Alumni News/Update Updated',
+        'alumni_news_deleted' => 'Alumni News/Update Deleted',
     ];
 
     protected function fail(string $message, string $field = 'alumni'): never
@@ -244,6 +301,12 @@ trait AlumniHelpers
 
         $alumni->forceFill($attributes)->save();
 
+        try {
+            app(\App\Services\Alumni\AlumniBadgeService::class)->syncBadges($alumni->fresh());
+        } catch (\Throwable) {
+            // Badge sync must never block profile completion updates.
+        }
+
         return [
             'percent' => $calc['percent'],
             'label' => $calc['label'],
@@ -263,7 +326,7 @@ trait AlumniHelpers
         string $updateType,
         array $oldValues,
         array $newValues,
-        ?User $actor = null,
+        User|AlumniAccount|null $actor = null,
         string $source = 'admin',
         ?string $notes = null,
         bool $force = false
@@ -288,12 +351,29 @@ trait AlumniHelpers
             'update_type' => $updateType,
             'source' => $source,
             'changed_by' => $actor?->id,
-            'changed_by_name' => $actor ? ($actor->name_en ?: ($actor->name_bn ?: $actor->email)) : null,
+            'changed_by_name' => $this->actorDisplayName($actor),
             'old_values' => $oldValues ?: null,
             'new_values' => $newValues ?: null,
             'changed_fields' => $changed,
             'notes' => $notes,
         ]);
+    }
+
+    protected function actorDisplayName(User|AlumniAccount|null $actor): ?string
+    {
+        if (! $actor) {
+            return null;
+        }
+        if ($actor instanceof AlumniAccount) {
+            $alumni = $actor->relationLoaded('alumni') ? $actor->alumni : $actor->alumni()->first();
+            if ($alumni) {
+                return $alumni->full_name_en ?: ($alumni->full_name_bn ?: ($actor->email ?: $actor->mobile));
+            }
+
+            return $actor->email ?: $actor->mobile;
+        }
+
+        return $actor->name_en ?: ($actor->name_bn ?: $actor->email);
     }
 
     protected function historyValue(mixed $value): string
@@ -310,7 +390,7 @@ trait AlumniHelpers
 
     protected function alumniLogAudit(
         string $tenantId,
-        ?User $actor,
+        User|AlumniAccount|null $actor,
         string $action,
         ?string $entityType = 'alumni',
         ?string $entityId = null,
@@ -323,7 +403,7 @@ trait AlumniHelpers
             app(AuditService::class)->record(
                 $tenantId,
                 $actor?->id,
-                $actor?->user_type,
+                $actor instanceof AlumniAccount ? 'alumni' : $actor?->user_type,
                 $action,
                 'alumni',
                 $entityType,
@@ -337,6 +417,95 @@ trait AlumniHelpers
             );
         } catch (\Throwable) {
             // Audit failures must never block alumni operations.
+        }
+    }
+
+    /**
+     * Create a hashed one-time token / OTP for alumni portal auth flows.
+     */
+    protected function issueAlumniAuthToken(
+        AlumniAccount $account,
+        string $purpose,
+        string $channel,
+        ?string $target,
+        int $expiresMinutes,
+        ?string $tokenPlain = null,
+        ?string $codePlain = null,
+        array $metadata = [],
+        bool $expirePrevious = true
+    ): AlumniAuthToken {
+        if ($expirePrevious) {
+            AlumniAuthToken::where('tenant_id', $account->tenant_id)
+                ->where('account_id', $account->id)
+                ->where('purpose', $purpose)
+                ->where('channel', $channel)
+                ->where('status', AlumniAuthToken::STATUS_PENDING)
+                ->update(['status' => AlumniAuthToken::STATUS_EXPIRED]);
+        }
+
+        return AlumniAuthToken::create([
+            'tenant_id' => $account->tenant_id,
+            'account_id' => $account->id,
+            'alumni_id' => $account->alumni_id,
+            'purpose' => $purpose,
+            'channel' => $channel,
+            'target' => $target,
+            'token_hash' => $tokenPlain !== null ? hash('sha256', $tokenPlain) : null,
+            'code_hash' => $codePlain !== null ? hash('sha256', $codePlain) : null,
+            'attempts' => 0,
+            'max_attempts' => 5,
+            'status' => AlumniAuthToken::STATUS_PENDING,
+            'sent_at' => now(),
+            'expires_at' => now()->addMinutes($expiresMinutes),
+            'metadata' => $metadata ?: null,
+        ]);
+    }
+
+    protected function maskContactTarget(string $target, string $channel): string
+    {
+        if ($channel === AlumniAuthToken::CHANNEL_EMAIL) {
+            [$name, $domain] = array_pad(explode('@', $target, 2), 2, '');
+            $visible = substr($name, 0, 2);
+
+            return $visible.str_repeat('*', max(1, strlen($name) - 2)).($domain !== '' ? '@'.$domain : '');
+        }
+
+        return strlen($target) > 4
+            ? str_repeat('*', strlen($target) - 4).substr($target, -4)
+            : str_repeat('*', strlen($target));
+    }
+
+    protected function notifyPortal(
+        ?AlumniAccount $account,
+        string $title,
+        ?string $body = null,
+        string $notificationType = AlumniPortalNotification::TYPE_SYSTEM,
+        ?string $eventKey = null,
+        ?array $data = null,
+        ?string $actionUrl = null,
+        ?string $relatedType = null,
+        ?string $relatedId = null
+    ): ?AlumniPortalNotification {
+        if (! $account) {
+            return null;
+        }
+        try {
+            return AlumniPortalNotification::create([
+                'tenant_id' => $account->tenant_id,
+                'account_id' => $account->id,
+                'alumni_id' => $account->alumni_id,
+                'event_key' => $eventKey,
+                'title' => $title,
+                'body' => $body,
+                'notification_type' => $notificationType,
+                'related_type' => $relatedType,
+                'related_id' => $relatedId,
+                'action_url' => $actionUrl,
+                'data' => $data,
+                'is_read' => false,
+            ]);
+        } catch (\Throwable) {
+            return null;
         }
     }
 

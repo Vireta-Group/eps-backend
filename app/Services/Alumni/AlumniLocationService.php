@@ -3,6 +3,7 @@
 namespace App\Services\Alumni;
 
 use App\Models\Alumni;
+use App\Models\AlumniAccount;
 use App\Models\AlumniLocation;
 use App\Models\User;
 use App\Services\Alumni\Concerns\AlumniHelpers;
@@ -35,7 +36,7 @@ class AlumniLocationService
         return $this->locationResponse($alumni, $viewerScope);
     }
 
-    public function update(string $tenantId, string $id, array $data, User $actor): array
+    public function update(string $tenantId, string $id, array $data, User|AlumniAccount $actor, string $source = 'admin'): array
     {
         $alumni = $this->findAlumni($tenantId, $id);
 
@@ -181,7 +182,7 @@ class AlumniLocationService
             'locations' => $this->allLocationRows($alumni),
         ];
 
-        $this->recordHistory($alumni, 'location', $old, $new, $actor, 'admin');
+        $this->recordHistory($alumni, 'location', $old, $new, $actor, $source);
         $this->recalcProfileCompletion($alumni);
         $this->alumniLogAudit($tenantId, $actor, 'alumni_location_updated', 'alumni', $alumni->id, $old, $new);
 

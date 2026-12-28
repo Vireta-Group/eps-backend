@@ -3,6 +3,7 @@
 namespace App\Services\Alumni;
 
 use App\Models\Alumni;
+use App\Models\AlumniAccount;
 use App\Models\AlumniBatch;
 use App\Models\AlumniContact;
 use App\Models\AlumniVerificationCampaign;
@@ -64,7 +65,7 @@ class AlumniContactService
         ];
     }
 
-    public function update(string $tenantId, string $alumniId, array $data, User $actor, string $source = 'admin'): array
+    public function update(string $tenantId, string $alumniId, array $data, User|AlumniAccount $actor, string $source = 'admin'): array
     {
         $alumni = $this->findAlumni($tenantId, $alumniId);
         $contact = AlumniContact::firstOrCreate(
@@ -124,12 +125,13 @@ class AlumniContactService
 
         $this->recordHistory($alumni, 'contact', $old, $new, $actor, $source);
         $this->recalcProfileCompletion($alumni);
+        $this->profiles->mirrorAccountContact($alumni);
         $this->alumniLogAudit($tenantId, $actor, 'alumni_contact_updated', 'alumni', $alumni->id, $old, $new);
 
         return $this->show($tenantId, $alumni->id);
     }
 
-    public function requestVerification(string $tenantId, string $alumniId, array $data, User $actor): array
+    public function requestVerification(string $tenantId, string $alumniId, array $data, User|AlumniAccount $actor): array
     {
         $alumni = $this->findAlumni($tenantId, $alumniId);
 
@@ -172,7 +174,7 @@ class AlumniContactService
         return $this->requestPayload($request);
     }
 
-    public function verifyRequest(string $tenantId, string $requestId, array $data, ?User $actor = null, ?string $alumniId = null): array
+    public function verifyRequest(string $tenantId, string $requestId, array $data, User|AlumniAccount|null $actor = null, ?string $alumniId = null): array
     {
         $request = $this->findVerificationRequest($tenantId, $requestId);
         if ($alumniId !== null && $request->alumni_id !== $alumniId) {
@@ -194,7 +196,7 @@ class AlumniContactService
         return $this->verifyIncoming($request, ['token' => $token], null, 'public');
     }
 
-    protected function verifyIncoming(AlumniVerificationRequest $request, array $data, ?User $actor, string $source): array
+    protected function verifyIncoming(AlumniVerificationRequest $request, array $data, User|AlumniAccount|null $actor, string $source): array
     {
         if ($request->status === AlumniVerificationRequest::STATUS_VERIFIED) {
             return [
@@ -336,7 +338,7 @@ class AlumniContactService
         string $purpose,
         string $target,
         ?AlumniVerificationCampaign $campaign,
-        ?User $actor,
+        User|AlumniAccount|null $actor,
         string $source
     ): AlumniVerificationRequest {
         $tenant = Tenant::find($alumni->tenant_id);

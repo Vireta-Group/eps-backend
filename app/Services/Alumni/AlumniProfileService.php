@@ -3,6 +3,7 @@
 namespace App\Services\Alumni;
 
 use App\Models\Alumni;
+use App\Models\AlumniAccount;
 use App\Models\AlumniBatch;
 use App\Models\AlumniCareerHistory;
 use App\Models\AlumniContact;
@@ -282,6 +283,7 @@ class AlumniProfileService
             'higher_ed_degree' => $profile->higher_ed_degree,
             'higher_ed_expected_graduation_year' => $profile->higher_ed_expected_graduation_year,
             'higher_ed_location' => $profile->higher_ed_location,
+            'mentor_available' => (bool) $profile->mentor_available,
         ];
     }
 
@@ -315,7 +317,7 @@ class AlumniProfileService
         ];
     }
 
-    public function update(string $tenantId, string $id, array $data, User $actor, string $source = 'admin'): array
+    public function update(string $tenantId, string $id, array $data, User|AlumniAccount $actor, string $source = 'admin'): array
     {
         $alumni = $this->findAlumni($tenantId, $id);
 
@@ -362,12 +364,37 @@ class AlumniProfileService
         $alumni->update($update);
         $this->recordHistory($alumni, 'profile', $old, $new, $actor, $source);
         $this->recalcProfileCompletion($alumni);
+        $this->mirrorAccountContact($alumni);
         $this->alumniLogAudit($tenantId, $actor, 'alumni_updated', 'alumni', $alumni->id, $old, $new);
 
         return $this->show($tenantId, $alumni->id);
     }
 
-    public function updateStatus(string $tenantId, string $id, array $data, User $actor): array
+    public function mirrorAccountContact(Alumni $alumni): void
+    {
+        try {
+            $account = AlumniAccount::where('tenant_id', $alumni->tenant_id)->where('alumni_id', $alumni->id)->first();
+            if (! $account) {
+                return;
+            }
+            $contact = AlumniContact::where('tenant_id', $alumni->tenant_id)->where('alumni_id', $alumni->id)->first();
+            $email = $contact?->email_personal ?: $contact?->email_professional;
+            $mobile = $contact?->mobile_primary;
+            if (filled($email) && $email !== $account->email) {
+                $account->email = $email;
+            }
+            if (filled($mobile) && $mobile !== $account->mobile) {
+                $account->mobile = $mobile;
+            }
+            if ($account->isDirty()) {
+                $account->save();
+            }
+        } catch (\Throwable) {
+            // Account mirroring must not block profile updates.
+        }
+    }
+
+    public function updateStatus(string $tenantId, string $id, array $data, User|AlumniAccount $actor): array
     {
         $alumni = $this->findAlumni($tenantId, $id);
         $status = $data['status'] ?? null;
@@ -392,7 +419,7 @@ class AlumniProfileService
         return $this->show($tenantId, $alumni->id);
     }
 
-    public function updateProfessional(string $tenantId, string $id, array $data, User $actor): array
+    public function updateProfessional(string $tenantId, string $id, array $data, User|AlumniAccount $actor, string $source = 'admin'): array
     {
         $alumni = $this->findAlumni($tenantId, $id);
         $profile = AlumniProfessionalProfile::firstOrCreate(
@@ -411,7 +438,7 @@ class AlumniProfileService
             'employment_status', 'current_organization', 'current_designation', 'industry', 'industry_custom',
             'department_division', 'job_start_date', 'work_city', 'work_country', 'work_email', 'linkedin_url',
             'higher_ed_institution', 'higher_ed_program', 'higher_ed_degree',
-            'higher_ed_expected_graduation_year', 'higher_ed_location',
+            'higher_ed_expected_graduation_year', 'higher_ed_location', 'mentor_available',
         ];
         $skillFields = ['professional_skills', 'expertise_areas', 'languages_known', 'certifications', 'publications', 'patents'];
 
@@ -420,9 +447,10 @@ class AlumniProfileService
         $update = [];
         foreach ($basicFields as $field) {
             if (array_key_exists($field, $data)) {
-                $old[$field] = $profile->getAttribute($field);
-                $new[$field] = $data[$field];
-                $update[$field] = $data[$field];
+                $value = $field === 'mentor_available' ? (bool) $data[$field] : $data[$field];
+                $old[$field] = $field === 'mentor_available' ? (bool) $profile->getAttribute($field) : $profile->getAttribute($field);
+                $new[$field] = $value;
+                $update[$field] = $value;
             }
         }
         $skillChanged = false;
@@ -442,7 +470,7 @@ class AlumniProfileService
         }
 
         $type = ($skillChanged && count(array_diff(array_keys($new), $skillFields)) === 0) ? 'skills' : 'professional';
-        $this->recordHistory($alumni, $type, $old, $new, $actor, 'admin');
+        $this->recordHistory($alumni, $type, $old, $new, $actor, $source);
         $this->recalcProfileCompletion($alumni);
         $this->alumniLogAudit($tenantId, $actor, 'alumni_professional_updated', 'alumni', $alumni->id, $old, $new);
 
@@ -485,7 +513,7 @@ class AlumniProfileService
         ];
     }
 
-    public function careerStore(string $tenantId, string $id, array $data, User $actor): array
+    public function careerStore(string $tenantId, string $id, array $data, User|AlumniAccount $actor, string $source = 'admin'): array
     {
         $alumni = $this->findAlumni($tenantId, $id);
 
@@ -519,14 +547,14 @@ class AlumniProfileService
             'updated_by' => $actor->id,
         ]);
 
-        $this->recordHistory($alumni, 'career', [], $this->careerPayload($entry), $actor, 'admin');
+        $this->recordHistory($alumni, 'career', [], $this->careerPayload($entry), $actor, $source);
         $this->recalcProfileCompletion($alumni);
         $this->alumniLogAudit($tenantId, $actor, 'alumni_career_added', 'alumni_career', $entry->id, null, $this->careerPayload($entry));
 
         return ['entry' => $this->careerPayload($entry)] + $this->careerIndex($tenantId, $id);
     }
 
-    public function careerUpdate(string $tenantId, string $id, string $careerId, array $data, User $actor): array
+    public function careerUpdate(string $tenantId, string $id, string $careerId, array $data, User|AlumniAccount $actor, string $source = 'admin'): array
     {
         $alumni = $this->findAlumni($tenantId, $id);
         if (! \Illuminate\Support\Str::isUuid($careerId)) {
@@ -562,14 +590,14 @@ class AlumniProfileService
         $entry->update($update);
         $new = $this->careerPayload($entry->fresh());
 
-        $this->recordHistory($alumni, 'career', $old, $new, $actor, 'admin');
+        $this->recordHistory($alumni, 'career', $old, $new, $actor, $source);
         $this->recalcProfileCompletion($alumni);
         $this->alumniLogAudit($tenantId, $actor, 'alumni_career_updated', 'alumni_career', $entry->id, $old, $new);
 
         return ['entry' => $new] + $this->careerIndex($tenantId, $id);
     }
 
-    public function careerDelete(string $tenantId, string $id, string $careerId, User $actor): array
+    public function careerDelete(string $tenantId, string $id, string $careerId, User|AlumniAccount $actor, string $source = 'admin'): array
     {
         $alumni = $this->findAlumni($tenantId, $id);
         if (! \Illuminate\Support\Str::isUuid($careerId)) {
@@ -583,7 +611,7 @@ class AlumniProfileService
         }
         $old = $this->careerPayload($entry);
         $entry->delete();
-        $this->recordHistory($alumni, 'career', $old, [], $actor, 'admin');
+        $this->recordHistory($alumni, 'career', $old, [], $actor, $source);
         $this->recalcProfileCompletion($alumni);
         $this->alumniLogAudit($tenantId, $actor, 'alumni_career_deleted', 'alumni_career', $entry->id, $old, null);
 
@@ -633,7 +661,7 @@ class AlumniProfileService
             ->all();
     }
 
-    public function recalculate(string $tenantId, string $id, User $actor): array
+    public function recalculate(string $tenantId, string $id, User|AlumniAccount $actor): array
     {
         $alumni = $this->findAlumni($tenantId, $id);
         $before = (bool) $alumni->badge_awarded;
@@ -648,7 +676,7 @@ class AlumniProfileService
     /**
      * Send incomplete profile reminders to incomplete (0-30%) alumni, excluding deceased records.
      */
-    public function sendProfileReminder(string $tenantId, array $filters, User $actor): array
+    public function sendProfileReminder(string $tenantId, array $filters, User|AlumniAccount $actor): array
     {
         $query = Alumni::where('tenant_id', $tenantId)
             ->where('status', '!=', Alumni::STATUS_DECEASED);

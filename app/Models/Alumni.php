@@ -63,9 +63,18 @@ class Alumni extends Model
 
     public const PRIVACY_PRIVATE = 'private';
 
+    public const PRIVACY_BATCH_ONLY = 'batch_only';
+
     public const PRIVACY_OPTIONS = [
         self::PRIVACY_PUBLIC => 'Public',
         self::PRIVACY_ALUMNI_ONLY => 'Alumni Only',
+        self::PRIVACY_PRIVATE => 'Private',
+    ];
+
+    public const PROFILE_PRIVACY_OPTIONS = [
+        self::PRIVACY_PUBLIC => 'Public',
+        self::PRIVACY_ALUMNI_ONLY => 'Alumni Network Only',
+        self::PRIVACY_BATCH_ONLY => 'Batch Only',
         self::PRIVACY_PRIVATE => 'Private',
     ];
 
@@ -82,7 +91,12 @@ class Alumni extends Model
         'date_of_birth',
         'gender',
         'blood_group',
+        'religion',
+        'bio_about',
+        'interests_hobbies',
         'photo_url',
+        'photo_crop',
+        'default_privacy',
         'admission_year',
         'graduation_year',
         'last_class_id',
@@ -122,6 +136,8 @@ class Alumni extends Model
         return [
             'date_of_birth' => 'date:Y-m-d',
             'deceased_at' => 'date:Y-m-d',
+            'interests_hobbies' => 'array',
+            'photo_crop' => 'array',
             'admission_year' => 'integer',
             'graduation_year' => 'integer',
             'final_gpa' => 'decimal:2',
@@ -200,5 +216,50 @@ class Alumni extends Model
     public function campaignRecipients(): HasMany
     {
         return $this->hasMany(AlumniCampaignRecipient::class, 'alumni_id');
+    }
+
+    public function account(): HasOne
+    {
+        return $this->hasOne(AlumniAccount::class, 'alumni_id');
+    }
+
+    public function badges(): HasMany
+    {
+        return $this->hasMany(AlumniBadge::class, 'alumni_id');
+    }
+
+    public function educations(): HasMany
+    {
+        return $this->hasMany(AlumniEducation::class, 'alumni_id');
+    }
+
+    public function privacySettings(): HasMany
+    {
+        return $this->hasMany(AlumniPrivacySetting::class, 'alumni_id');
+    }
+
+    public function connectionsSent(): HasMany
+    {
+        return $this->hasMany(AlumniConnection::class, 'requester_alumni_id');
+    }
+
+    public function connectionsReceived(): HasMany
+    {
+        return $this->hasMany(AlumniConnection::class, 'addressee_alumni_id');
+    }
+
+    public function portalNotifications(): HasMany
+    {
+        return $this->hasMany(AlumniPortalNotification::class, 'alumni_id');
+    }
+
+    public function eventInvitees(): HasMany
+    {
+        return $this->hasMany(AlumniEventInvitee::class, 'alumni_id');
+    }
+
+    public function sentMessages(): HasMany
+    {
+        return $this->hasMany(AlumniMessage::class, 'sender_alumni_id');
     }
 }

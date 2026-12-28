@@ -178,6 +178,16 @@ use App\Http\Controllers\Api\AlumniContactController;
 use App\Http\Controllers\Api\AlumniBatchController;
 use App\Http\Controllers\Api\AlumniCampaignController;
 use App\Http\Controllers\Api\PublicAlumniVerificationController;
+use App\Http\Controllers\Api\PublicAlumniAuthController;
+use App\Http\Controllers\Api\AlumniPortalController;
+use App\Http\Controllers\Api\AlumniPortalAccountController;
+use App\Http\Controllers\Api\AlumniPortalProfileController;
+use App\Http\Controllers\Api\AlumniPortalDirectoryController;
+use App\Http\Controllers\Api\AlumniPortalMessageController;
+use App\Http\Controllers\Api\AlumniPortalEventController;
+use App\Http\Controllers\Api\AlumniPortalBadgeController;
+use App\Http\Controllers\Api\AlumniPortalAdminController;
+use App\Http\Controllers\Api\AlumniPortalEventAdminController;
 use App\Http\Controllers\Api\PublicHealthEmergencyController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -2989,6 +2999,147 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('{campaign}/cancel', [AlumniContactController::class, 'annualCampaignCancel'])->whereUuid('campaign');
         });
 
+        // Module 19 Phase 2: Alumni Portal
+        Route::prefix('portal')->group(function () {
+            Route::get('dashboard', [AlumniPortalController::class, 'dashboard']);
+            Route::get('news/meta', [AlumniPortalController::class, 'newsMeta']);
+            Route::get('news', [AlumniPortalController::class, 'newsIndex']);
+            Route::get('news/{news}', [AlumniPortalController::class, 'newsShow'])->whereUuid('news');
+            Route::get('notifications/summary', [AlumniPortalController::class, 'notificationSummary']);
+            Route::post('notifications/read-all', [AlumniPortalController::class, 'readAllNotifications']);
+            Route::get('notifications', [AlumniPortalController::class, 'notifications']);
+            Route::post('notifications/{notification}/read', [AlumniPortalController::class, 'readNotification'])->whereUuid('notification');
+
+            // Portal account & security
+            Route::prefix('account')->group(function () {
+                Route::get('/', [AlumniPortalAccountController::class, 'account']);
+                Route::post('password/change', [AlumniPortalAccountController::class, 'changePassword']);
+                Route::post('two-factor/enable', [AlumniPortalAccountController::class, 'enableTwoFactor']);
+                Route::post('two-factor/disable', [AlumniPortalAccountController::class, 'disableTwoFactor']);
+                Route::get('login-history', [AlumniPortalAccountController::class, 'loginHistory']);
+                Route::get('security', [AlumniPortalAccountController::class, 'securityOverview']);
+                Route::post('deactivate', [AlumniPortalAccountController::class, 'deactivate']);
+                Route::post('delete-request', [AlumniPortalAccountController::class, 'requestDeletion']);
+                Route::get('data-export', [AlumniPortalAccountController::class, 'dataExport']);
+                Route::post('logout', [AlumniPortalAccountController::class, 'logout']);
+            });
+
+            // Portal profile update & privacy
+            Route::prefix('profile')->group(function () {
+                Route::get('meta', [AlumniPortalProfileController::class, 'meta']);
+                Route::get('/', [AlumniPortalProfileController::class, 'profile']);
+                Route::post('personal', [AlumniPortalProfileController::class, 'updatePersonal']);
+                Route::post('photo', [AlumniPortalProfileController::class, 'updatePhoto']);
+                Route::post('bio', [AlumniPortalProfileController::class, 'updateBio']);
+                Route::post('dob/verification-request', [AlumniPortalProfileController::class, 'requestDobVerification']);
+                Route::post('dob/verify', [AlumniPortalProfileController::class, 'verifyDob']);
+                Route::post('contact', [AlumniPortalProfileController::class, 'updateContact']);
+                Route::post('professional', [AlumniPortalProfileController::class, 'updateProfessional']);
+                Route::post('skills', [AlumniPortalProfileController::class, 'updateSkills']);
+                Route::get('career', [AlumniPortalProfileController::class, 'careerIndex']);
+                Route::post('career', [AlumniPortalProfileController::class, 'careerStore']);
+                Route::post('career/{career}/update', [AlumniPortalProfileController::class, 'careerUpdate'])->whereUuid('career');
+                Route::post('career/{career}/delete', [AlumniPortalProfileController::class, 'careerDelete'])->whereUuid('career');
+                Route::get('education', [AlumniPortalProfileController::class, 'educationIndex']);
+                Route::post('education', [AlumniPortalProfileController::class, 'educationStore']);
+                Route::post('education/{education}/update', [AlumniPortalProfileController::class, 'educationUpdate'])->whereUuid('education');
+                Route::post('education/{education}/delete', [AlumniPortalProfileController::class, 'educationDelete'])->whereUuid('education');
+                Route::post('location', [AlumniPortalProfileController::class, 'updateLocation']);
+                Route::get('privacy', [AlumniPortalProfileController::class, 'privacySettings']);
+                Route::post('privacy', [AlumniPortalProfileController::class, 'updatePrivacy']);
+            });
+
+            // Network directory
+            Route::prefix('directory')->group(function () {
+                Route::get('meta', [AlumniPortalDirectoryController::class, 'meta']);
+                Route::get('/', [AlumniPortalDirectoryController::class, 'index']);
+                Route::get('{alumni}', [AlumniPortalDirectoryController::class, 'show'])->whereUuid('alumni');
+                Route::get('{alumni}/connection-status', [AlumniPortalDirectoryController::class, 'connectionStatus'])->whereUuid('alumni');
+                Route::get('{alumni}/mutual-connections', [AlumniPortalDirectoryController::class, 'mutual'])->whereUuid('alumni');
+            });
+
+            // Connections
+            Route::prefix('connections')->group(function () {
+                Route::get('meta', [AlumniPortalDirectoryController::class, 'connectionMeta']);
+                Route::get('pending/received', [AlumniPortalDirectoryController::class, 'pendingReceived']);
+                Route::get('pending/sent', [AlumniPortalDirectoryController::class, 'pendingSent']);
+                Route::get('/', [AlumniPortalDirectoryController::class, 'connections']);
+                Route::post('request', [AlumniPortalDirectoryController::class, 'connect']);
+                Route::post('{connection}/accept', [AlumniPortalDirectoryController::class, 'accept'])->whereUuid('connection');
+                Route::post('{connection}/ignore', [AlumniPortalDirectoryController::class, 'ignore'])->whereUuid('connection');
+                Route::post('{connection}/cancel', [AlumniPortalDirectoryController::class, 'cancel'])->whereUuid('connection');
+                Route::post('{connection}/remove', [AlumniPortalDirectoryController::class, 'remove'])->whereUuid('connection');
+            });
+
+            // Messaging
+            Route::prefix('messages')->group(function () {
+                Route::get('meta', [AlumniPortalMessageController::class, 'meta']);
+                Route::get('unread', [AlumniPortalMessageController::class, 'unread']);
+                Route::get('threads', [AlumniPortalMessageController::class, 'index']);
+                Route::post('threads/direct', [AlumniPortalMessageController::class, 'startDirect']);
+                Route::post('threads/batch', [AlumniPortalMessageController::class, 'startBatch']);
+                Route::get('threads/{thread}', [AlumniPortalMessageController::class, 'show'])->whereUuid('thread');
+                Route::post('threads/{thread}/send', [AlumniPortalMessageController::class, 'sendMessage'])->whereUuid('thread');
+                Route::post('threads/{thread}/read', [AlumniPortalMessageController::class, 'markRead'])->whereUuid('thread');
+                Route::post('threads/{thread}/accept', [AlumniPortalMessageController::class, 'acceptRequest'])->whereUuid('thread');
+                Route::post('threads/{thread}/decline', [AlumniPortalMessageController::class, 'declineRequest'])->whereUuid('thread');
+            });
+
+            // Event invitations & RSVP
+            Route::prefix('events')->group(function () {
+                Route::get('/', [AlumniPortalEventController::class, 'index']);
+                Route::get('{event}', [AlumniPortalEventController::class, 'show'])->whereUuid('event');
+                Route::post('{event}/rsvp', [AlumniPortalEventController::class, 'rsvp'])->whereUuid('event');
+            });
+
+            // Profile badges
+            Route::prefix('badges')->group(function () {
+                Route::get('meta', [AlumniPortalBadgeController::class, 'meta']);
+                Route::get('/', [AlumniPortalBadgeController::class, 'index']);
+                Route::post('{badge}/share', [AlumniPortalBadgeController::class, 'share'])->whereUuid('badge');
+            });
+        });
+
+        // Module 19 Phase 2: Alumni Portal Administration
+        Route::prefix('portal-admin')->group(function () {
+            Route::prefix('accounts')->group(function () {
+                Route::get('meta', [AlumniPortalAdminController::class, 'accountsMeta']);
+                Route::get('/', [AlumniPortalAdminController::class, 'accounts']);
+                Route::get('{account}', [AlumniPortalAdminController::class, 'accountShow'])->whereUuid('account');
+                Route::post('{account}/resend-activation', [AlumniPortalAdminController::class, 'resendActivation'])->whereUuid('account');
+            });
+            Route::prefix('deletion-requests')->group(function () {
+                Route::get('/', [AlumniPortalAdminController::class, 'deletionRequests']);
+                Route::post('{account}/review', [AlumniPortalAdminController::class, 'reviewDeletion'])->whereUuid('account');
+            });
+            Route::prefix('news')->group(function () {
+                Route::get('meta', [AlumniPortalAdminController::class, 'newsMeta']);
+                Route::get('/', [AlumniPortalAdminController::class, 'newsIndex']);
+                Route::post('/', [AlumniPortalAdminController::class, 'newsStore']);
+                Route::get('{news}', [AlumniPortalAdminController::class, 'newsShow'])->whereUuid('news');
+                Route::post('{news}/update', [AlumniPortalAdminController::class, 'newsUpdate'])->whereUuid('news');
+                Route::post('{news}/delete', [AlumniPortalAdminController::class, 'newsDelete'])->whereUuid('news');
+            });
+            Route::prefix('badges')->group(function () {
+                Route::get('meta', [AlumniPortalAdminController::class, 'badgesMeta']);
+                Route::get('/', [AlumniPortalAdminController::class, 'badgeIndex']);
+                Route::post('award/{alumni}', [AlumniPortalAdminController::class, 'badgeAward'])->whereUuid('alumni');
+                Route::post('{badge}/revoke', [AlumniPortalAdminController::class, 'badgeRevoke'])->whereUuid('badge');
+            });
+            Route::prefix('events')->group(function () {
+                Route::get('meta', [AlumniPortalEventAdminController::class, 'meta']);
+                Route::get('/', [AlumniPortalEventAdminController::class, 'index']);
+                Route::post('/', [AlumniPortalEventAdminController::class, 'store']);
+                Route::get('{event}', [AlumniPortalEventAdminController::class, 'show'])->whereUuid('event');
+                Route::post('{event}/update', [AlumniPortalEventAdminController::class, 'update'])->whereUuid('event');
+                Route::post('{event}/send-invitations', [AlumniPortalEventAdminController::class, 'sendInvitations'])->whereUuid('event');
+                Route::post('{event}/send-reminders', [AlumniPortalEventAdminController::class, 'sendReminders'])->whereUuid('event');
+                Route::post('{event}/complete', [AlumniPortalEventAdminController::class, 'complete'])->whereUuid('event');
+                Route::post('{event}/cancel', [AlumniPortalEventAdminController::class, 'cancel'])->whereUuid('event');
+                Route::get('{event}/invitees', [AlumniPortalEventAdminController::class, 'invitees'])->whereUuid('event');
+            });
+        });
+
         // Static paths before {alumni}
         Route::get('location/meta', [AlumniLocationController::class, 'meta']);
         Route::get('contact/meta', [AlumniContactController::class, 'meta']);
@@ -3416,6 +3567,25 @@ Route::prefix('public/library/{tenant}/opac')->group(function () {
 
 // Module 19 Phase 1: Public Alumni Email Verification (no login required)
 Route::get('v1/alumni/verify/email/{token}', [PublicAlumniVerificationController::class, 'verifyEmail']);
+
+// Module 19 Phase 2: Public Alumni Portal Authentication (no login required)
+Route::prefix('v1/alumni/auth')->group(function () {
+    Route::get('meta', [PublicAlumniAuthController::class, 'meta']);
+    Route::get('activation-status', [PublicAlumniAuthController::class, 'activationStatus']);
+    Route::get('activate', [PublicAlumniAuthController::class, 'activationStatus']);
+    Route::post('activate', [PublicAlumniAuthController::class, 'activate']);
+    Route::post('resend-activation', [PublicAlumniAuthController::class, 'resendActivation']);
+    Route::post('login', [PublicAlumniAuthController::class, 'login']);
+    Route::post('login/otp/request', [PublicAlumniAuthController::class, 'requestLoginOtp']);
+    Route::post('login/otp/verify', [PublicAlumniAuthController::class, 'verifyLoginOtp']);
+    Route::post('login/two-factor/verify', [PublicAlumniAuthController::class, 'verifyTwoFactor']);
+    Route::post('login/google', [PublicAlumniAuthController::class, 'googleLogin']);
+    Route::post('login/facebook', [PublicAlumniAuthController::class, 'facebookLogin']);
+    Route::post('forgot-password', [PublicAlumniAuthController::class, 'forgotPassword']);
+    Route::get('reset-password', [PublicAlumniAuthController::class, 'resetPasswordStatus']);
+    Route::post('reset-password', [PublicAlumniAuthController::class, 'resetPassword']);
+    Route::post('reactivate', [PublicAlumniAuthController::class, 'reactivate']);
+});
 
 // Module 18 Phase 3: Public Certificate Verification Portal (no login required)
 Route::prefix('v1/certificates/verify')->group(function () {
