@@ -8,6 +8,7 @@ use App\Models\AlumniAuthToken;
 use App\Models\AlumniBatch;
 use App\Models\AlumniCareerHistory;
 use App\Models\AlumniContact;
+use App\Models\AlumniDonationAuditLog;
 use App\Models\AlumniLocation;
 use App\Models\AlumniMassUpdateCampaign;
 use App\Models\AlumniPortalNotification;
@@ -105,6 +106,27 @@ trait AlumniHelpers
         'alumni_news_created' => 'Alumni News/Update Created',
         'alumni_news_updated' => 'Alumni News/Update Updated',
         'alumni_news_deleted' => 'Alumni News/Update Deleted',
+        'alumni_donation_campaign_created' => 'Alumni Donation Campaign Created',
+        'alumni_donation_campaign_updated' => 'Alumni Donation Campaign Updated',
+        'alumni_donation_campaign_update_added' => 'Alumni Donation Campaign Update Added',
+        'alumni_donation_campaign_update_deleted' => 'Alumni Donation Campaign Update Deleted',
+        'alumni_donation_campaign_milestone' => 'Alumni Donation Campaign Milestone Reached',
+        'alumni_donation_share_recorded' => 'Alumni Donation Campaign Shared',
+        'alumni_donation_created' => 'Alumni Donation Created',
+        'alumni_donation_confirmed' => 'Alumni Donation Confirmed',
+        'alumni_donation_cancelled' => 'Alumni Donation Cancelled',
+        'alumni_donation_receipt_generated' => 'Alumni Donation Receipt Generated',
+        'alumni_donation_receipt_sent' => 'Alumni Donation Receipt Sent',
+        'alumni_donation_duplicate_receipt_requested' => 'Alumni Duplicate Donation Receipt Requested',
+        'alumni_donation_duplicate_receipt_processed' => 'Alumni Duplicate Donation Receipt Processed',
+        'alumni_donation_tax_certificate_generated' => 'Alumni Donation Tax Certificate Generated',
+        'alumni_donation_recurring_cancelled' => 'Alumni Recurring Donation Cancelled',
+        'alumni_donation_fund_usage_recorded' => 'Alumni Donation Fund Usage Recorded',
+        'alumni_donation_fund_report_generated' => 'Alumni Donation Fund Report Generated',
+        'alumni_donation_fund_report_published' => 'Alumni Donation Fund Report Published',
+        'alumni_donation_auditor_access_granted' => 'Alumni Donation Auditor Access Granted',
+        'alumni_donation_auditor_access_revoked' => 'Alumni Donation Auditor Access Revoked',
+        'alumni_donation_auditor_viewed' => 'Alumni Donation Auditor Record Viewed',
     ];
 
     protected function fail(string $message, string $field = 'alumni'): never
@@ -417,6 +439,45 @@ trait AlumniHelpers
             );
         } catch (\Throwable) {
             // Audit failures must never block alumni operations.
+        }
+    }
+
+    /**
+     * Record a Phase 3 donation audit entry in both the shared audit log and
+     * the dedicated donation audit trail (never blocks the main workflow).
+     */
+    protected function donationAuditLog(
+        string $tenantId,
+        User|AlumniAccount|null $actor,
+        string $action,
+        ?string $entityType = null,
+        ?string $entityId = null,
+        ?array $oldValues = null,
+        ?array $newValues = null,
+        ?string $campaignId = null,
+        ?string $donationId = null,
+        array $metadata = []
+    ): void {
+        $this->alumniLogAudit($tenantId, $actor, $action, $entityType, $entityId, $oldValues, $newValues);
+
+        try {
+            AlumniDonationAuditLog::create([
+                'tenant_id' => $tenantId,
+                'campaign_id' => $campaignId,
+                'donation_id' => $donationId,
+                'actor_id' => $actor?->id,
+                'actor_type' => $actor instanceof AlumniAccount ? 'alumni' : ($actor?->user_type ?? 'system'),
+                'action' => $action,
+                'entity_type' => $entityType,
+                'entity_id' => $entityId,
+                'old_values' => $oldValues,
+                'new_values' => $newValues,
+                'metadata' => $metadata ?: null,
+                'ip_address' => request()?->ip(),
+                'user_agent' => request()?->userAgent() ? Str::limit((string) request()?->userAgent(), 500, '') : null,
+            ]);
+        } catch (\Throwable) {
+            // Donation audit failures must never block operations.
         }
     }
 

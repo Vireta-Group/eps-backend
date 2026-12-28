@@ -220,6 +220,9 @@ class NotificationEngine
         ['event_key' => 'alumni.account_deletion_requested', 'label' => 'Alumni Portal - Account Deletion Requested', 'channels' => ['email']],
         ['event_key' => 'alumni.account_deactivated', 'label' => 'Alumni Portal - Account Deactivated', 'channels' => ['email']],
         ['event_key' => 'alumni.account_reactivated', 'label' => 'Alumni Portal - Account Reactivated', 'channels' => ['email']],
+        // Module 19 Phase 3: Alumni Donation Management
+        ['event_key' => 'alumni.donation_receipt', 'label' => 'Alumni Donation - Donation Receipt', 'channels' => ['email', 'sms', 'push']],
+        ['event_key' => 'alumni.donation_milestone', 'label' => 'Alumni Donation - Campaign Milestone Reached', 'channels' => ['email', 'push']],
     ];
 
     public function __construct(private readonly NotificationDispatchService $dispatcher) {}

@@ -70,6 +70,12 @@ class SettingsSeeder extends Seeder
             'event_title', 'event_type', 'event_date', 'event_time', 'event_venue',
             'rsvp_deadline', 'rsvp_status', 'rsvp_note', 'badge_name', 'badge_description',
             'privacy_label', 'account_status', 'reason', 'profile_url', 'share_url',
+            // Module 19 Phase 3: Alumni Donation Management
+            'donation_number', 'donation_receipt_number', 'receipt_number', 'donation_amount',
+            'donation_campaign', 'donation_payment_method', 'donation_transaction_id',
+            'donation_date', 'donation_message', 'donation_verify_url', 'donor_name',
+            'receipt_url', 'milestone_percent', 'milestone_title', 'campaign_url',
+            'raised_amount', 'target_amount', 'donor_count',
         ];
 
         $templates = [
@@ -3309,6 +3315,51 @@ class SettingsSeeder extends Seeder
                 'language' => 'en',
                 'subject' => 'Alumni Account Reactivated',
                 'body_template' => "{message}\nAlumni: {alumni_name} ({alumni_id})\nStatus: {account_status}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 3: Donation receipt (email)
+                'event_key' => 'alumni.donation_receipt',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Donation Receipt {donation_receipt_number} - {donation_campaign}',
+                'body_template' => "{message}\nReceipt No: {donation_receipt_number}\nDonation No: {donation_number}\nCampaign: {donation_campaign}\nAmount: BDT {donation_amount}\nPayment Method: {donation_payment_method}\nTransaction ID: {donation_transaction_id}\nDate: {donation_date}\nVerify: {donation_verify_url}\nReceipt: {receipt_url}\nSchool: {school_name}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 3: Donation receipt (sms)
+                'event_key' => 'alumni.donation_receipt',
+                'channel' => 'sms',
+                'language' => 'en',
+                'subject' => null,
+                'body_template' => 'Donation receipt {donation_receipt_number} for BDT {donation_amount} ({donation_campaign}). Thank you! {school_name}',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 3: Donation receipt (push)
+                'event_key' => 'alumni.donation_receipt',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Donation Receipt - {donation_receipt_number}',
+                'body_template' => '{message} ({donation_campaign})',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 3: Campaign milestone reached (email)
+                'event_key' => 'alumni.donation_milestone',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Milestone Reached - {campaign_title} ({milestone_percent}%)',
+                'body_template' => "{message}\nCampaign: {campaign_title}\nMilestone: {milestone_percent}%\nRaised: BDT {raised_amount} of BDT {target_amount}\nDonors: {donor_count}\nCampaign Page: {campaign_url}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 3: Campaign milestone reached (push)
+                'event_key' => 'alumni.donation_milestone',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Milestone Reached - {campaign_title}',
+                'body_template' => '{message} ({campaign_title} - {milestone_percent}%)',
                 'variables' => $alumniVariables,
             ],
         ];

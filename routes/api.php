@@ -188,6 +188,10 @@ use App\Http\Controllers\Api\AlumniPortalEventController;
 use App\Http\Controllers\Api\AlumniPortalBadgeController;
 use App\Http\Controllers\Api\AlumniPortalAdminController;
 use App\Http\Controllers\Api\AlumniPortalEventAdminController;
+use App\Http\Controllers\Api\AlumniDonationAdminController;
+use App\Http\Controllers\Api\AlumniPortalDonationController;
+use App\Http\Controllers\Api\AlumniDonationAuditorController;
+use App\Http\Controllers\Api\PublicAlumniDonationController;
 use App\Http\Controllers\Api\PublicHealthEmergencyController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -3098,6 +3102,37 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/', [AlumniPortalBadgeController::class, 'index']);
                 Route::post('{badge}/share', [AlumniPortalBadgeController::class, 'share'])->whereUuid('badge');
             });
+
+            // Module 19 Phase 3: Alumni Donations
+            Route::prefix('donations')->group(function () {
+                Route::get('meta', [AlumniPortalDonationController::class, 'meta']);
+                Route::get('dashboard', [AlumniPortalDonationController::class, 'dashboard']);
+                Route::post('donate', [AlumniPortalDonationController::class, 'donate']);
+                Route::get('campaigns/featured', [AlumniPortalDonationController::class, 'featuredCampaigns']);
+                Route::get('campaigns/recurring', [AlumniPortalDonationController::class, 'recurringCampaigns']);
+                Route::get('campaigns', [AlumniPortalDonationController::class, 'campaignsIndex']);
+                Route::get('campaigns/{campaign}/updates', [AlumniPortalDonationController::class, 'campaignUpdates']);
+                Route::get('campaigns/{campaign}/share-links', [AlumniPortalDonationController::class, 'campaignShareLinks']);
+                Route::post('campaigns/{campaign}/share', [AlumniPortalDonationController::class, 'campaignShare']);
+                Route::get('campaigns/{campaign}/donors', [AlumniPortalDonationController::class, 'campaignDonors']);
+                Route::post('campaigns/{campaign}/donate', [AlumniPortalDonationController::class, 'campaignDonate']);
+                Route::get('campaigns/{campaign}', [AlumniPortalDonationController::class, 'campaignShow']);
+                Route::get('recurring', [AlumniPortalDonationController::class, 'recurringIndex']);
+                Route::post('recurring/{recurring}/cancel', [AlumniPortalDonationController::class, 'recurringCancel'])->whereUuid('recurring');
+                Route::get('receipts/download-all', [AlumniPortalDonationController::class, 'receiptsDownloadAll']);
+                Route::get('receipts', [AlumniPortalDonationController::class, 'receiptsIndex']);
+                Route::get('receipts/{receipt}', [AlumniPortalDonationController::class, 'receiptsShow'])->whereUuid('receipt');
+                Route::get('receipts/{receipt}/print', [AlumniPortalDonationController::class, 'receiptsPrint'])->whereUuid('receipt');
+                Route::post('receipts/{receipt}/duplicate-request', [AlumniPortalDonationController::class, 'receiptsRequestDuplicate'])->whereUuid('receipt');
+                Route::get('duplicate-receipt-requests', [AlumniPortalDonationController::class, 'duplicateRequestsIndex']);
+                Route::get('tax-certificates', [AlumniPortalDonationController::class, 'taxCertificatesIndex']);
+                Route::get('tax-certificates/{certificate}', [AlumniPortalDonationController::class, 'taxCertificatesShow'])->whereUuid('certificate');
+                Route::get('tax-certificates/{certificate}/print', [AlumniPortalDonationController::class, 'taxCertificatesPrint'])->whereUuid('certificate');
+                Route::get('fund-reports', [AlumniPortalDonationController::class, 'fundReportsIndex']);
+                Route::get('fund-reports/{report}', [AlumniPortalDonationController::class, 'fundReportsShow'])->whereUuid('report');
+                Route::get('/', [AlumniPortalDonationController::class, 'donationsIndex']);
+                Route::get('{donation}', [AlumniPortalDonationController::class, 'donationsShow'])->whereUuid('donation');
+            });
         });
 
         // Module 19 Phase 2: Alumni Portal Administration
@@ -3138,6 +3173,71 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::post('{event}/cancel', [AlumniPortalEventAdminController::class, 'cancel'])->whereUuid('event');
                 Route::get('{event}/invitees', [AlumniPortalEventAdminController::class, 'invitees'])->whereUuid('event');
             });
+
+            // Module 19 Phase 3: Alumni Donation Administration
+            Route::prefix('donations')->group(function () {
+                Route::get('meta', [AlumniDonationAdminController::class, 'meta']);
+                Route::get('campaigns/meta', [AlumniDonationAdminController::class, 'campaignsMeta']);
+                Route::get('campaigns', [AlumniDonationAdminController::class, 'campaignsIndex']);
+                Route::post('campaigns', [AlumniDonationAdminController::class, 'campaignsStore']);
+                Route::get('campaigns/{campaign}', [AlumniDonationAdminController::class, 'campaignsShow'])->whereUuid('campaign');
+                Route::post('campaigns/{campaign}/update', [AlumniDonationAdminController::class, 'campaignsUpdate'])->whereUuid('campaign');
+                Route::get('campaigns/{campaign}/updates', [AlumniDonationAdminController::class, 'campaignUpdatesIndex'])->whereUuid('campaign');
+                Route::post('campaigns/{campaign}/updates', [AlumniDonationAdminController::class, 'campaignUpdatesStore'])->whereUuid('campaign');
+                Route::post('campaigns/{campaign}/updates/{update}/delete', [AlumniDonationAdminController::class, 'campaignUpdatesDelete'])->whereUuid(['campaign', 'update']);
+                Route::get('campaigns/{campaign}/share-links', [AlumniDonationAdminController::class, 'campaignShareLinks'])->whereUuid('campaign');
+                Route::post('campaigns/{campaign}/share', [AlumniDonationAdminController::class, 'campaignShare'])->whereUuid('campaign');
+                Route::get('campaigns/{campaign}/progress', [AlumniDonationAdminController::class, 'campaignProgress'])->whereUuid('campaign');
+                Route::post('campaigns/{campaign}/milestones/process', [AlumniDonationAdminController::class, 'campaignMilestonesProcess'])->whereUuid('campaign');
+                Route::get('campaigns/{campaign}/donors', [AlumniDonationAdminController::class, 'campaignDonors'])->whereUuid('campaign');
+                Route::get('donations/meta', [AlumniDonationAdminController::class, 'donationsMeta']);
+                Route::get('recurring', [AlumniDonationAdminController::class, 'recurringIndex']);
+                Route::post('recurring/{recurring}/cancel', [AlumniDonationAdminController::class, 'recurringCancel'])->whereUuid('recurring');
+                Route::get('receipts', [AlumniDonationAdminController::class, 'receiptsIndex']);
+                Route::get('receipts/{receipt}', [AlumniDonationAdminController::class, 'receiptsShow'])->whereUuid('receipt');
+                Route::get('receipts/{receipt}/print', [AlumniDonationAdminController::class, 'receiptsPrint'])->whereUuid('receipt');
+                Route::post('receipts/{receipt}/duplicate-request', [AlumniDonationAdminController::class, 'receiptsRequestDuplicate'])->whereUuid('receipt');
+                Route::get('duplicate-receipt-requests', [AlumniDonationAdminController::class, 'duplicateRequestsIndex']);
+                Route::post('duplicate-receipt-requests/{duplicateRequest}/process', [AlumniDonationAdminController::class, 'duplicateRequestsProcess'])->whereUuid('duplicateRequest');
+                Route::get('tax-certificates', [AlumniDonationAdminController::class, 'taxCertificatesIndex']);
+                Route::post('tax-certificates/annual', [AlumniDonationAdminController::class, 'taxCertificatesAnnualStore']);
+                Route::get('tax-certificates/{certificate}', [AlumniDonationAdminController::class, 'taxCertificatesShow'])->whereUuid('certificate');
+                Route::get('tax-certificates/{certificate}/print', [AlumniDonationAdminController::class, 'taxCertificatesPrint'])->whereUuid('certificate');
+                Route::get('fund-usages', [AlumniDonationAdminController::class, 'fundUsagesIndex']);
+                Route::post('fund-usages', [AlumniDonationAdminController::class, 'fundUsagesStore']);
+                Route::get('fund-reports', [AlumniDonationAdminController::class, 'fundReportsIndex']);
+                Route::post('fund-reports', [AlumniDonationAdminController::class, 'fundReportsStore']);
+                Route::get('fund-reports/{report}', [AlumniDonationAdminController::class, 'fundReportsShow'])->whereUuid('report');
+                Route::post('fund-reports/{report}/publish', [AlumniDonationAdminController::class, 'fundReportsPublish'])->whereUuid('report');
+                Route::get('fund-reports/{report}/print', [AlumniDonationAdminController::class, 'fundReportsPrint'])->whereUuid('report');
+                Route::get('auditor-access', [AlumniDonationAdminController::class, 'auditorAccessIndex']);
+                Route::post('auditor-access', [AlumniDonationAdminController::class, 'auditorAccessStore']);
+                Route::get('auditor-access/{access}', [AlumniDonationAdminController::class, 'auditorAccessShow'])->whereUuid('access');
+                Route::post('auditor-access/{access}/revoke', [AlumniDonationAdminController::class, 'auditorAccessRevoke'])->whereUuid('access');
+                Route::get('audit-trail', [AlumniDonationAdminController::class, 'auditTrail']);
+                Route::get('/', [AlumniDonationAdminController::class, 'donationsIndex']);
+                Route::post('/', [AlumniDonationAdminController::class, 'donationsStore']);
+                Route::get('{donation}', [AlumniDonationAdminController::class, 'donationsShow'])->whereUuid('donation');
+                Route::post('{donation}/confirm', [AlumniDonationAdminController::class, 'donationsConfirm'])->whereUuid('donation');
+                Route::post('{donation}/cancel', [AlumniDonationAdminController::class, 'donationsCancel'])->whereUuid('donation');
+                Route::post('{donation}/retry-accounting', [AlumniDonationAdminController::class, 'donationsRetryAccounting'])->whereUuid('donation');
+                Route::post('{donation}/tax-certificate', [AlumniDonationAdminController::class, 'donationsGenerateTaxCertificate'])->whereUuid('donation');
+            });
+        });
+
+        // Module 19 Phase 3: External Auditor Donation Oversight (Read-Only)
+        Route::prefix('auditor/donations')->group(function () {
+            Route::get('meta', [AlumniDonationAuditorController::class, 'meta']);
+            Route::get('access', [AlumniDonationAuditorController::class, 'access']);
+            Route::get('campaigns', [AlumniDonationAuditorController::class, 'campaigns']);
+            Route::get('campaigns/{campaign}', [AlumniDonationAuditorController::class, 'campaignShow'])->whereUuid('campaign');
+            Route::get('donations', [AlumniDonationAuditorController::class, 'donations']);
+            Route::get('donations/{donation}', [AlumniDonationAuditorController::class, 'donationShow'])->whereUuid('donation');
+            Route::get('receipts', [AlumniDonationAuditorController::class, 'receipts']);
+            Route::get('receipts/{receipt}', [AlumniDonationAuditorController::class, 'receiptShow'])->whereUuid('receipt');
+            Route::get('fund-reports', [AlumniDonationAuditorController::class, 'fundReports']);
+            Route::get('fund-reports/{report}', [AlumniDonationAuditorController::class, 'fundReportShow'])->whereUuid('report');
+            Route::get('audit-trail', [AlumniDonationAuditorController::class, 'auditTrail']);
         });
 
         // Static paths before {alumni}
@@ -3586,6 +3686,25 @@ Route::prefix('v1/alumni/auth')->group(function () {
     Route::post('reset-password', [PublicAlumniAuthController::class, 'resetPassword']);
     Route::post('reactivate', [PublicAlumniAuthController::class, 'reactivate']);
 });
+
+// Module 19 Phase 3: Public Alumni Donations (no login required)
+Route::prefix('public/alumni/{tenant}/donations')->group(function () {
+    Route::get('meta', [PublicAlumniDonationController::class, 'meta']);
+    Route::get('campaigns/featured', [PublicAlumniDonationController::class, 'featuredCampaigns']);
+    Route::get('campaigns/recurring', [PublicAlumniDonationController::class, 'recurringCampaigns']);
+    Route::get('campaigns', [PublicAlumniDonationController::class, 'campaigns']);
+    Route::get('campaigns/{campaign}/updates', [PublicAlumniDonationController::class, 'campaignUpdates']);
+    Route::get('campaigns/{campaign}/share-links', [PublicAlumniDonationController::class, 'campaignShareLinks']);
+    Route::post('campaigns/{campaign}/share', [PublicAlumniDonationController::class, 'campaignShare']);
+    Route::get('campaigns/{campaign}/donors', [PublicAlumniDonationController::class, 'campaignDonors']);
+    Route::get('campaigns/{campaign}/fund-reports', [PublicAlumniDonationController::class, 'campaignFundReports']);
+    Route::post('campaigns/{campaign}/donate', [PublicAlumniDonationController::class, 'campaignDonate']);
+    Route::get('campaigns/{campaign}', [PublicAlumniDonationController::class, 'campaignShow']);
+    Route::post('donate', [PublicAlumniDonationController::class, 'donate']);
+    Route::get('fund-reports', [PublicAlumniDonationController::class, 'fundReports']);
+    Route::get('fund-reports/{report}', [PublicAlumniDonationController::class, 'fundReportShow'])->whereUuid('report');
+});
+Route::get('v1/alumni/donations/receipts/verify/{code}', [PublicAlumniDonationController::class, 'verifyReceipt'])->where('code', '.*');
 
 // Module 18 Phase 3: Public Certificate Verification Portal (no login required)
 Route::prefix('v1/certificates/verify')->group(function () {
