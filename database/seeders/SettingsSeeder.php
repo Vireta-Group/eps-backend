@@ -84,6 +84,13 @@ class SettingsSeeder extends Seeder
             'story_title', 'story_status', 'story_url',
         ];
 
+        // Doc 20 (Asset Management Phase 2): shared variable superset for asset allocation notification templates
+        $assetAllocationVariables = [
+            'message', 'school_name', 'date', 'asset_name', 'asset_code', 'allocation_type',
+            'location_or_person', 'allocation_date', 'expected_return_date', 'purpose',
+            'condition_at_allocation', 'acknowledgement_reminder_count',
+        ];
+
         $templates = [
             [
                 'event_key' => 'attendance.absent',
@@ -2737,6 +2744,60 @@ class SettingsSeeder extends Seeder
                 'subject' => 'Campaign {action} - {campaign_name}',
                 'body_template' => "{message}\nCampaign: {campaign_name} ({campaign_code})\nType: {campaign_type_label}\nDate: {campaign_date}\nVenue: {venue}\nStatus: {status_label}\nAction By: {submitted_by}\nRejection Reason: {rejection_reason}\nComments: {comments}\nSchool: {school_name}",
                 'variables' => ['message', 'school_name', 'date', 'time', 'subject', 'campaign_name', 'campaign_code', 'campaign_type', 'campaign_type_label', 'campaign_date', 'campaign_time', 'venue', 'organizer_name', 'organizer_type_label', 'doctor_name', 'health_worker_name', 'service_organization', 'status', 'status_label', 'action', 'submitted_by', 'rejection_reason', 'comments'],
+            ],
+            [
+                // Doc 20 Phase 2: Asset allocated (push)
+                'event_key' => 'asset.allocation_assigned',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Asset Allocated - {asset_code}',
+                'body_template' => '{message} Asset: {asset_name} ({asset_code}). Assigned To: {location_or_person}. Date: {allocation_date}.',
+                'variables' => $assetAllocationVariables,
+            ],
+            [
+                // Doc 20 Phase 2: Asset allocated (email)
+                'event_key' => 'asset.allocation_assigned',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Asset Allocated - {asset_code}',
+                'body_template' => "{message}\nAsset: {asset_name} ({asset_code})\nType: {allocation_type}\nLocation/Person: {location_or_person}\nAllocation Date: {allocation_date}\nExpected Return: {expected_return_date}\nPurpose: {purpose}\nCondition at Allocation: {condition_at_allocation}\nSchool: {school_name}",
+                'variables' => $assetAllocationVariables,
+            ],
+            [
+                // Doc 20 Phase 2: Allocation acknowledgement request (push)
+                'event_key' => 'asset.allocation_ack_request',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Acknowledge Asset Receipt - {asset_code}',
+                'body_template' => '{message} Asset: {asset_name} ({asset_code}). Please confirm receipt and condition.',
+                'variables' => $assetAllocationVariables,
+            ],
+            [
+                // Doc 20 Phase 2: Allocation acknowledgement request (email)
+                'event_key' => 'asset.allocation_ack_request',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Acknowledge Asset Receipt - {asset_code}',
+                'body_template' => "{message}\nAsset: {asset_name} ({asset_code})\nLocation/Person: {location_or_person}\nAllocation Date: {allocation_date}\nCondition at Allocation: {condition_at_allocation}\nSchool: {school_name}",
+                'variables' => $assetAllocationVariables,
+            ],
+            [
+                // Doc 20 Phase 2: Allocation acknowledgement reminder (push)
+                'event_key' => 'asset.allocation_ack_reminder',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Reminder: Acknowledge Asset - {asset_code}',
+                'body_template' => '{message} Asset: {asset_name} ({asset_code}). Reminder count: {acknowledgement_reminder_count}.',
+                'variables' => $assetAllocationVariables,
+            ],
+            [
+                // Doc 20 Phase 2: Allocation acknowledgement reminder (email)
+                'event_key' => 'asset.allocation_ack_reminder',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Reminder: Acknowledge Asset - {asset_code}',
+                'body_template' => "{message}\nAsset: {asset_name} ({asset_code})\nLocation/Person: {location_or_person}\nAllocation Date: {allocation_date}\nReminder Count: {acknowledgement_reminder_count}\nSchool: {school_name}",
+                'variables' => $assetAllocationVariables,
             ],
             [
                 // Doc 18 (Certificate Management 3): Issue approval requested (push)

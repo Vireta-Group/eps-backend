@@ -3,8 +3,11 @@
 namespace App\Services\Asset\Concerns;
 
 use App\Models\Asset;
+use App\Models\AssetAllocation;
 use App\Models\AssetCategory;
+use App\Models\AssetMaintenanceRequest;
 use App\Models\AssetPhoto;
+use App\Models\AssetReturnRequest;
 use App\Models\AssetWarrantyClaim;
 use App\Models\Tenant;
 use App\Models\User;
@@ -30,6 +33,13 @@ trait AssetHelpers
         'asset_warranty_claim_updated' => 'Asset Warranty Claim Updated',
         'asset_depreciation_run' => 'Asset Depreciation Calculated',
         'asset_depreciation_posted' => 'Asset Depreciation Posted to Accounts',
+        'asset_allocated' => 'Asset Allocated',
+        'asset_allocation_acknowledged' => 'Asset Allocation Acknowledged',
+        'asset_allocation_reminder_sent' => 'Asset Allocation Reminder Sent',
+        'asset_returned' => 'Asset Returned',
+        'asset_damage_charge_processed' => 'Asset Damage Charge Processed',
+        'asset_maintenance_request_created' => 'Asset Maintenance Request Created',
+        'asset_quick_check' => 'Asset Quick Check',
     ];
 
     protected function fail(string $field, string $message): never
@@ -89,6 +99,144 @@ trait AssetHelpers
         }
 
         return $claim;
+    }
+
+    protected function findAssetAllocation(string $tenantId, string $id): AssetAllocation
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $allocation = AssetAllocation::where('tenant_id', $tenantId)->find($id);
+        if (! $allocation) {
+            abort(404);
+        }
+
+        return $allocation;
+    }
+
+    protected function findAssetReturnRequest(string $tenantId, string $id): AssetReturnRequest
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $return = AssetReturnRequest::where('tenant_id', $tenantId)->find($id);
+        if (! $return) {
+            abort(404);
+        }
+
+        return $return;
+    }
+
+    protected function assetCleanString(mixed $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+        $clean = trim((string) $value);
+
+        return $clean === '' ? null : $clean;
+    }
+
+    protected function normalizeAssetEvidence(mixed $value): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+        $items = [];
+        foreach (array_values($value) as $item) {
+            if (count($items) >= 20) {
+                break;
+            }
+            if (is_string($item) || is_numeric($item)) {
+                $clean = $this->assetCleanString($item);
+                if ($clean !== null) {
+                    $items[] = $clean;
+                }
+                continue;
+            }
+            if (is_array($item)) {
+                $normalized = [];
+                foreach (['file_path', 'path', 'url', 'name', 'caption'] as $key) {
+                    if (! array_key_exists($key, $item)) {
+                        continue;
+                    }
+                    $clean = $this->assetCleanString($item[$key]);
+                    if ($clean !== null) {
+                        $normalized[$key] = mb_substr($clean, 0, 500);
+                    }
+                }
+                if ($normalized !== []) {
+                    $items[] = $normalized;
+                }
+            }
+        }
+
+        return $items;
+    }
+
+    protected function assetUserName(?User $user): ?string
+    {
+        if (! $user) {
+            return null;
+        }
+        foreach (['name_en', 'name_bn', 'username', 'email'] as $key) {
+            $value = $this->assetCleanString($user->{$key} ?? null);
+            if ($value !== null) {
+                return $value;
+            }
+        }
+
+        return null;
+    }
+
+    protected function assetAllocationPlace(AssetAllocation $allocation): string
+    {
+        if ($allocation->allocation_type === AssetAllocation::TYPE_LOCATION) {
+            return $this->assetCleanString($allocation->location_name)
+                ?? (AssetAllocation::LOCATION_TYPES[$allocation->location_type] ?? 'Location');
+        }
+        $typeLabel = AssetAllocation::PERSON_TYPES[$allocation->person_type] ?? 'Person';
+        $name = $this->assetCleanString($allocation->person_name)
+            ?? $this->assetCleanString($allocation->recipient_name)
+            ?? 'Unassigned';
+
+        return $typeLabel.': '.$name;
+    }
+
+    protected function nextReturnNumber(string $tenantId): string
+    {
+        $year = now()->year;
+        $prefix = 'AR-'.$year.'-';
+        $numbers = AssetReturnRequest::where('tenant_id', $tenantId)
+            ->where('return_number', 'like', $prefix.'%')
+            ->pluck('return_number');
+        $max = 0;
+        foreach ($numbers as $number) {
+            $pos = strrpos((string) $number, '-');
+            if ($pos !== false) {
+                $max = max($max, (int) substr((string) $number, $pos + 1));
+            }
+        }
+
+        return $prefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    protected function nextMaintenanceRequestNumber(string $tenantId): string
+    {
+        $year = now()->year;
+        $prefix = 'MR-'.$year.'-';
+        $numbers = AssetMaintenanceRequest::where('tenant_id', $tenantId)
+            ->where('request_number', 'like', $prefix.'%')
+            ->pluck('request_number');
+        $max = 0;
+        foreach ($numbers as $number) {
+            $pos = strrpos((string) $number, '-');
+            if ($pos !== false) {
+                $max = max($max, (int) substr((string) $number, $pos + 1));
+            }
+        }
+
+        return $prefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
     }
 
     protected function assetLogAudit(

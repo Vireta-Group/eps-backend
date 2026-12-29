@@ -27,11 +27,14 @@ class Asset extends Model
 
     public const STATUS_LOST_STOLEN = 'lost_stolen';
 
+    public const STATUS_MAINTENANCE_QUEUE = 'maintenance_queue';
+
     public const STATUSES = [
         self::STATUS_ACTIVE => 'Active',
         self::STATUS_IDLE => 'Idle',
         self::STATUS_IN_USE => 'In Use (Allocated)',
         self::STATUS_UNDER_REPAIR => 'Under Repair',
+        self::STATUS_MAINTENANCE_QUEUE => 'Maintenance Queue',
         self::STATUS_DISPOSED => 'Disposed',
         self::STATUS_LOST_STOLEN => 'Lost/Stolen',
     ];
@@ -171,5 +174,26 @@ class Asset extends Model
     public function depreciationEntries(): HasMany
     {
         return $this->hasMany(AssetDepreciationEntry::class, 'asset_id')->orderBy('period_year')->orderBy('period_month');
+    }
+
+    public function allocations(): HasMany
+    {
+        return $this->hasMany(AssetAllocation::class, 'asset_id');
+    }
+
+    public function currentAllocation(): HasOne
+    {
+        return $this->hasOne(AssetAllocation::class, 'asset_id')
+            ->where('status', AssetAllocation::STATUS_ACTIVE);
+    }
+
+    public function returnRequests(): HasMany
+    {
+        return $this->hasMany(AssetReturnRequest::class, 'asset_id');
+    }
+
+    public function maintenanceRequests(): HasMany
+    {
+        return $this->hasMany(AssetMaintenanceRequest::class, 'asset_id');
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Services\Asset;
 
 use App\Models\Asset;
+use App\Models\AssetAllocation;
 use App\Models\AssetCategory;
 use App\Models\AssetDepreciationEntry;
 use App\Models\AssetPhoto;
@@ -91,6 +92,7 @@ class AssetRegisterService
                 'idle_count' => $statusCounts[Asset::STATUS_IDLE] ?? 0,
                 'in_use_count' => $statusCounts[Asset::STATUS_IN_USE] ?? 0,
                 'under_repair_count' => $statusCounts[Asset::STATUS_UNDER_REPAIR] ?? 0,
+                'maintenance_queue_count' => $statusCounts[Asset::STATUS_MAINTENANCE_QUEUE] ?? 0,
                 'disposed_count' => $statusCounts[Asset::STATUS_DISPOSED] ?? 0,
                 'lost_stolen_count' => $statusCounts[Asset::STATUS_LOST_STOLEN] ?? 0,
                 'status_counts' => $statusCounts,
@@ -530,6 +532,9 @@ class AssetRegisterService
                 $q->where('status', AssetDepreciationEntry::STATUS_POSTED)->orWhereNotNull('voucher_id');
             })->exists()) {
             $this->fail('asset', 'Asset has posted depreciation entries and cannot be deleted.');
+        }
+        if (AssetAllocation::where('tenant_id', $tenantId)->where('asset_id', $asset->id)->exists()) {
+            $this->fail('asset', 'Asset has allocation history and cannot be deleted.');
         }
         $snapshot = $asset->only(['asset_code', 'name_en', 'category_id', 'purchase_price', 'status']);
         $asset->delete();

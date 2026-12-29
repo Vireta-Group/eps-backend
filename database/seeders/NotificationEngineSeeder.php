@@ -1736,6 +1736,36 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 20 Phase 2: Asset allocated to recipient
+                'rule_name' => 'Asset Allocation Assigned',
+                'event_key' => 'asset.allocation_assigned',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 20 Phase 2: Allocation acknowledgement request
+                'rule_name' => 'Asset Allocation Acknowledgement Request',
+                'event_key' => 'asset.allocation_ack_request',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 20 Phase 2: Allocation acknowledgement reminder
+                'rule_name' => 'Asset Allocation Acknowledgement Reminder',
+                'event_key' => 'asset.allocation_ack_reminder',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {

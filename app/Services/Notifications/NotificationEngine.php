@@ -230,6 +230,10 @@ class NotificationEngine
         ['event_key' => 'alumni.mentorship_request', 'label' => 'Alumni Engagement - Mentorship Request', 'channels' => ['email']],
         ['event_key' => 'alumni.mentorship_status', 'label' => 'Alumni Engagement - Mentorship Status', 'channels' => ['email']],
         ['event_key' => 'alumni.story_status', 'label' => 'Alumni Engagement - Success Story Status', 'channels' => ['email']],
+        // Module 20 Phase 2: Asset Allocation
+        ['event_key' => 'asset.allocation_assigned', 'label' => 'Asset Management - Asset Allocated', 'channels' => ['push', 'email']],
+        ['event_key' => 'asset.allocation_ack_request', 'label' => 'Asset Management - Allocation Acknowledgement Request', 'channels' => ['push', 'email']],
+        ['event_key' => 'asset.allocation_ack_reminder', 'label' => 'Asset Management - Allocation Acknowledgement Reminder', 'channels' => ['push', 'email']],
     ];
 
     public function __construct(private readonly NotificationDispatchService $dispatcher) {}

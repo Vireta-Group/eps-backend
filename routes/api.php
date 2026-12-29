@@ -206,6 +206,8 @@ use App\Http\Controllers\Api\AssetCategoryController;
 use App\Http\Controllers\Api\AssetRegisterController;
 use App\Http\Controllers\Api\AssetWarrantyController;
 use App\Http\Controllers\Api\AssetDepreciationController;
+use App\Http\Controllers\Api\AssetAllocationController;
+use App\Http\Controllers\Api\AssetReturnController;
 use App\Http\Controllers\Api\PublicHealthEmergencyController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -3834,7 +3836,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/unsubscribes/{unsubscribe}/resubscribe', [NotificationEngineController::class, 'resubscribe'])->whereUuid('unsubscribe');
     });
 
-    // Module 20 Phase 1: Asset Management (Asset Register)
+    // Module 20 Phase 1: Asset Management (Asset Register) + Phase 2: Asset Allocation & Return
     Route::prefix('asset-management')->group(function () {
         Route::get('meta', [AssetRegisterController::class, 'meta']);
 
@@ -3884,6 +3886,36 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('reports/year-end-summary', [AssetDepreciationController::class, 'yearEndSummary']);
         Route::get('reports/valuation', [AssetDepreciationController::class, 'valuationReport']);
         Route::get('reports/annual-register', [AssetDepreciationController::class, 'annualRegisterReport']);
+
+        // Phase 2: Asset Allocation
+        Route::get('allocations/meta', [AssetAllocationController::class, 'meta']);
+        Route::get('allocations/recipients', [AssetAllocationController::class, 'recipients']);
+        Route::get('allocations/history/export', [AssetAllocationController::class, 'exportHistory']);
+        Route::get('allocations', [AssetAllocationController::class, 'index']);
+        Route::post('allocations', [AssetAllocationController::class, 'store']);
+        Route::get('allocations/{allocation}', [AssetAllocationController::class, 'show'])->whereUuid('allocation');
+        Route::post('allocations/{allocation}/acknowledge', [AssetAllocationController::class, 'acknowledge'])->whereUuid('allocation');
+        Route::post('allocations/{allocation}/send-reminder', [AssetAllocationController::class, 'sendReminder'])->whereUuid('allocation');
+        Route::get('allocations/{allocation}/handover-form', [AssetAllocationController::class, 'handoverForm'])->whereUuid('allocation');
+        Route::get('assets/{asset}/allocation-history', [AssetAllocationController::class, 'assetHistory'])->whereUuid('asset');
+
+        // Phase 2: Allocation Reports & Tracking
+        Route::get('reports/current-allocation', [AssetAllocationController::class, 'currentReport']);
+        Route::get('reports/allocations/by-person', [AssetAllocationController::class, 'byPersonReport']);
+        Route::get('reports/allocations/by-department', [AssetAllocationController::class, 'byDepartmentReport']);
+        Route::get('reports/allocations/by-location', [AssetAllocationController::class, 'byLocationReport']);
+        Route::get('reports/allocations/unallocated', [AssetAllocationController::class, 'unallocatedReport']);
+        Route::get('reports/allocations/long-term', [AssetAllocationController::class, 'longTermReport']);
+        Route::get('tracking/scan', [AssetAllocationController::class, 'scan']);
+        Route::post('tracking/quick-check', [AssetAllocationController::class, 'quickCheck']);
+        Route::get('tracking/location-map', [AssetAllocationController::class, 'locationMap']);
+
+        // Phase 2: Asset Return
+        Route::get('returns/meta', [AssetReturnController::class, 'meta']);
+        Route::get('returns', [AssetReturnController::class, 'index']);
+        Route::post('returns', [AssetReturnController::class, 'store']);
+        Route::get('returns/{return}', [AssetReturnController::class, 'show'])->whereUuid('return');
+        Route::post('returns/{return}/process-charge', [AssetReturnController::class, 'processCharge'])->whereUuid('return');
     });
 
 });

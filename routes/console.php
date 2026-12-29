@@ -108,3 +108,6 @@ Schedule::command('certificate:process-scheduled')->everyFiveMinutes();
 
 // Module 20 (Asset Management): monthly auto depreciation calculation + accounting posting
 Schedule::command('asset:process-depreciation')->monthlyOn(1, '06:10');
+
+// Module 20 (Asset Management Phase 2): allocation acknowledgement reminders
+Schedule::command('asset:send-allocation-reminders')->dailyAt('08:00');
