@@ -201,6 +201,7 @@ use App\Http\Controllers\Api\AlumniPortalReunionController;
 use App\Http\Controllers\Api\AlumniPortalMentorshipController;
 use App\Http\Controllers\Api\AlumniPortalStoryController;
 use App\Http\Controllers\Api\PublicAlumniEngagementController;
+use App\Http\Controllers\Api\AlumniAnalyticsController;
 use App\Http\Controllers\Api\PublicHealthEmergencyController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -3389,6 +3390,16 @@ Route::middleware('auth:sanctum')->group(function () {
                     Route::post('{story}/delete', [AlumniStoryAdminController::class, 'delete'])->whereUuid('story');
                     Route::get('{story}/engagement', [AlumniStoryAdminController::class, 'engagement'])->whereUuid('story');
                 });
+            });
+
+            // Module 19 Phase 5: Alumni Analytics & Reporting
+            Route::prefix('analytics')->group(function () {
+                Route::get('meta', [AlumniAnalyticsController::class, 'meta']);
+                Route::get('dashboard', [AlumniAnalyticsController::class, 'dashboard']);
+                Route::get('reports/directory', [AlumniAnalyticsController::class, 'directoryReport']);
+                Route::get('reports/donation', [AlumniAnalyticsController::class, 'donationReport']);
+                Route::get('reports/engagement', [AlumniAnalyticsController::class, 'engagementReport']);
+                Route::get('reports/impact', [AlumniAnalyticsController::class, 'impactReport']);
             });
         });
 
