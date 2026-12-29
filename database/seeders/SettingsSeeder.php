@@ -76,6 +76,12 @@ class SettingsSeeder extends Seeder
             'donation_date', 'donation_message', 'donation_verify_url', 'donor_name',
             'receipt_url', 'milestone_percent', 'milestone_title', 'campaign_url',
             'raised_amount', 'target_amount', 'donor_count',
+            // Module 19 Phase 4: Alumni Engagement
+            'newsletter_title', 'newsletter_summary', 'newsletter_frequency', 'newsletter_url',
+            'newsletter_edition', 'reunion_title', 'reunion_type', 'reunion_date', 'reunion_time',
+            'reunion_venue', 'reunion_registration_number', 'reunion_fee', 'mentor_name',
+            'mentee_name', 'mentorship_type', 'mentorship_status', 'mentor_status', 'review_note',
+            'story_title', 'story_status', 'story_url',
         ];
 
         $templates = [
@@ -3360,6 +3366,69 @@ class SettingsSeeder extends Seeder
                 'language' => 'en',
                 'subject' => 'Milestone Reached - {campaign_title}',
                 'body_template' => '{message} ({campaign_title} - {milestone_percent}%)',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 4: Newsletter published (email)
+                'event_key' => 'alumni.newsletter',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Alumni Newsletter - {newsletter_title}',
+                'body_template' => "{message}\nNewsletter: {newsletter_title}\nSummary: {newsletter_summary}\nFrequency: {newsletter_frequency}\nEdition: {newsletter_edition}\nRead Online: {newsletter_url}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 4: Newsletter published (push)
+                'event_key' => 'alumni.newsletter',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => '{newsletter_title}',
+                'body_template' => '{message} ({newsletter_summary})',
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 4: Reunion registration confirmed (email)
+                'event_key' => 'alumni.reunion_registration',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Reunion Registration Confirmed - {reunion_title}',
+                'body_template' => "{message}\nReunion: {reunion_title}\nType: {reunion_type}\nDate: {reunion_date}\nTime: {reunion_time}\nVenue: {reunion_venue}\nRegistration No: {reunion_registration_number}\nFee: BDT {reunion_fee}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 4: Mentor application status (email)
+                'event_key' => 'alumni.mentor_application_status',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Mentor Application Status - {mentor_status}',
+                'body_template' => "{message}\nMentor: {mentor_name}\nStatus: {mentor_status}\nReview Note: {review_note}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 4: Mentorship request received (email)
+                'event_key' => 'alumni.mentorship_request',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'New Mentorship Request - {mentee_name}',
+                'body_template' => "{message}\nMentor: {mentor_name}\nMentee: {mentee_name}\nType: {mentorship_type}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 4: Mentorship status updated (email)
+                'event_key' => 'alumni.mentorship_status',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Mentorship Status - {mentorship_status}',
+                'body_template' => "{message}\nMentor: {mentor_name}\nMentee: {mentee_name}\nType: {mentorship_type}\nStatus: {mentorship_status}\nSchool: {school_name}\nDate: {date}",
+                'variables' => $alumniVariables,
+            ],
+            [
+                // Doc 19 Phase 4: Success story status updated (email)
+                'event_key' => 'alumni.story_status',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Success Story Status - {story_status}',
+                'body_template' => "{message}\nAlumni: {alumni_name}\nStory: {story_title}\nStatus: {story_status}\nReview Note: {review_note}\nStory Link: {story_url}\nSchool: {school_name}\nDate: {date}",
                 'variables' => $alumniVariables,
             ],
         ];

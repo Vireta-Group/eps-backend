@@ -223,6 +223,13 @@ class NotificationEngine
         // Module 19 Phase 3: Alumni Donation Management
         ['event_key' => 'alumni.donation_receipt', 'label' => 'Alumni Donation - Donation Receipt', 'channels' => ['email', 'sms', 'push']],
         ['event_key' => 'alumni.donation_milestone', 'label' => 'Alumni Donation - Campaign Milestone Reached', 'channels' => ['email', 'push']],
+        // Module 19 Phase 4: Alumni Engagement
+        ['event_key' => 'alumni.newsletter', 'label' => 'Alumni Engagement - Newsletter Published', 'channels' => ['email', 'push']],
+        ['event_key' => 'alumni.reunion_registration', 'label' => 'Alumni Engagement - Reunion Registration', 'channels' => ['email']],
+        ['event_key' => 'alumni.mentor_application_status', 'label' => 'Alumni Engagement - Mentor Application Status', 'channels' => ['email']],
+        ['event_key' => 'alumni.mentorship_request', 'label' => 'Alumni Engagement - Mentorship Request', 'channels' => ['email']],
+        ['event_key' => 'alumni.mentorship_status', 'label' => 'Alumni Engagement - Mentorship Status', 'channels' => ['email']],
+        ['event_key' => 'alumni.story_status', 'label' => 'Alumni Engagement - Success Story Status', 'channels' => ['email']],
     ];
 
     public function __construct(private readonly NotificationDispatchService $dispatcher) {}

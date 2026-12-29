@@ -192,6 +192,15 @@ use App\Http\Controllers\Api\AlumniDonationAdminController;
 use App\Http\Controllers\Api\AlumniPortalDonationController;
 use App\Http\Controllers\Api\AlumniDonationAuditorController;
 use App\Http\Controllers\Api\PublicAlumniDonationController;
+use App\Http\Controllers\Api\AlumniNewsletterAdminController;
+use App\Http\Controllers\Api\AlumniReunionAdminController;
+use App\Http\Controllers\Api\AlumniMentorshipAdminController;
+use App\Http\Controllers\Api\AlumniStoryAdminController;
+use App\Http\Controllers\Api\AlumniPortalNewsletterController;
+use App\Http\Controllers\Api\AlumniPortalReunionController;
+use App\Http\Controllers\Api\AlumniPortalMentorshipController;
+use App\Http\Controllers\Api\AlumniPortalStoryController;
+use App\Http\Controllers\Api\PublicAlumniEngagementController;
 use App\Http\Controllers\Api\PublicHealthEmergencyController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -3133,6 +3142,80 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::get('/', [AlumniPortalDonationController::class, 'donationsIndex']);
                 Route::get('{donation}', [AlumniPortalDonationController::class, 'donationsShow'])->whereUuid('donation');
             });
+
+            // Module 19 Phase 4: Alumni Engagement (Portal)
+            Route::prefix('newsletters')->group(function () {
+                Route::get('meta', [AlumniPortalNewsletterController::class, 'meta']);
+                Route::post('unsubscribe', [AlumniPortalNewsletterController::class, 'unsubscribe']);
+                Route::get('preferences', [AlumniPortalNewsletterController::class, 'preferences']);
+                Route::post('preferences', [AlumniPortalNewsletterController::class, 'updatePreferences']);
+                Route::get('/', [AlumniPortalNewsletterController::class, 'archive']);
+                Route::get('{newsletter}', [AlumniPortalNewsletterController::class, 'show']);
+                Route::post('{newsletter}/track-open', [AlumniPortalNewsletterController::class, 'trackOpen']);
+                Route::post('{newsletter}/track-click', [AlumniPortalNewsletterController::class, 'trackClick']);
+                Route::get('{newsletter}/share-links', [AlumniPortalNewsletterController::class, 'shareLinks']);
+                Route::post('{newsletter}/share', [AlumniPortalNewsletterController::class, 'share']);
+            });
+            Route::prefix('reunions')->group(function () {
+                Route::get('meta', [AlumniPortalReunionController::class, 'meta']);
+                Route::post('registrations/{registration}/cancel', [AlumniPortalReunionController::class, 'cancelRegistration'])->whereUuid('registration');
+                Route::get('/', [AlumniPortalReunionController::class, 'index']);
+                Route::get('{reunion}', [AlumniPortalReunionController::class, 'show']);
+                Route::post('{reunion}/register', [AlumniPortalReunionController::class, 'register']);
+                Route::get('{reunion}/my-registration', [AlumniPortalReunionController::class, 'myRegistration']);
+                Route::get('{reunion}/photos', [AlumniPortalReunionController::class, 'photos']);
+                Route::post('{reunion}/photos', [AlumniPortalReunionController::class, 'uploadPhoto']);
+                Route::get('{reunion}/memories', [AlumniPortalReunionController::class, 'memories']);
+                Route::post('{reunion}/memories', [AlumniPortalReunionController::class, 'addMemory']);
+            });
+            Route::prefix('coordinator/batches')->group(function () {
+                Route::get('/', [AlumniPortalReunionController::class, 'coordinatorBatches']);
+                Route::get('{batch}/dashboard', [AlumniPortalReunionController::class, 'coordinatorDashboard'])->whereUuid('batch');
+                Route::get('{batch}/members', [AlumniPortalReunionController::class, 'coordinatorMembers'])->whereUuid('batch');
+                Route::get('{batch}/communications', [AlumniPortalReunionController::class, 'coordinatorCommunications'])->whereUuid('batch');
+                Route::post('{batch}/communications', [AlumniPortalReunionController::class, 'coordinatorSendCommunication'])->whereUuid('batch');
+                Route::get('{batch}/news', [AlumniPortalReunionController::class, 'coordinatorBatchNews'])->whereUuid('batch');
+                Route::post('{batch}/news', [AlumniPortalReunionController::class, 'coordinatorCreateBatchNews'])->whereUuid('batch');
+                Route::get('{batch}/reunions', [AlumniPortalReunionController::class, 'coordinatorReunions'])->whereUuid('batch');
+                Route::post('{batch}/reunions', [AlumniPortalReunionController::class, 'coordinatorOrganizeReunion'])->whereUuid('batch');
+            });
+            Route::prefix('mentorship')->group(function () {
+                Route::get('meta', [AlumniPortalMentorshipController::class, 'meta']);
+                Route::get('programs', [AlumniPortalMentorshipController::class, 'programs']);
+                Route::get('programs/{program}', [AlumniPortalMentorshipController::class, 'programShow'])->whereUuid('program');
+                Route::get('mentor-profile', [AlumniPortalMentorshipController::class, 'mentorProfile']);
+                Route::post('mentor-apply', [AlumniPortalMentorshipController::class, 'mentorApply']);
+                Route::get('mentors', [AlumniPortalMentorshipController::class, 'mentors']);
+                Route::get('mentors/{mentor}', [AlumniPortalMentorshipController::class, 'mentorShow'])->whereUuid('mentor');
+                Route::get('applications', [AlumniPortalMentorshipController::class, 'applications']);
+                Route::post('applications', [AlumniPortalMentorshipController::class, 'submitApplication']);
+                Route::get('applications/{application}', [AlumniPortalMentorshipController::class, 'applicationShow'])->whereUuid('application');
+                Route::get('applications/{application}/suggestions', [AlumniPortalMentorshipController::class, 'suggestions'])->whereUuid('application');
+                Route::post('applications/{application}/select-mentor', [AlumniPortalMentorshipController::class, 'selectMentor'])->whereUuid('application');
+                Route::get('mentorships', [AlumniPortalMentorshipController::class, 'mentorships']);
+                Route::get('mentorships/{mentorship}', [AlumniPortalMentorshipController::class, 'mentorshipShow'])->whereUuid('mentorship');
+                Route::post('mentorships/{mentorship}/approve', [AlumniPortalMentorshipController::class, 'approveMentorship'])->whereUuid('mentorship');
+                Route::post('mentorships/{mentorship}/decline', [AlumniPortalMentorshipController::class, 'declineMentorship'])->whereUuid('mentorship');
+                Route::post('mentorships/{mentorship}/sessions', [AlumniPortalMentorshipController::class, 'logSession'])->whereUuid('mentorship');
+                Route::post('mentorships/{mentorship}/sessions/{session}/complete', [AlumniPortalMentorshipController::class, 'completeSession'])->whereUuid(['mentorship', 'session']);
+                Route::post('mentorships/{mentorship}/complete', [AlumniPortalMentorshipController::class, 'completeMentorship'])->whereUuid('mentorship');
+                Route::post('sessions/{session}/feedback', [AlumniPortalMentorshipController::class, 'sessionFeedback'])->whereUuid('session');
+                Route::post('mentorships/{mentorship}/rate', [AlumniPortalMentorshipController::class, 'rateMentorship'])->whereUuid('mentorship');
+            });
+            Route::prefix('stories')->group(function () {
+                Route::get('meta', [AlumniPortalStoryController::class, 'meta']);
+                Route::post('comments/{comment}/delete', [AlumniPortalStoryController::class, 'deleteComment'])->whereUuid('comment');
+                Route::get('/', [AlumniPortalStoryController::class, 'index']);
+                Route::post('/', [AlumniPortalStoryController::class, 'store']);
+                Route::get('{story}', [AlumniPortalStoryController::class, 'show']);
+                Route::post('{story}/update', [AlumniPortalStoryController::class, 'update'])->whereUuid('story');
+                Route::post('{story}/react', [AlumniPortalStoryController::class, 'react']);
+                Route::get('{story}/comments', [AlumniPortalStoryController::class, 'comments']);
+                Route::post('{story}/comments', [AlumniPortalStoryController::class, 'comment']);
+                Route::get('{story}/share-links', [AlumniPortalStoryController::class, 'shareLinks']);
+                Route::post('{story}/share', [AlumniPortalStoryController::class, 'share']);
+                Route::post('{story}/connect', [AlumniPortalStoryController::class, 'connect']);
+            });
         });
 
         // Module 19 Phase 2: Alumni Portal Administration
@@ -3222,6 +3305,90 @@ Route::middleware('auth:sanctum')->group(function () {
                 Route::post('{donation}/cancel', [AlumniDonationAdminController::class, 'donationsCancel'])->whereUuid('donation');
                 Route::post('{donation}/retry-accounting', [AlumniDonationAdminController::class, 'donationsRetryAccounting'])->whereUuid('donation');
                 Route::post('{donation}/tax-certificate', [AlumniDonationAdminController::class, 'donationsGenerateTaxCertificate'])->whereUuid('donation');
+            });
+
+            // Module 19 Phase 4: Alumni Engagement Administration
+            Route::prefix('engagement')->group(function () {
+                Route::prefix('newsletters')->group(function () {
+                    Route::get('meta', [AlumniNewsletterAdminController::class, 'meta']);
+                    Route::get('analytics/overview', [AlumniNewsletterAdminController::class, 'analyticsOverview']);
+                    Route::get('subscriptions', [AlumniNewsletterAdminController::class, 'subscriptions']);
+                    Route::get('/', [AlumniNewsletterAdminController::class, 'index']);
+                    Route::post('/', [AlumniNewsletterAdminController::class, 'store']);
+                    Route::get('{newsletter}', [AlumniNewsletterAdminController::class, 'show'])->whereUuid('newsletter');
+                    Route::post('{newsletter}/update', [AlumniNewsletterAdminController::class, 'update'])->whereUuid('newsletter');
+                    Route::post('{newsletter}/delete', [AlumniNewsletterAdminController::class, 'delete'])->whereUuid('newsletter');
+                    Route::get('{newsletter}/articles', [AlumniNewsletterAdminController::class, 'articles'])->whereUuid('newsletter');
+                    Route::post('{newsletter}/articles', [AlumniNewsletterAdminController::class, 'storeArticle'])->whereUuid('newsletter');
+                    Route::post('{newsletter}/articles/{article}/update', [AlumniNewsletterAdminController::class, 'updateArticle'])->whereUuid(['newsletter', 'article']);
+                    Route::post('{newsletter}/articles/{article}/delete', [AlumniNewsletterAdminController::class, 'deleteArticle'])->whereUuid(['newsletter', 'article']);
+                    Route::post('{newsletter}/send', [AlumniNewsletterAdminController::class, 'send'])->whereUuid('newsletter');
+                    Route::get('{newsletter}/recipients', [AlumniNewsletterAdminController::class, 'recipients'])->whereUuid('newsletter');
+                    Route::get('{newsletter}/analytics', [AlumniNewsletterAdminController::class, 'newsletterAnalytics'])->whereUuid('newsletter');
+                    Route::get('{newsletter}/share-links', [AlumniNewsletterAdminController::class, 'shareLinks'])->whereUuid('newsletter');
+                    Route::post('{newsletter}/share', [AlumniNewsletterAdminController::class, 'share'])->whereUuid('newsletter');
+                });
+                Route::prefix('reunions')->group(function () {
+                    Route::get('meta', [AlumniReunionAdminController::class, 'meta']);
+                    Route::get('batch-news', [AlumniReunionAdminController::class, 'batchNewsIndex']);
+                    Route::post('batch-news', [AlumniReunionAdminController::class, 'createBatchNews']);
+                    Route::get('coordinators', [AlumniReunionAdminController::class, 'coordinators']);
+                    Route::post('coordinators', [AlumniReunionAdminController::class, 'assignCoordinator']);
+                    Route::post('coordinators/{coordinator}/status', [AlumniReunionAdminController::class, 'updateCoordinatorStatus'])->whereUuid('coordinator');
+                    Route::post('registrations/{registration}/fee', [AlumniReunionAdminController::class, 'updateFee'])->whereUuid('registration');
+                    Route::post('photos/{photo}/approve', [AlumniReunionAdminController::class, 'approvePhoto'])->whereUuid('photo');
+                    Route::post('photos/{photo}/delete', [AlumniReunionAdminController::class, 'deletePhoto'])->whereUuid('photo');
+                    Route::post('memories/{memory}/approve', [AlumniReunionAdminController::class, 'approveMemory'])->whereUuid('memory');
+                    Route::post('memories/{memory}/delete', [AlumniReunionAdminController::class, 'deleteMemory'])->whereUuid('memory');
+                    Route::get('/', [AlumniReunionAdminController::class, 'index']);
+                    Route::post('/', [AlumniReunionAdminController::class, 'store']);
+                    Route::get('{reunion}', [AlumniReunionAdminController::class, 'show'])->whereUuid('reunion');
+                    Route::post('{reunion}/update', [AlumniReunionAdminController::class, 'update'])->whereUuid('reunion');
+                    Route::post('{reunion}/delete', [AlumniReunionAdminController::class, 'delete'])->whereUuid('reunion');
+                    Route::post('{reunion}/status', [AlumniReunionAdminController::class, 'updateStatus'])->whereUuid('reunion');
+                    Route::post('{reunion}/link-event', [AlumniReunionAdminController::class, 'linkEvent'])->whereUuid('reunion');
+                    Route::get('{reunion}/registrations', [AlumniReunionAdminController::class, 'registrations'])->whereUuid('reunion');
+                    Route::get('{reunion}/photos', [AlumniReunionAdminController::class, 'photos'])->whereUuid('reunion');
+                    Route::get('{reunion}/memories', [AlumniReunionAdminController::class, 'memories'])->whereUuid('reunion');
+                });
+                Route::prefix('mentorship')->group(function () {
+                    Route::get('meta', [AlumniMentorshipAdminController::class, 'meta']);
+                    Route::get('dashboard', [AlumniMentorshipAdminController::class, 'dashboard']);
+                    Route::get('analytics', [AlumniMentorshipAdminController::class, 'analytics']);
+                    Route::get('programs', [AlumniMentorshipAdminController::class, 'programsIndex']);
+                    Route::post('programs', [AlumniMentorshipAdminController::class, 'programsStore']);
+                    Route::get('programs/{program}', [AlumniMentorshipAdminController::class, 'programsShow'])->whereUuid('program');
+                    Route::post('programs/{program}/update', [AlumniMentorshipAdminController::class, 'programsUpdate'])->whereUuid('program');
+                    Route::post('programs/{program}/delete', [AlumniMentorshipAdminController::class, 'programsDelete'])->whereUuid('program');
+                    Route::get('mentors', [AlumniMentorshipAdminController::class, 'mentorsIndex']);
+                    Route::get('mentors/{mentor}', [AlumniMentorshipAdminController::class, 'mentorShow'])->whereUuid('mentor');
+                    Route::post('mentors/{mentor}/approve', [AlumniMentorshipAdminController::class, 'approveMentor'])->whereUuid('mentor');
+                    Route::post('mentors/{mentor}/reject', [AlumniMentorshipAdminController::class, 'rejectMentor'])->whereUuid('mentor');
+                    Route::get('applications', [AlumniMentorshipAdminController::class, 'applicationsIndex']);
+                    Route::get('applications/{application}', [AlumniMentorshipAdminController::class, 'applicationShow'])->whereUuid('application');
+                    Route::get('applications/{application}/suggestions', [AlumniMentorshipAdminController::class, 'suggestions'])->whereUuid('application');
+                    Route::get('mentorships', [AlumniMentorshipAdminController::class, 'mentorshipsIndex']);
+                    Route::get('mentorships/{mentorship}', [AlumniMentorshipAdminController::class, 'mentorshipShow'])->whereUuid('mentorship');
+                    Route::post('mentorships/{mentorship}/approve', [AlumniMentorshipAdminController::class, 'approveMentorship'])->whereUuid('mentorship');
+                    Route::post('mentorships/{mentorship}/decline', [AlumniMentorshipAdminController::class, 'declineMentorship'])->whereUuid('mentorship');
+                    Route::post('mentorships/{mentorship}/sessions', [AlumniMentorshipAdminController::class, 'logSession'])->whereUuid('mentorship');
+                    Route::post('mentorships/{mentorship}/sessions/{session}/complete', [AlumniMentorshipAdminController::class, 'completeSession'])->whereUuid(['mentorship', 'session']);
+                    Route::post('mentorships/{mentorship}/complete', [AlumniMentorshipAdminController::class, 'completeMentorship'])->whereUuid('mentorship');
+                });
+                Route::prefix('stories')->group(function () {
+                    Route::get('meta', [AlumniStoryAdminController::class, 'meta']);
+                    Route::post('comments/{comment}/delete', [AlumniStoryAdminController::class, 'deleteComment'])->whereUuid('comment');
+                    Route::get('/', [AlumniStoryAdminController::class, 'index']);
+                    Route::post('/', [AlumniStoryAdminController::class, 'store']);
+                    Route::get('{story}', [AlumniStoryAdminController::class, 'show'])->whereUuid('story');
+                    Route::post('{story}/update', [AlumniStoryAdminController::class, 'update'])->whereUuid('story');
+                    Route::post('{story}/approve', [AlumniStoryAdminController::class, 'approve'])->whereUuid('story');
+                    Route::post('{story}/reject', [AlumniStoryAdminController::class, 'reject'])->whereUuid('story');
+                    Route::post('{story}/request-revision', [AlumniStoryAdminController::class, 'requestRevision'])->whereUuid('story');
+                    Route::post('{story}/feature', [AlumniStoryAdminController::class, 'feature'])->whereUuid('story');
+                    Route::post('{story}/delete', [AlumniStoryAdminController::class, 'delete'])->whereUuid('story');
+                    Route::get('{story}/engagement', [AlumniStoryAdminController::class, 'engagement'])->whereUuid('story');
+                });
             });
         });
 
@@ -3705,6 +3872,34 @@ Route::prefix('public/alumni/{tenant}/donations')->group(function () {
     Route::get('fund-reports/{report}', [PublicAlumniDonationController::class, 'fundReportShow'])->whereUuid('report');
 });
 Route::get('v1/alumni/donations/receipts/verify/{code}', [PublicAlumniDonationController::class, 'verifyReceipt'])->where('code', '.*');
+
+// Module 19 Phase 4: Public Alumni Engagement (no login required)
+Route::prefix('public/alumni/{tenant}/engagement')->group(function () {
+    Route::get('meta', [PublicAlumniEngagementController::class, 'meta']);
+    Route::get('newsletters', [PublicAlumniEngagementController::class, 'newsletters']);
+    Route::post('newsletters/unsubscribe', [PublicAlumniEngagementController::class, 'newsletterUnsubscribe']);
+    Route::post('newsletters/{newsletter}/track-open', [PublicAlumniEngagementController::class, 'newsletterTrackOpen']);
+    Route::post('newsletters/{newsletter}/track-click', [PublicAlumniEngagementController::class, 'newsletterTrackClick']);
+    Route::get('newsletters/{newsletter}/share-links', [PublicAlumniEngagementController::class, 'newsletterShareLinks']);
+    Route::post('newsletters/{newsletter}/share', [PublicAlumniEngagementController::class, 'newsletterShare']);
+    Route::get('newsletters/{newsletter}', [PublicAlumniEngagementController::class, 'newsletterShow']);
+    Route::get('reunions', [PublicAlumniEngagementController::class, 'reunions']);
+    Route::get('reunions/{reunion}/photos', [PublicAlumniEngagementController::class, 'reunionPhotos']);
+    Route::get('reunions/{reunion}/memories', [PublicAlumniEngagementController::class, 'reunionMemories']);
+    Route::get('reunions/{reunion}', [PublicAlumniEngagementController::class, 'reunionShow']);
+    Route::get('stories/featured', [PublicAlumniEngagementController::class, 'storiesFeatured']);
+    Route::get('stories/most-read', [PublicAlumniEngagementController::class, 'storiesMostRead']);
+    Route::get('stories', [PublicAlumniEngagementController::class, 'stories']);
+    Route::post('stories/{story}/react', [PublicAlumniEngagementController::class, 'storyReact']);
+    Route::get('stories/{story}/comments', [PublicAlumniEngagementController::class, 'storyComments']);
+    Route::post('stories/{story}/comments', [PublicAlumniEngagementController::class, 'storyComment']);
+    Route::get('stories/{story}/share-links', [PublicAlumniEngagementController::class, 'storyShareLinks']);
+    Route::post('stories/{story}/share', [PublicAlumniEngagementController::class, 'storyShare']);
+    Route::get('stories/{story}', [PublicAlumniEngagementController::class, 'storyShow']);
+    Route::get('mentorship/programs', [PublicAlumniEngagementController::class, 'mentorshipPrograms']);
+    Route::get('mentorship/mentors', [PublicAlumniEngagementController::class, 'mentors']);
+    Route::get('mentorship/mentors/{mentor}', [PublicAlumniEngagementController::class, 'mentorShow'])->whereUuid('mentor');
+});
 
 // Module 18 Phase 3: Public Certificate Verification Portal (no login required)
 Route::prefix('v1/certificates/verify')->group(function () {
