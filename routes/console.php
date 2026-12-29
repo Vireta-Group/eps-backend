@@ -105,3 +105,6 @@ Schedule::command('settings:backup-retention')->dailyAt('03:00');
 
 // Module 18 (Certificate Management): future-dated scheduled certificate issue + pending bulk issue batch processing
 Schedule::command('certificate:process-scheduled')->everyFiveMinutes();
+
+// Module 20 (Asset Management): monthly auto depreciation calculation + accounting posting
+Schedule::command('asset:process-depreciation')->monthlyOn(1, '06:10');

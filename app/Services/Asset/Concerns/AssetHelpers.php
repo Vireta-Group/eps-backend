@@ -1,0 +1,223 @@
+<?php
+
+namespace App\Services\Asset\Concerns;
+
+use App\Models\Asset;
+use App\Models\AssetCategory;
+use App\Models\AssetPhoto;
+use App\Models\AssetWarrantyClaim;
+use App\Models\Tenant;
+use App\Models\User;
+use App\Services\Settings\AuditService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+trait AssetHelpers
+{
+    public const ACTION_LABELS = [
+        'asset_category_created' => 'Asset Category Created',
+        'asset_category_updated' => 'Asset Category Updated',
+        'asset_category_deleted' => 'Asset Category Deleted',
+        'asset_created' => 'Asset Registered',
+        'asset_updated' => 'Asset Updated',
+        'asset_deleted' => 'Asset Deleted',
+        'asset_photo_added' => 'Asset Photo Added',
+        'asset_photo_deleted' => 'Asset Photo Deleted',
+        'asset_photo_primary_set' => 'Asset Primary Photo Set',
+        'asset_warranty_updated' => 'Asset Warranty/AMC Updated',
+        'asset_warranty_claim_created' => 'Asset Warranty Claim Created',
+        'asset_warranty_claim_updated' => 'Asset Warranty Claim Updated',
+        'asset_depreciation_run' => 'Asset Depreciation Calculated',
+        'asset_depreciation_posted' => 'Asset Depreciation Posted to Accounts',
+    ];
+
+    protected function fail(string $field, string $message): never
+    {
+        throw ValidationException::withMessages([$field => $message]);
+    }
+
+    protected function findAssetCategory(string $tenantId, string $id): AssetCategory
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $category = AssetCategory::where('tenant_id', $tenantId)->find($id);
+        if (! $category) {
+            abort(404);
+        }
+
+        return $category;
+    }
+
+    protected function findAsset(string $tenantId, string $id): Asset
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $asset = Asset::where('tenant_id', $tenantId)->find($id);
+        if (! $asset) {
+            abort(404);
+        }
+
+        return $asset;
+    }
+
+    protected function findAssetPhoto(string $tenantId, string $assetId, string $id): AssetPhoto
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $photo = AssetPhoto::where('tenant_id', $tenantId)
+            ->where('asset_id', $assetId)
+            ->find($id);
+        if (! $photo) {
+            abort(404);
+        }
+
+        return $photo;
+    }
+
+    protected function findWarrantyClaim(string $tenantId, string $id): AssetWarrantyClaim
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $claim = AssetWarrantyClaim::where('tenant_id', $tenantId)->find($id);
+        if (! $claim) {
+            abort(404);
+        }
+
+        return $claim;
+    }
+
+    protected function assetLogAudit(
+        string $tenantId,
+        ?User $actor,
+        string $action,
+        ?string $entityType = 'asset',
+        ?string $entityId = null,
+        ?array $oldValues = null,
+        ?array $newValues = null,
+        bool $success = true,
+        ?string $errorMessage = null
+    ): void {
+        try {
+            app(AuditService::class)->record(
+                $tenantId,
+                $actor?->id,
+                $actor?->user_type,
+                $action,
+                'asset',
+                $entityType,
+                $entityId,
+                $oldValues,
+                $newValues,
+                request()?->ip(),
+                request()?->userAgent(),
+                $success,
+                $errorMessage
+            );
+        } catch (\Throwable) {
+            // Audit failures must never block asset operations.
+        }
+    }
+
+    protected function schoolCodeForTenant(string $tenantId): string
+    {
+        $tenant = Tenant::whereKey($tenantId)->first();
+        if (! $tenant) {
+            return 'SCH';
+        }
+        $settings = is_array($tenant->settings) ? $tenant->settings : [];
+        $code = $settings['school_code'] ?? $tenant->eiin_number ?? $tenant->slug ?? 'SCH';
+        $code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $code));
+
+        return $code !== '' ? substr($code, 0, 12) : 'SCH';
+    }
+
+    protected function nextAssetSequence(string $tenantId, string $year, string $prefix): string
+    {
+        $fullPrefix = $prefix.$year.'-';
+        $codes = Asset::where('tenant_id', $tenantId)
+            ->where(function ($q) use ($fullPrefix) {
+                $q->where('asset_code', 'like', $fullPrefix.'%')
+                    ->orWhere('category_asset_code', 'like', $fullPrefix.'%');
+            })
+            ->pluck('asset_code')
+            ->merge(Asset::where('tenant_id', $tenantId)->where('category_asset_code', 'like', $fullPrefix.'%')->pluck('category_asset_code'));
+        $max = 0;
+        foreach ($codes as $code) {
+            $code = (string) $code;
+            $pos = strrpos($code, '-');
+            if ($pos !== false) {
+                $max = max($max, (int) substr($code, $pos + 1));
+            }
+        }
+
+        return $fullPrefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    protected function nextCategoryAssetCode(string $tenantId, AssetCategory $category, int $year): string
+    {
+        $prefix = strtoupper($category->code).'-'.$year.'-';
+        $codes = Asset::where('tenant_id', $tenantId)
+            ->where('category_asset_code', 'like', $prefix.'%')
+            ->pluck('category_asset_code');
+        $max = 0;
+        foreach ($codes as $code) {
+            $pos = strrpos((string) $code, '-');
+            if ($pos !== false) {
+                $max = max($max, (int) substr((string) $code, $pos + 1));
+            }
+        }
+
+        return $prefix.str_pad((string) ($max + 1), 3, '0', STR_PAD_LEFT);
+    }
+
+    protected function nextClaimNumber(string $tenantId): string
+    {
+        $year = now()->year;
+        $prefix = 'WC-'.$year.'-';
+        $numbers = AssetWarrantyClaim::where('tenant_id', $tenantId)
+            ->where('claim_number', 'like', $prefix.'%')
+            ->pluck('claim_number');
+        $max = 0;
+        foreach ($numbers as $number) {
+            $pos = strrpos((string) $number, '-');
+            if ($pos !== false) {
+                $max = max($max, (int) substr((string) $number, $pos + 1));
+            }
+        }
+
+        return $prefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    protected function lockTenant(string $tenantId): void
+    {
+        DB::table('tenants')->where('id', $tenantId)->lockForUpdate()->first();
+    }
+
+    protected function categoryAndDescendantIds(string $tenantId, string $categoryId): array
+    {
+        $rows = AssetCategory::where('tenant_id', $tenantId)->get(['id', 'parent_id']);
+        $ids = [$categoryId];
+        $changed = true;
+        while ($changed) {
+            $changed = false;
+            foreach ($rows as $row) {
+                if ($row->parent_id && in_array($row->parent_id, $ids, true) && ! in_array($row->id, $ids, true)) {
+                    $ids[] = $row->id;
+                    $changed = true;
+                }
+            }
+        }
+
+        return $ids;
+    }
+
+    protected function keyOptions(array $map): array
+    {
+        return collect($map)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values()->all();
+    }
+}

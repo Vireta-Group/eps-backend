@@ -202,6 +202,10 @@ use App\Http\Controllers\Api\AlumniPortalMentorshipController;
 use App\Http\Controllers\Api\AlumniPortalStoryController;
 use App\Http\Controllers\Api\PublicAlumniEngagementController;
 use App\Http\Controllers\Api\AlumniAnalyticsController;
+use App\Http\Controllers\Api\AssetCategoryController;
+use App\Http\Controllers\Api\AssetRegisterController;
+use App\Http\Controllers\Api\AssetWarrantyController;
+use App\Http\Controllers\Api\AssetDepreciationController;
 use App\Http\Controllers\Api\PublicHealthEmergencyController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -3828,6 +3832,58 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/unsubscribes', [NotificationEngineController::class, 'myUnsubscribes']);
         Route::post('/unsubscribes', [NotificationEngineController::class, 'unsubscribe']);
         Route::post('/unsubscribes/{unsubscribe}/resubscribe', [NotificationEngineController::class, 'resubscribe'])->whereUuid('unsubscribe');
+    });
+
+    // Module 20 Phase 1: Asset Management (Asset Register)
+    Route::prefix('asset-management')->group(function () {
+        Route::get('meta', [AssetRegisterController::class, 'meta']);
+
+        // Asset Categories
+        Route::get('categories/meta', [AssetCategoryController::class, 'meta']);
+        Route::get('categories', [AssetCategoryController::class, 'index']);
+        Route::post('categories', [AssetCategoryController::class, 'store']);
+        Route::get('categories/{category}', [AssetCategoryController::class, 'show'])->whereUuid('category');
+        Route::post('categories/{category}/update', [AssetCategoryController::class, 'update'])->whereUuid('category');
+        Route::post('categories/{category}/delete', [AssetCategoryController::class, 'destroy'])->whereUuid('category');
+        Route::get('categories/{category}/stats', [AssetCategoryController::class, 'stats'])->whereUuid('category');
+        Route::get('categories/{category}/assets', [AssetCategoryController::class, 'assets'])->whereUuid('category');
+
+        // Asset Register
+        Route::get('assets', [AssetRegisterController::class, 'index']);
+        Route::post('assets', [AssetRegisterController::class, 'store']);
+        Route::get('assets/{asset}', [AssetRegisterController::class, 'show'])->whereUuid('asset');
+        Route::post('assets/{asset}/update', [AssetRegisterController::class, 'update'])->whereUuid('asset');
+        Route::post('assets/{asset}/delete', [AssetRegisterController::class, 'destroy'])->whereUuid('asset');
+        Route::get('assets/{asset}/photos', [AssetRegisterController::class, 'photos'])->whereUuid('asset');
+        Route::post('assets/{asset}/photos', [AssetRegisterController::class, 'addPhotos'])->whereUuid('asset');
+        Route::post('assets/{asset}/photos/{photo}/delete', [AssetRegisterController::class, 'deletePhoto'])->whereUuid(['asset', 'photo']);
+        Route::post('assets/{asset}/photos/{photo}/primary', [AssetRegisterController::class, 'setPrimaryPhoto'])->whereUuid(['asset', 'photo']);
+        Route::get('assets/{asset}/barcode-qr', [AssetRegisterController::class, 'barcodeQr'])->whereUuid('asset');
+        Route::get('assets/{asset}/label', [AssetRegisterController::class, 'label'])->whereUuid('asset');
+        Route::post('labels/bulk', [AssetRegisterController::class, 'bulkLabels']);
+
+        // Warranty & AMC
+        Route::get('warranty-alerts', [AssetWarrantyController::class, 'alerts']);
+        Route::get('assets/{asset}/warranty', [AssetWarrantyController::class, 'warrantyShow'])->whereUuid('asset');
+        Route::post('assets/{asset}/warranty', [AssetWarrantyController::class, 'warrantySave'])->whereUuid('asset');
+
+        // Warranty Claims
+        Route::get('warranty-claims/meta', [AssetWarrantyController::class, 'claimMeta']);
+        Route::get('warranty-claims', [AssetWarrantyController::class, 'claimsIndex']);
+        Route::get('assets/{asset}/warranty-claims', [AssetWarrantyController::class, 'assetClaims'])->whereUuid('asset');
+        Route::post('assets/{asset}/warranty-claims', [AssetWarrantyController::class, 'claimStore'])->whereUuid('asset');
+        Route::get('warranty-claims/{claim}', [AssetWarrantyController::class, 'claimShow'])->whereUuid('claim');
+        Route::post('warranty-claims/{claim}/update', [AssetWarrantyController::class, 'claimUpdate'])->whereUuid('claim');
+
+        // Depreciation & Reports
+        Route::get('depreciation/meta', [AssetDepreciationController::class, 'meta']);
+        Route::get('depreciation/preview', [AssetDepreciationController::class, 'preview']);
+        Route::post('depreciation/post', [AssetDepreciationController::class, 'postMonthly']);
+        Route::get('assets/{asset}/schedule', [AssetDepreciationController::class, 'schedule'])->whereUuid('asset');
+        Route::get('reports/annual-depreciation', [AssetDepreciationController::class, 'annualReport']);
+        Route::get('reports/year-end-summary', [AssetDepreciationController::class, 'yearEndSummary']);
+        Route::get('reports/valuation', [AssetDepreciationController::class, 'valuationReport']);
+        Route::get('reports/annual-register', [AssetDepreciationController::class, 'annualRegisterReport']);
     });
 
 });
