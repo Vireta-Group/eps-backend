@@ -489,8 +489,10 @@ class AssetAuditService
             ]);
         }
         $old = $createdExtra ? null : $this->itemSnapshot($item);
-        if ($createdExtra) {
-            $item->verification_status = $status === AssetAuditItem::STATUS_MISSING ? AssetAuditItem::STATUS_EXTRA : $status;
+        if ($createdExtra || $item->is_extra) {
+            // An extra finding is an asset present physically but not in the audit list/system.
+            $item->verification_status = AssetAuditItem::STATUS_EXTRA;
+            $item->is_extra = true;
         } else {
             $item->verification_status = $status;
         }
