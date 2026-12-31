@@ -94,6 +94,37 @@ trait InteractsWithAssets
                 || $this->userHasAnyRole($user, ['maintenance_head', 'store_keeper', 'it_admin']));
     }
 
+    protected function canApproveDisposal(User $user, string $level): bool
+    {
+        if (in_array($user->user_type, ['super_admin', 'tenant_admin'], true)) {
+            return true;
+        }
+
+        if ($level === 'managing_committee') {
+            return $this->userHasAnyRole($user, [
+                'managing_committee',
+                'management_committee',
+                'board_member',
+                'board_of_directors',
+                'trustee',
+                'super_admin',
+                'tenant_admin',
+            ]);
+        }
+
+        if ($level === 'principal') {
+            return in_array($user->user_type, ['admin'], true)
+                || $this->userHasAnyRole($user, ['principal', 'super_admin', 'tenant_admin']);
+        }
+
+        if ($level === 'admin') {
+            return $this->isAssetAdmin($user)
+                || $this->userHasAnyRole($user, ['school_admin', 'admin', 'principal', 'vice_principal']);
+        }
+
+        return false;
+    }
+
     protected function validationFailure(ValidationException $e): JsonResponse
     {
         $message = $e->getMessage();

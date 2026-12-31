@@ -103,6 +103,10 @@ class Asset extends Model
         'payment_date',
         'purchase_order_reference',
         'status',
+        'disposal_date',
+        'disposal_method',
+        'disposal_reference',
+        'disposed_at',
         'location',
         'notes',
         'barcode_value',
@@ -125,6 +129,8 @@ class Asset extends Model
             'purchase_date' => 'date:Y-m-d',
             'invoice_date' => 'date:Y-m-d',
             'payment_date' => 'date:Y-m-d',
+            'disposal_date' => 'date:Y-m-d',
+            'disposed_at' => 'datetime',
             'purchase_price' => 'decimal:2',
             'salvage_value' => 'decimal:2',
             'depreciation_rate' => 'decimal:2',
@@ -215,5 +221,20 @@ class Asset extends Model
     public function downtimeRecords(): HasMany
     {
         return $this->hasMany(AssetDowntimeRecord::class, 'asset_id');
+    }
+
+    public function disposals(): HasMany
+    {
+        return $this->hasMany(AssetDisposal::class, 'asset_id')->orderByDesc('created_at');
+    }
+
+    public function latestDisposal(): HasOne
+    {
+        return $this->hasOne(AssetDisposal::class, 'asset_id')->latestOfMany();
+    }
+
+    public function auditItems(): HasMany
+    {
+        return $this->hasMany(AssetAuditItem::class, 'asset_id');
     }
 }

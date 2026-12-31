@@ -102,6 +102,13 @@ class SettingsSeeder extends Seeder
             'estimated_total', 'actual_total', 'required_approval_level',
         ];
 
+        $assetDisposalVariables = [
+            'message', 'school_name', 'date', 'time', 'subject', 'asset_name', 'asset_code',
+            'disposal_number', 'disposal_type', 'disposal_type_label', 'disposal_method',
+            'disposal_date', 'current_book_value', 'estimated_value', 'approval_level',
+            'submitted_by', 'decision', 'comments',
+        ];
+
         $templates = [
             [
                 'event_key' => 'attendance.absent',
@@ -2989,6 +2996,60 @@ class SettingsSeeder extends Seeder
                 'subject' => 'Maintenance Cost Re-approval Required - {estimate_number}',
                 'body_template' => "{message}\nRequest: {request_number}\nAsset: {asset_name} ({asset_code})\nEstimate: {estimate_number}\nEstimated Total: {estimated_total}\nActual Total: {actual_total}\nRequired Approval: {required_approval_level}\nSchool: {school_name}",
                 'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 4: Asset disposal submitted (push)
+                'event_key' => 'asset.disposal_submitted',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Asset Disposal Submitted - {disposal_number}',
+                'body_template' => '{message} Asset: {asset_name} ({asset_code}). Type: {disposal_type_label}. Book Value: {current_book_value}. Approver: {approval_level}.',
+                'variables' => $assetDisposalVariables,
+            ],
+            [
+                // Doc 20 Phase 4: Asset disposal submitted (email)
+                'event_key' => 'asset.disposal_submitted',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Asset Disposal Submitted - {disposal_number}',
+                'body_template' => "{message}\nDisposal: {disposal_number}\nAsset: {asset_name} ({asset_code})\nType: {disposal_type_label}\nMethod: {disposal_method}\nDisposal Date: {disposal_date}\nBook Value: {current_book_value}\nEstimated Value: {estimated_value}\nApproval Level: {approval_level}\nSubmitted By: {submitted_by}\nSchool: {school_name}",
+                'variables' => $assetDisposalVariables,
+            ],
+            [
+                // Doc 20 Phase 4: Asset disposal approved (push)
+                'event_key' => 'asset.disposal_approved',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Asset Disposal Approved - {disposal_number}',
+                'body_template' => '{message} Asset: {asset_name} ({asset_code}). Type: {disposal_type_label}. Decision: {decision}.',
+                'variables' => $assetDisposalVariables,
+            ],
+            [
+                // Doc 20 Phase 4: Asset disposal approved (email)
+                'event_key' => 'asset.disposal_approved',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Asset Disposal Approved - {disposal_number}',
+                'body_template' => "{message}\nDisposal: {disposal_number}\nAsset: {asset_name} ({asset_code})\nType: {disposal_type_label}\nApproval Level: {approval_level}\nDecision: {decision}\nComments: {comments}\nSchool: {school_name}",
+                'variables' => $assetDisposalVariables,
+            ],
+            [
+                // Doc 20 Phase 4: Asset disposal rejected (push)
+                'event_key' => 'asset.disposal_rejected',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Asset Disposal Rejected - {disposal_number}',
+                'body_template' => '{message} Asset: {asset_name} ({asset_code}). Decision: {decision}. Reason: {comments}.',
+                'variables' => $assetDisposalVariables,
+            ],
+            [
+                // Doc 20 Phase 4: Asset disposal rejected (email)
+                'event_key' => 'asset.disposal_rejected',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Asset Disposal Rejected - {disposal_number}',
+                'body_template' => "{message}\nDisposal: {disposal_number}\nAsset: {asset_name} ({asset_code})\nType: {disposal_type_label}\nApproval Level: {approval_level}\nDecision: {decision}\nReason: {comments}\nSchool: {school_name}",
+                'variables' => $assetDisposalVariables,
             ],
             [
                 // Doc 18 (Certificate Management 3): Issue approval requested (push)

@@ -149,6 +149,7 @@ class AccountingChartService
             ['5018', 'Gratuity Expense', 'expense', '5000', 'Salary Expense', 'Gratuity', null],
             ['5019', 'Miscellaneous Expense', 'expense', '5000', 'Administrative Expense', 'Miscellaneous', null],
             ['5095', 'Loss on Disposal of Fixed Assets', 'expense', '5000', 'Administrative Expense', 'Loss on Disposal', null],
+            ['5096', 'Donation Expense (Asset Donation)', 'expense', '5000', 'Administrative Expense', 'Donation Expense', null],
         ];
     }
 
@@ -256,6 +257,8 @@ class AccountingChartService
             'gain_on_disposal' => ['group' => 'income', 'account_code' => '4095', 'label' => 'Gain on Disposal of Fixed Assets'],
             'loss_on_disposal' => ['group' => 'expense', 'account_code' => '5095', 'label' => 'Loss on Disposal of Fixed Assets'],
             'accumulated_depreciation' => ['group' => 'asset', 'account_code' => '1290', 'label' => 'Accumulated Depreciation'],
+            'fixed_asset_cost' => ['group' => 'asset', 'account_code' => '1200', 'label' => 'Fixed Assets - Cost'],
+            'donation_expense' => ['group' => 'expense', 'account_code' => '5096', 'label' => 'Donation Expense (Asset Donation)'],
         ];
     }
 

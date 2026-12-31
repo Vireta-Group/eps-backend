@@ -245,6 +245,10 @@ class NotificationEngine
         ['event_key' => 'asset.maintenance_cost_approval_required', 'label' => 'Asset Management - Maintenance Cost Approval Required', 'channels' => ['push', 'email']],
         ['event_key' => 'asset.maintenance_cost_approved', 'label' => 'Asset Management - Maintenance Cost Approved', 'channels' => ['push', 'email']],
         ['event_key' => 'asset.maintenance_cost_reapproval_required', 'label' => 'Asset Management - Maintenance Cost Re-approval Required', 'channels' => ['push', 'email']],
+        // Module 20 Phase 4: Asset Disposal
+        ['event_key' => 'asset.disposal_submitted', 'label' => 'Asset Management - Asset Disposal Submitted', 'channels' => ['push', 'email']],
+        ['event_key' => 'asset.disposal_approved', 'label' => 'Asset Management - Asset Disposal Approved', 'channels' => ['push', 'email']],
+        ['event_key' => 'asset.disposal_rejected', 'label' => 'Asset Management - Asset Disposal Rejected', 'channels' => ['push', 'email']],
     ];
 
     public function __construct(private readonly NotificationDispatchService $dispatcher) {}

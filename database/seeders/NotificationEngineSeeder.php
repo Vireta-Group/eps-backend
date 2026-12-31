@@ -1866,6 +1866,36 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 20 Phase 4: Asset disposal submitted for approval
+                'rule_name' => 'Asset Disposal Submitted',
+                'event_key' => 'asset.disposal_submitted',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin', 'managing_committee']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 20 Phase 4: Asset disposal approved
+                'rule_name' => 'Asset Disposal Approved',
+                'event_key' => 'asset.disposal_approved',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin', 'managing_committee']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 20 Phase 4: Asset disposal rejected
+                'rule_name' => 'Asset Disposal Rejected',
+                'event_key' => 'asset.disposal_rejected',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin', 'managing_committee']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {

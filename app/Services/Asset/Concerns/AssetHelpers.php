@@ -4,7 +4,14 @@ namespace App\Services\Asset\Concerns;
 
 use App\Models\Asset;
 use App\Models\AssetAllocation;
+use App\Models\AssetAuditAdjustment;
+use App\Models\AssetAuditCampaign;
+use App\Models\AssetAuditItem;
 use App\Models\AssetCategory;
+use App\Models\AssetDisposal;
+use App\Models\AssetDisposalApproval;
+use App\Models\AssetDisposalCommittee;
+use App\Models\AssetDisposalCommitteeMember;
 use App\Models\AssetMaintenanceAssignmentRule;
 use App\Models\AssetMaintenanceCertificate;
 use App\Models\AssetMaintenanceCostEstimate;
@@ -69,6 +76,38 @@ trait AssetHelpers
         'asset_maintenance_warranty_work_recorded' => 'Asset Maintenance Warranty Work Recorded',
         'asset_downtime_recorded' => 'Asset Downtime Recorded',
         'asset_quick_check' => 'Asset Quick Check',
+        // Module 20 Phase 4: Disposal, Analytics, Reporting & Physical Audit
+        'asset_disposal_created' => 'Asset Disposal Request Created',
+        'asset_disposal_updated' => 'Asset Disposal Request Updated',
+        'asset_disposal_submitted' => 'Asset Disposal Submitted for Approval',
+        'asset_disposal_approved' => 'Asset Disposal Approved',
+        'asset_disposal_rejected' => 'Asset Disposal Rejected',
+        'asset_disposal_deferred' => 'Asset Disposal Deferred',
+        'asset_disposal_alternative_recommended' => 'Asset Disposal Alternative Recommended',
+        'asset_disposal_checklist_updated' => 'Asset Disposal Pre-Disposal Checklist Updated',
+        'asset_disposal_confirmed' => 'Asset Disposal Confirmed',
+        'asset_disposal_accounting_posted' => 'Asset Disposal Posted to Accounts',
+        'asset_disposal_committee_created' => 'Asset Disposal Committee Created',
+        'asset_disposal_committee_updated' => 'Asset Disposal Committee Updated',
+        'asset_disposal_committee_member_added' => 'Asset Disposal Committee Member Added',
+        'asset_disposal_committee_member_removed' => 'Asset Disposal Committee Member Removed',
+        'asset_disposal_committee_meeting_scheduled' => 'Asset Disposal Committee Meeting Scheduled',
+        'asset_disposal_committee_minutes_recorded' => 'Asset Disposal Committee Minutes Recorded',
+        'asset_disposal_committee_report_generated' => 'Asset Disposal Committee Report Generated',
+        'asset_disposal_official_approval_generated' => 'Asset Disposal Official Approval Generated',
+        'asset_audit_campaign_created' => 'Asset Audit Campaign Created',
+        'asset_audit_campaign_updated' => 'Asset Audit Campaign Updated',
+        'asset_audit_campaign_started' => 'Asset Audit Campaign Started',
+        'asset_audit_asset_list_downloaded' => 'Asset Audit Asset List Downloaded',
+        'asset_audit_extra_item_added' => 'Asset Audit Extra Item Added',
+        'asset_audit_item_verified' => 'Asset Audit Item Verified',
+        'asset_audit_physical_visit_recorded' => 'Asset Audit Physical Visit Recorded',
+        'asset_audit_scan_verified' => 'Asset Audit QR/Barcode Scan Verified',
+        'asset_audit_campaign_completed' => 'Asset Audit Campaign Completed',
+        'asset_audit_adjustment_requested' => 'Asset Audit Adjustment Requested',
+        'asset_audit_adjustment_reviewed' => 'Asset Audit Adjustment Reviewed',
+        'asset_audit_adjustment_applied' => 'Asset Audit Adjustment Applied',
+        'asset_audit_certificate_generated' => 'Asset Audit Certificate Generated',
     ];
 
     protected function fail(string $field, string $message): never
@@ -232,6 +271,101 @@ trait AssetHelpers
         }
 
         return $certificate;
+    }
+
+    protected function findAssetDisposal(string $tenantId, string $id): AssetDisposal
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $disposal = AssetDisposal::where('tenant_id', $tenantId)->find($id);
+        if (! $disposal) {
+            abort(404);
+        }
+
+        return $disposal;
+    }
+
+    protected function findAssetDisposalApproval(string $tenantId, string $id): AssetDisposalApproval
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $approval = AssetDisposalApproval::where('tenant_id', $tenantId)->find($id);
+        if (! $approval) {
+            abort(404);
+        }
+
+        return $approval;
+    }
+
+    protected function findAssetDisposalCommittee(string $tenantId, string $id): AssetDisposalCommittee
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $committee = AssetDisposalCommittee::where('tenant_id', $tenantId)->find($id);
+        if (! $committee) {
+            abort(404);
+        }
+
+        return $committee;
+    }
+
+    protected function findAssetDisposalCommitteeMember(string $tenantId, string $committeeId, string $id): AssetDisposalCommitteeMember
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $member = AssetDisposalCommitteeMember::where('tenant_id', $tenantId)
+            ->where('committee_id', $committeeId)
+            ->find($id);
+        if (! $member) {
+            abort(404);
+        }
+
+        return $member;
+    }
+
+    protected function findAssetAuditCampaign(string $tenantId, string $id): AssetAuditCampaign
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $campaign = AssetAuditCampaign::where('tenant_id', $tenantId)->find($id);
+        if (! $campaign) {
+            abort(404);
+        }
+
+        return $campaign;
+    }
+
+    protected function findAssetAuditItem(string $tenantId, string $campaignId, string $id): AssetAuditItem
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $item = AssetAuditItem::where('tenant_id', $tenantId)
+            ->where('campaign_id', $campaignId)
+            ->find($id);
+        if (! $item) {
+            abort(404);
+        }
+
+        return $item;
+    }
+
+    protected function findAssetAuditAdjustment(string $tenantId, string $id): AssetAuditAdjustment
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $adjustment = AssetAuditAdjustment::where('tenant_id', $tenantId)->find($id);
+        if (! $adjustment) {
+            abort(404);
+        }
+
+        return $adjustment;
     }
 
     protected function assetCleanString(mixed $value): ?string
@@ -527,6 +661,114 @@ trait AssetHelpers
         return $prefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
     }
 
+    protected function nextDisposalNumber(string $tenantId): string
+    {
+        $prefix = 'AD-'.now()->year.'-';
+        $numbers = AssetDisposal::where('tenant_id', $tenantId)
+            ->where('disposal_number', 'like', $prefix.'%')
+            ->pluck('disposal_number');
+        $max = 0;
+        foreach ($numbers as $number) {
+            $pos = strrpos((string) $number, '-');
+            if ($pos !== false) {
+                $max = max($max, (int) substr((string) $number, $pos + 1));
+            }
+        }
+
+        return $prefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    protected function nextDisposalCommitteeNumber(string $tenantId): string
+    {
+        $prefix = 'ADC-'.now()->year.'-';
+        $numbers = AssetDisposalCommittee::where('tenant_id', $tenantId)
+            ->where('committee_number', 'like', $prefix.'%')
+            ->pluck('committee_number');
+        $max = 0;
+        foreach ($numbers as $number) {
+            $pos = strrpos((string) $number, '-');
+            if ($pos !== false) {
+                $max = max($max, (int) substr((string) $number, $pos + 1));
+            }
+        }
+
+        return $prefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    protected function nextAuditCampaignNumber(string $tenantId): string
+    {
+        $prefix = 'AA-'.now()->year.'-';
+        $numbers = AssetAuditCampaign::where('tenant_id', $tenantId)
+            ->where('audit_number', 'like', $prefix.'%')
+            ->pluck('audit_number');
+        $max = 0;
+        foreach ($numbers as $number) {
+            $pos = strrpos((string) $number, '-');
+            if ($pos !== false) {
+                $max = max($max, (int) substr((string) $number, $pos + 1));
+            }
+        }
+
+        return $prefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    protected function nextAuditAdjustmentNumber(string $tenantId): string
+    {
+        $prefix = 'AAC-'.now()->year.'-';
+        $numbers = AssetAuditAdjustment::where('tenant_id', $tenantId)
+            ->where('adjustment_number', 'like', $prefix.'%')
+            ->pluck('adjustment_number');
+        $max = 0;
+        foreach ($numbers as $number) {
+            $pos = strrpos((string) $number, '-');
+            if ($pos !== false) {
+                $max = max($max, (int) substr((string) $number, $pos + 1));
+            }
+        }
+
+        return $prefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    protected function nextAuditCertificateNumber(string $tenantId): string
+    {
+        $prefix = 'ACERT-'.now()->year.'-';
+        $numbers = AssetAuditCampaign::where('tenant_id', $tenantId)
+            ->where('certificate_number', 'like', $prefix.'%')
+            ->pluck('certificate_number');
+        $max = 0;
+        foreach ($numbers as $number) {
+            $pos = strrpos((string) $number, '-');
+            if ($pos !== false) {
+                $max = max($max, (int) substr((string) $number, $pos + 1));
+            }
+        }
+
+        return $prefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    protected function disposalApprovalLevelFor(float $bookValue): string
+    {
+        if ($bookValue < AssetDisposal::THRESHOLD_LOW_MAX) {
+            return AssetDisposal::LEVEL_ADMIN;
+        }
+        if ($bookValue <= AssetDisposal::THRESHOLD_MEDIUM_MAX) {
+            return AssetDisposal::LEVEL_PRINCIPAL;
+        }
+
+        return AssetDisposal::LEVEL_MANAGING_COMMITTEE;
+    }
+
+    protected function disposalChecklistComplete(AssetDisposal $disposal): bool
+    {
+        foreach (array_keys(AssetDisposal::CHECKLIST_KEYS) as $key) {
+            if (! (bool) $disposal->{$key}) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     protected function lockTenant(string $tenantId): void
     {
         DB::table('tenants')->where('id', $tenantId)->lockForUpdate()->first();
@@ -553,5 +795,53 @@ trait AssetHelpers
     protected function keyOptions(array $map): array
     {
         return collect($map)->map(fn ($label, $value) => ['value' => $value, 'label' => $label])->values()->all();
+    }
+
+    protected function assetPrintHtml(string $title, string $schoolName, array $meta = [], array $columns = [], array $rows = [], array $notes = []): string
+    {
+        $escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>'.$escape($title).'</title>';
+        $html .= '<style>body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:24px;font-size:12px;line-height:1.45}'
+            .'h1{font-size:20px;margin:0 0 4px;text-align:center}h2{font-size:14px;margin:18px 0 8px}'
+            .'.school{text-align:center;font-weight:bold;font-size:14px;margin-bottom:2px}.sub{text-align:center;color:#555;margin-bottom:16px}'
+            .'table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #444;padding:5px 7px;text-align:left;vertical-align:top}'
+            .'th{background:#eef1f5;font-weight:bold}.meta th{width:28%;background:#f7f8fa}.notes{margin-top:12px;white-space:pre-line}'
+            .'.signatures{display:flex;justify-content:space-between;margin-top:48px}.signature{width:30%;text-align:center;border-top:1px solid #333;padding-top:5px}'
+            .'@media print{body{margin:10mm}}</style></head><body>';
+        $html .= '<div class="school">'.$escape($schoolName).'</div><h1>'.$escape($title).'</h1>';
+        $html .= '<div class="sub">Generated: '.$escape(now()->toDateTimeString()).'</div>';
+        if ($meta !== []) {
+            $html .= '<table class="meta"><tbody>';
+            foreach ($meta as $label => $value) {
+                $html .= '<tr><th>'.$escape($label).'</th><td>'.$escape(is_scalar($value) || $value === null ? ($value ?? '') : json_encode($value)).'</td></tr>';
+            }
+            $html .= '</tbody></table>';
+        }
+        if ($columns !== [] && $rows !== []) {
+            $html .= '<table><thead><tr>';
+            foreach ($columns as $column) {
+                $html .= '<th>'.$escape($column).'</th>';
+            }
+            $html .= '</tr></thead><tbody>';
+            foreach ($rows as $row) {
+                $html .= '<tr>';
+                foreach (array_values($row) as $cell) {
+                    $html .= '<td>'.$escape(is_scalar($cell) || $cell === null ? ($cell ?? '') : json_encode($cell)).'</td>';
+                }
+                $html .= '</tr>';
+            }
+            $html .= '</tbody></table>';
+        }
+        if ($notes !== []) {
+            $html .= '<div class="notes">';
+            foreach ($notes as $note) {
+                $html .= '<p>'.$escape($note).'</p>';
+            }
+            $html .= '</div>';
+        }
+        $html .= '<div class="signatures"><div class="signature">Prepared By</div><div class="signature">Verified By</div><div class="signature">Chairman / Authorized Signatory</div></div>';
+        $html .= '</body></html>';
+
+        return $html;
     }
 }

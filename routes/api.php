@@ -213,6 +213,10 @@ use App\Http\Controllers\Api\AssetMaintenanceRequestController;
 use App\Http\Controllers\Api\AssetMaintenanceRuleController;
 use App\Http\Controllers\Api\AssetMaintenanceCostController;
 use App\Http\Controllers\Api\AssetMaintenanceReportController;
+use App\Http\Controllers\Api\AssetDisposalController;
+use App\Http\Controllers\Api\AssetAnalyticsController;
+use App\Http\Controllers\Api\AssetReportController;
+use App\Http\Controllers\Api\AssetAuditController;
 use App\Http\Controllers\Api\PublicHealthEmergencyController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -3973,6 +3977,70 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('maintenance/certificates', [AssetMaintenanceReportController::class, 'certificatesIndex']);
         Route::post('maintenance/certificates', [AssetMaintenanceReportController::class, 'storeCertificate']);
         Route::get('maintenance/certificates/{certificate}', [AssetMaintenanceReportController::class, 'showCertificate'])->whereUuid('certificate');
+
+        // Phase 4: Asset Disposal & Approval
+        Route::get('disposal/meta', [AssetDisposalController::class, 'meta']);
+        Route::get('disposal/summary', [AssetDisposalController::class, 'summary']);
+        Route::get('disposal/committees/meta', [AssetDisposalController::class, 'committeeMeta']);
+        Route::get('disposal/committees', [AssetDisposalController::class, 'committeeIndex']);
+        Route::post('disposal/committees', [AssetDisposalController::class, 'committeeStore']);
+        Route::get('disposal/committees/{committee}', [AssetDisposalController::class, 'committeeShow'])->whereUuid('committee');
+        Route::post('disposal/committees/{committee}/update', [AssetDisposalController::class, 'committeeUpdate'])->whereUuid('committee');
+        Route::post('disposal/committees/{committee}/members', [AssetDisposalController::class, 'addMember'])->whereUuid('committee');
+        Route::post('disposal/committees/{committee}/members/{member}/update', [AssetDisposalController::class, 'updateMember'])->whereUuid('committee')->whereUuid('member');
+        Route::post('disposal/committees/{committee}/members/{member}/remove', [AssetDisposalController::class, 'removeMember'])->whereUuid('committee')->whereUuid('member');
+        Route::post('disposal/committees/{committee}/schedule-meeting', [AssetDisposalController::class, 'scheduleMeeting'])->whereUuid('committee');
+        Route::post('disposal/committees/{committee}/minutes', [AssetDisposalController::class, 'recordMinutes'])->whereUuid('committee');
+        Route::post('disposal/committees/{committee}/report', [AssetDisposalController::class, 'generateCommitteeReport'])->whereUuid('committee');
+        Route::post('disposal/committees/{committee}/official-approval', [AssetDisposalController::class, 'generateOfficialApproval'])->whereUuid('committee');
+        Route::get('disposal', [AssetDisposalController::class, 'index']);
+        Route::post('disposal', [AssetDisposalController::class, 'store']);
+        Route::get('disposal/{disposal}', [AssetDisposalController::class, 'show'])->whereUuid('disposal');
+        Route::post('disposal/{disposal}/update', [AssetDisposalController::class, 'update'])->whereUuid('disposal');
+        Route::post('disposal/{disposal}/submit', [AssetDisposalController::class, 'submit'])->whereUuid('disposal');
+        Route::post('disposal/{disposal}/decide', [AssetDisposalController::class, 'decide'])->whereUuid('disposal');
+        Route::get('disposal/{disposal}/approvals', [AssetDisposalController::class, 'approvals'])->whereUuid('disposal');
+        Route::post('disposal/{disposal}/checklist', [AssetDisposalController::class, 'updateChecklist'])->whereUuid('disposal');
+        Route::post('disposal/{disposal}/confirm', [AssetDisposalController::class, 'confirm'])->whereUuid('disposal');
+        Route::post('disposal/{disposal}/post-accounting', [AssetDisposalController::class, 'postAccounting'])->whereUuid('disposal');
+        Route::get('disposal/{disposal}/financial-impact', [AssetDisposalController::class, 'financialImpact'])->whereUuid('disposal');
+
+        // Phase 4: Asset Analytics
+        Route::get('analytics/overview', [AssetAnalyticsController::class, 'overview']);
+        Route::get('analytics/financial-overview', [AssetAnalyticsController::class, 'financialOverview']);
+        Route::get('analytics/dashboard', [AssetAnalyticsController::class, 'dashboard']);
+
+        // Phase 4: Asset Reports
+        Route::get('reports/meta', [AssetReportController::class, 'meta']);
+        Route::get('reports/asset-register', [AssetReportController::class, 'assetRegister']);
+        Route::get('reports/asset-register/export', [AssetReportController::class, 'assetRegisterExport']);
+        Route::get('reports/depreciation', [AssetReportController::class, 'depreciation']);
+        Route::get('reports/depreciation/export', [AssetReportController::class, 'depreciationExport']);
+        Route::get('reports/maintenance', [AssetReportController::class, 'maintenance']);
+        Route::get('reports/maintenance/export', [AssetReportController::class, 'maintenanceExport']);
+        Route::get('reports/disposal', [AssetReportController::class, 'disposal']);
+        Route::get('reports/disposal/export', [AssetReportController::class, 'disposalExport']);
+        Route::get('reports/audit', [AssetReportController::class, 'audit']);
+        Route::get('reports/audit/export', [AssetReportController::class, 'auditExport']);
+
+        // Phase 4: Physical Asset Audit
+        Route::get('audit/meta', [AssetAuditController::class, 'meta']);
+        Route::get('audit/adjustments', [AssetAuditController::class, 'adjustments']);
+        Route::post('audit/adjustments/{adjustment}/review', [AssetAuditController::class, 'reviewAdjustment'])->whereUuid('adjustment');
+        Route::post('audit/adjustments/{adjustment}/apply', [AssetAuditController::class, 'applyAdjustment'])->whereUuid('adjustment');
+        Route::get('audit/campaigns', [AssetAuditController::class, 'index']);
+        Route::post('audit/campaigns', [AssetAuditController::class, 'store']);
+        Route::get('audit/campaigns/{campaign}', [AssetAuditController::class, 'show'])->whereUuid('campaign');
+        Route::post('audit/campaigns/{campaign}/update', [AssetAuditController::class, 'update'])->whereUuid('campaign');
+        Route::post('audit/campaigns/{campaign}/generate-asset-list', [AssetAuditController::class, 'generateAssetList'])->whereUuid('campaign');
+        Route::get('audit/campaigns/{campaign}/asset-list', [AssetAuditController::class, 'assetList'])->whereUuid('campaign');
+        Route::get('audit/campaigns/{campaign}/asset-list/download', [AssetAuditController::class, 'downloadAssetList'])->whereUuid('campaign');
+        Route::post('audit/campaigns/{campaign}/items/{item}/physical-visit', [AssetAuditController::class, 'physicalVisit'])->whereUuid('campaign')->whereUuid('item');
+        Route::post('audit/campaigns/{campaign}/scan', [AssetAuditController::class, 'scan'])->whereUuid('campaign');
+        Route::post('audit/campaigns/{campaign}/items/{item}/result', [AssetAuditController::class, 'updateResult'])->whereUuid('campaign')->whereUuid('item');
+        Route::post('audit/campaigns/{campaign}/items/{item}/adjustments', [AssetAuditController::class, 'requestAdjustment'])->whereUuid('campaign')->whereUuid('item');
+        Route::get('audit/campaigns/{campaign}/discrepancy-report', [AssetAuditController::class, 'discrepancyReport'])->whereUuid('campaign');
+        Route::post('audit/campaigns/{campaign}/certificate', [AssetAuditController::class, 'generateCertificate'])->whereUuid('campaign');
     });
 
 });
