@@ -1766,6 +1766,106 @@ class NotificationEngineSeeder extends Seeder
                 'cooldown_minutes' => 0,
                 'quiet_hours' => ['enabled' => false],
             ],
+            [
+                // Doc 20 Phase 3: Preventive maintenance schedule due / work order created
+                'rule_name' => 'Asset Maintenance Schedule Due',
+                'event_key' => 'asset.maintenance_schedule_due',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin', 'maintenance_head']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 20 Phase 3: Preventive maintenance overdue escalation
+                'rule_name' => 'Asset Maintenance Schedule Overdue',
+                'event_key' => 'asset.maintenance_schedule_overdue',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin', 'maintenance_head']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 20 Phase 3: Repair request submitted
+                'rule_name' => 'Asset Maintenance Request Submitted',
+                'event_key' => 'asset.maintenance_request_submitted',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin', 'maintenance_head']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance request assigned
+                'rule_name' => 'Asset Maintenance Request Assigned',
+                'event_key' => 'asset.maintenance_request_assigned',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin', 'maintenance_head']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 20 Phase 3: Requester status update
+                'rule_name' => 'Asset Maintenance Status Update',
+                'event_key' => 'asset.maintenance_status_update',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin', 'maintenance_head']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 20 Phase 3: Management critical update
+                'rule_name' => 'Asset Maintenance Management Update',
+                'event_key' => 'asset.maintenance_management_update',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 20 Phase 3: SLA breach escalation
+                'rule_name' => 'Asset Maintenance SLA Breached',
+                'event_key' => 'asset.maintenance_sla_breached',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin', 'maintenance_head']],
+                'priority' => 'urgent',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 20 Phase 3: Cost estimate approval required
+                'rule_name' => 'Asset Maintenance Cost Approval Required',
+                'event_key' => 'asset.maintenance_cost_approval_required',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin', 'maintenance_head']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 20 Phase 3: Cost estimate approved
+                'rule_name' => 'Asset Maintenance Cost Approved',
+                'event_key' => 'asset.maintenance_cost_approved',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin', 'maintenance_head']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
+                // Doc 20 Phase 3: Cost re-approval required
+                'rule_name' => 'Asset Maintenance Cost Reapproval Required',
+                'event_key' => 'asset.maintenance_cost_reapproval_required',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['school_admin', 'principal', 'vice_principal', 'admin', 'maintenance_head']],
+                'priority' => 'high',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
         ];
 
         foreach ($rules as $rule) {

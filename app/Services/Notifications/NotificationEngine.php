@@ -234,6 +234,17 @@ class NotificationEngine
         ['event_key' => 'asset.allocation_assigned', 'label' => 'Asset Management - Asset Allocated', 'channels' => ['push', 'email']],
         ['event_key' => 'asset.allocation_ack_request', 'label' => 'Asset Management - Allocation Acknowledgement Request', 'channels' => ['push', 'email']],
         ['event_key' => 'asset.allocation_ack_reminder', 'label' => 'Asset Management - Allocation Acknowledgement Reminder', 'channels' => ['push', 'email']],
+        // Module 20 Phase 3: Maintenance Management
+        ['event_key' => 'asset.maintenance_schedule_due', 'label' => 'Asset Management - Preventive Maintenance Schedule Due', 'channels' => ['push', 'email']],
+        ['event_key' => 'asset.maintenance_schedule_overdue', 'label' => 'Asset Management - Preventive Maintenance Overdue Escalation', 'channels' => ['push', 'email']],
+        ['event_key' => 'asset.maintenance_request_submitted', 'label' => 'Asset Management - Maintenance Request Submitted', 'channels' => ['push', 'email']],
+        ['event_key' => 'asset.maintenance_request_assigned', 'label' => 'Asset Management - Maintenance Request Assigned', 'channels' => ['push', 'email']],
+        ['event_key' => 'asset.maintenance_status_update', 'label' => 'Asset Management - Maintenance Request Status Update', 'channels' => ['push', 'email']],
+        ['event_key' => 'asset.maintenance_management_update', 'label' => 'Asset Management - Maintenance Management Critical Update', 'channels' => ['push', 'email']],
+        ['event_key' => 'asset.maintenance_sla_breached', 'label' => 'Asset Management - Maintenance SLA Breach Escalation', 'channels' => ['push', 'email']],
+        ['event_key' => 'asset.maintenance_cost_approval_required', 'label' => 'Asset Management - Maintenance Cost Approval Required', 'channels' => ['push', 'email']],
+        ['event_key' => 'asset.maintenance_cost_approved', 'label' => 'Asset Management - Maintenance Cost Approved', 'channels' => ['push', 'email']],
+        ['event_key' => 'asset.maintenance_cost_reapproval_required', 'label' => 'Asset Management - Maintenance Cost Re-approval Required', 'channels' => ['push', 'email']],
     ];
 
     public function __construct(private readonly NotificationDispatchService $dispatcher) {}

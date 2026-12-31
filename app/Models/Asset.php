@@ -196,4 +196,24 @@ class Asset extends Model
     {
         return $this->hasMany(AssetMaintenanceRequest::class, 'asset_id');
     }
+
+    public function maintenanceSchedules(): HasMany
+    {
+        return $this->hasMany(AssetMaintenanceSchedule::class, 'asset_id');
+    }
+
+    public function maintenanceCosts(): HasMany
+    {
+        return $this->hasMany(AssetMaintenanceCostRecord::class, 'asset_id');
+    }
+
+    public function maintenanceCertificates(): HasMany
+    {
+        return $this->hasMany(AssetMaintenanceCertificate::class, 'asset_id');
+    }
+
+    public function downtimeRecords(): HasMany
+    {
+        return $this->hasMany(AssetDowntimeRecord::class, 'asset_id');
+    }
 }

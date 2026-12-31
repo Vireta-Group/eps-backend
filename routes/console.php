@@ -111,3 +111,6 @@ Schedule::command('asset:process-depreciation')->monthlyOn(1, '06:10');
 
 // Module 20 (Asset Management Phase 2): allocation acknowledgement reminders
 Schedule::command('asset:send-allocation-reminders')->dailyAt('08:00');
+
+// Module 20 (Asset Management Phase 3): due preventive work orders, overdue escalation and SLA breach alerts
+Schedule::command('asset:process-maintenance')->hourly();

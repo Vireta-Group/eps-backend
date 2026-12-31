@@ -208,6 +208,11 @@ use App\Http\Controllers\Api\AssetWarrantyController;
 use App\Http\Controllers\Api\AssetDepreciationController;
 use App\Http\Controllers\Api\AssetAllocationController;
 use App\Http\Controllers\Api\AssetReturnController;
+use App\Http\Controllers\Api\AssetMaintenanceScheduleController;
+use App\Http\Controllers\Api\AssetMaintenanceRequestController;
+use App\Http\Controllers\Api\AssetMaintenanceRuleController;
+use App\Http\Controllers\Api\AssetMaintenanceCostController;
+use App\Http\Controllers\Api\AssetMaintenanceReportController;
 use App\Http\Controllers\Api\PublicHealthEmergencyController;
 use App\Http\Controllers\Api\SchoolProfileController;
 use App\Http\Controllers\Api\RolePermissionController;
@@ -3916,6 +3921,58 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('returns', [AssetReturnController::class, 'store']);
         Route::get('returns/{return}', [AssetReturnController::class, 'show'])->whereUuid('return');
         Route::post('returns/{return}/process-charge', [AssetReturnController::class, 'processCharge'])->whereUuid('return');
+
+        // Phase 3: Preventive Maintenance Schedules
+        Route::get('maintenance/schedules/meta', [AssetMaintenanceScheduleController::class, 'meta']);
+        Route::get('maintenance/schedules/upcoming', [AssetMaintenanceScheduleController::class, 'upcoming']);
+        Route::post('maintenance/schedules/apply-defaults', [AssetMaintenanceScheduleController::class, 'applyDefaults']);
+        Route::post('maintenance/schedules/process-due', [AssetMaintenanceScheduleController::class, 'processDue']);
+        Route::get('maintenance/schedules', [AssetMaintenanceScheduleController::class, 'index']);
+        Route::post('maintenance/schedules', [AssetMaintenanceScheduleController::class, 'store']);
+        Route::get('maintenance/schedules/{schedule}', [AssetMaintenanceScheduleController::class, 'show'])->whereUuid('schedule');
+        Route::post('maintenance/schedules/{schedule}/update', [AssetMaintenanceScheduleController::class, 'update'])->whereUuid('schedule');
+        Route::post('maintenance/schedules/{schedule}/usage', [AssetMaintenanceScheduleController::class, 'recordUsage'])->whereUuid('schedule');
+
+        // Phase 3: Maintenance Requests, Work Orders & Status Tracking
+        Route::get('maintenance/requests/meta', [AssetMaintenanceRequestController::class, 'meta']);
+        Route::get('maintenance/requests/track/{requestNumber}', [AssetMaintenanceRequestController::class, 'track']);
+        Route::get('maintenance/requests', [AssetMaintenanceRequestController::class, 'index']);
+        Route::post('maintenance/requests', [AssetMaintenanceRequestController::class, 'store']);
+        Route::get('maintenance/requests/{maintenanceRequest}', [AssetMaintenanceRequestController::class, 'show'])->whereUuid('maintenanceRequest');
+        Route::post('maintenance/requests/{maintenanceRequest}/assign', [AssetMaintenanceRequestController::class, 'assign'])->whereUuid('maintenanceRequest');
+        Route::post('maintenance/requests/{maintenanceRequest}/status', [AssetMaintenanceRequestController::class, 'updateStatus'])->whereUuid('maintenanceRequest');
+        Route::post('maintenance/requests/{maintenanceRequest}/comments', [AssetMaintenanceRequestController::class, 'addComment'])->whereUuid('maintenanceRequest');
+        Route::post('maintenance/requests/{maintenanceRequest}/progress-photos', [AssetMaintenanceRequestController::class, 'addProgressPhotos'])->whereUuid('maintenanceRequest');
+
+        // Phase 3: Auto-Assign Rules
+        Route::get('maintenance/rules/meta', [AssetMaintenanceRuleController::class, 'meta']);
+        Route::get('maintenance/rules', [AssetMaintenanceRuleController::class, 'index']);
+        Route::post('maintenance/rules', [AssetMaintenanceRuleController::class, 'store']);
+        Route::get('maintenance/rules/{rule}', [AssetMaintenanceRuleController::class, 'show'])->whereUuid('rule');
+        Route::post('maintenance/rules/{rule}/update', [AssetMaintenanceRuleController::class, 'update'])->whereUuid('rule');
+        Route::post('maintenance/rules/{rule}/delete', [AssetMaintenanceRuleController::class, 'destroy'])->whereUuid('rule');
+
+        // Phase 3: Maintenance Costs, Estimates, Approvals & Accounting
+        Route::get('maintenance/costs/meta', [AssetMaintenanceCostController::class, 'meta']);
+        Route::get('maintenance/costs/analytics', [AssetMaintenanceCostController::class, 'analytics']);
+        Route::get('maintenance/costs/expense-report', [AssetMaintenanceCostController::class, 'expenseReport']);
+        Route::get('maintenance/costs', [AssetMaintenanceCostController::class, 'index']);
+        Route::get('maintenance/costs/{cost}', [AssetMaintenanceCostController::class, 'show'])->whereUuid('cost');
+        Route::post('maintenance/costs/{cost}/post', [AssetMaintenanceCostController::class, 'post'])->whereUuid('cost');
+        Route::post('maintenance/requests/{maintenanceRequest}/estimates', [AssetMaintenanceCostController::class, 'submitEstimate'])->whereUuid('maintenanceRequest');
+        Route::post('maintenance/estimates/{estimate}/approve', [AssetMaintenanceCostController::class, 'approveEstimate'])->whereUuid('estimate');
+        Route::post('maintenance/requests/{maintenanceRequest}/costs', [AssetMaintenanceCostController::class, 'recordCost'])->whereUuid('maintenanceRequest');
+
+        // Phase 3: Service History, Certificates & Performance Reports
+        Route::get('maintenance/reports/meta', [AssetMaintenanceReportController::class, 'meta']);
+        Route::get('maintenance/reports/service-history/{asset}', [AssetMaintenanceReportController::class, 'serviceHistory'])->whereUuid('asset');
+        Route::get('maintenance/reports/warranty-work', [AssetMaintenanceReportController::class, 'warrantyWork']);
+        Route::get('maintenance/reports/performance-overview', [AssetMaintenanceReportController::class, 'performanceOverview']);
+        Route::get('maintenance/reports/performance/{asset}', [AssetMaintenanceReportController::class, 'performance'])->whereUuid('asset');
+        Route::get('maintenance/certificates/meta', [AssetMaintenanceReportController::class, 'certificatesMeta']);
+        Route::get('maintenance/certificates', [AssetMaintenanceReportController::class, 'certificatesIndex']);
+        Route::post('maintenance/certificates', [AssetMaintenanceReportController::class, 'storeCertificate']);
+        Route::get('maintenance/certificates/{certificate}', [AssetMaintenanceReportController::class, 'showCertificate'])->whereUuid('certificate');
     });
 
 });

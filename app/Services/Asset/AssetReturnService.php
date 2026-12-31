@@ -298,18 +298,28 @@ class AssetReturnService
 
             $maintenanceRequest = null;
             if ($maintenanceRequired) {
+                $maintenanceUrgency = $this->deriveUrgency($conditionReturn);
+                $maintenanceSla = $this->maintenanceSlaFor($maintenanceUrgency);
                 $maintenanceRequest = AssetMaintenanceRequest::create([
                     'tenant_id' => $tenantId,
                     'asset_id' => $asset->id,
                     'return_request_id' => $returnRequest->id,
                     'request_number' => $this->nextMaintenanceRequestNumber($tenantId),
+                    'request_type' => AssetMaintenanceRequest::REQUEST_TYPE_REPAIR,
                     'source' => $conditionReturn === AssetReturnRequest::CONDITION_NON_FUNCTIONAL
                         ? AssetMaintenanceRequest::SOURCE_RETURN_NON_FUNCTIONAL
                         : AssetMaintenanceRequest::SOURCE_RETURN_DAMAGE,
                     'issue_type' => $conditionReturn,
                     'issue_description' => $damageDescription,
-                    'urgency_level' => $this->deriveUrgency($conditionReturn),
+                    'urgency_level' => $maintenanceUrgency,
+                    'priority' => $maintenanceUrgency === AssetMaintenanceRequest::URGENCY_EMERGENCY
+                        ? AssetMaintenanceRequest::PRIORITY_CRITICAL
+                        : AssetMaintenanceRequest::PRIORITY_NORMAL,
                     'status' => AssetMaintenanceRequest::STATUS_SUBMITTED,
+                    'requested_at' => now(),
+                    'requester_name' => $this->assetUserName($actor),
+                    'sla_hours' => $maintenanceSla['hours'],
+                    'sla_due_at' => $maintenanceSla['due_at'],
                     'request_date' => $returnDate,
                     'requested_by' => $actor->id,
                     'asset_location' => $placeBeforeReturn,

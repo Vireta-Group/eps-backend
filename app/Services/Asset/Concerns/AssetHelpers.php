@@ -5,13 +5,19 @@ namespace App\Services\Asset\Concerns;
 use App\Models\Asset;
 use App\Models\AssetAllocation;
 use App\Models\AssetCategory;
+use App\Models\AssetMaintenanceAssignmentRule;
+use App\Models\AssetMaintenanceCertificate;
+use App\Models\AssetMaintenanceCostEstimate;
+use App\Models\AssetMaintenanceCostRecord;
 use App\Models\AssetMaintenanceRequest;
+use App\Models\AssetMaintenanceSchedule;
 use App\Models\AssetPhoto;
 use App\Models\AssetReturnRequest;
 use App\Models\AssetWarrantyClaim;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Settings\AuditService;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -39,6 +45,29 @@ trait AssetHelpers
         'asset_returned' => 'Asset Returned',
         'asset_damage_charge_processed' => 'Asset Damage Charge Processed',
         'asset_maintenance_request_created' => 'Asset Maintenance Request Created',
+        'asset_maintenance_request_assigned' => 'Asset Maintenance Request Assigned',
+        'asset_maintenance_request_status_changed' => 'Asset Maintenance Request Status Changed',
+        'asset_maintenance_request_comment_added' => 'Asset Maintenance Request Comment Added',
+        'asset_maintenance_request_photo_added' => 'Asset Maintenance Request Progress Photo Added',
+        'asset_maintenance_sla_escalated' => 'Asset Maintenance SLA Escalated',
+        'asset_maintenance_schedule_created' => 'Asset Maintenance Schedule Created',
+        'asset_maintenance_schedule_updated' => 'Asset Maintenance Schedule Updated',
+        'asset_maintenance_schedule_defaults_applied' => 'Asset Maintenance Default Schedules Applied',
+        'asset_maintenance_work_order_generated' => 'Asset Maintenance Work Order Generated',
+        'asset_maintenance_schedule_escalated' => 'Asset Maintenance Schedule Overdue Escalated',
+        'asset_maintenance_usage_recorded' => 'Asset Maintenance Usage Recorded',
+        'asset_maintenance_assignment_rule_created' => 'Asset Maintenance Assignment Rule Created',
+        'asset_maintenance_assignment_rule_updated' => 'Asset Maintenance Assignment Rule Updated',
+        'asset_maintenance_assignment_rule_deleted' => 'Asset Maintenance Assignment Rule Deleted',
+        'asset_maintenance_cost_estimate_submitted' => 'Asset Maintenance Cost Estimate Submitted',
+        'asset_maintenance_cost_approved' => 'Asset Maintenance Cost Approved',
+        'asset_maintenance_cost_rejected' => 'Asset Maintenance Cost Rejected',
+        'asset_maintenance_cost_reapproval_required' => 'Asset Maintenance Cost Re-approval Required',
+        'asset_maintenance_cost_recorded' => 'Asset Maintenance Cost Recorded',
+        'asset_maintenance_cost_posted' => 'Asset Maintenance Cost Posted to Accounts',
+        'asset_maintenance_certificate_uploaded' => 'Asset Maintenance Certificate Uploaded',
+        'asset_maintenance_warranty_work_recorded' => 'Asset Maintenance Warranty Work Recorded',
+        'asset_downtime_recorded' => 'Asset Downtime Recorded',
         'asset_quick_check' => 'Asset Quick Check',
     ];
 
@@ -125,6 +154,84 @@ trait AssetHelpers
         }
 
         return $return;
+    }
+
+    protected function findAssetMaintenanceRequest(string $tenantId, string $id): AssetMaintenanceRequest
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $request = AssetMaintenanceRequest::where('tenant_id', $tenantId)->find($id);
+        if (! $request) {
+            abort(404);
+        }
+
+        return $request;
+    }
+
+    protected function findAssetMaintenanceSchedule(string $tenantId, string $id): AssetMaintenanceSchedule
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $schedule = AssetMaintenanceSchedule::where('tenant_id', $tenantId)->find($id);
+        if (! $schedule) {
+            abort(404);
+        }
+
+        return $schedule;
+    }
+
+    protected function findAssetMaintenanceAssignmentRule(string $tenantId, string $id): AssetMaintenanceAssignmentRule
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $rule = AssetMaintenanceAssignmentRule::where('tenant_id', $tenantId)->find($id);
+        if (! $rule) {
+            abort(404);
+        }
+
+        return $rule;
+    }
+
+    protected function findAssetMaintenanceCostEstimate(string $tenantId, string $id): AssetMaintenanceCostEstimate
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $estimate = AssetMaintenanceCostEstimate::where('tenant_id', $tenantId)->find($id);
+        if (! $estimate) {
+            abort(404);
+        }
+
+        return $estimate;
+    }
+
+    protected function findAssetMaintenanceCostRecord(string $tenantId, string $id): AssetMaintenanceCostRecord
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $record = AssetMaintenanceCostRecord::where('tenant_id', $tenantId)->find($id);
+        if (! $record) {
+            abort(404);
+        }
+
+        return $record;
+    }
+
+    protected function findAssetMaintenanceCertificate(string $tenantId, string $id): AssetMaintenanceCertificate
+    {
+        if (! Str::isUuid($id)) {
+            abort(404);
+        }
+        $certificate = AssetMaintenanceCertificate::where('tenant_id', $tenantId)->find($id);
+        if (! $certificate) {
+            abort(404);
+        }
+
+        return $certificate;
     }
 
     protected function assetCleanString(mixed $value): ?string
@@ -237,6 +344,85 @@ trait AssetHelpers
         }
 
         return $prefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    protected function nextMaintenanceScheduleNumber(string $tenantId): string
+    {
+        $prefix = 'MS-'.now()->year.'-';
+        $numbers = AssetMaintenanceSchedule::where('tenant_id', $tenantId)
+            ->where('schedule_number', 'like', $prefix.'%')
+            ->pluck('schedule_number');
+        $max = 0;
+        foreach ($numbers as $number) {
+            $pos = strrpos((string) $number, '-');
+            if ($pos !== false) {
+                $max = max($max, (int) substr((string) $number, $pos + 1));
+            }
+        }
+
+        return $prefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    protected function nextMaintenanceEstimateNumber(string $tenantId): string
+    {
+        $prefix = 'ME-'.now()->year.'-';
+        $numbers = AssetMaintenanceCostEstimate::where('tenant_id', $tenantId)
+            ->where('estimate_number', 'like', $prefix.'%')
+            ->pluck('estimate_number');
+        $max = 0;
+        foreach ($numbers as $number) {
+            $pos = strrpos((string) $number, '-');
+            if ($pos !== false) {
+                $max = max($max, (int) substr((string) $number, $pos + 1));
+            }
+        }
+
+        return $prefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    protected function nextMaintenanceCostNumber(string $tenantId): string
+    {
+        $prefix = 'MC-'.now()->year.'-';
+        $numbers = AssetMaintenanceCostRecord::where('tenant_id', $tenantId)
+            ->where('cost_number', 'like', $prefix.'%')
+            ->pluck('cost_number');
+        $max = 0;
+        foreach ($numbers as $number) {
+            $pos = strrpos((string) $number, '-');
+            if ($pos !== false) {
+                $max = max($max, (int) substr((string) $number, $pos + 1));
+            }
+        }
+
+        return $prefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    protected function nextMaintenanceCertificateNumber(string $tenantId): string
+    {
+        $prefix = 'AMC-'.now()->year.'-';
+        $numbers = AssetMaintenanceCertificate::where('tenant_id', $tenantId)
+            ->where('certificate_number', 'like', $prefix.'%')
+            ->pluck('certificate_number');
+        $max = 0;
+        foreach ($numbers as $number) {
+            $pos = strrpos((string) $number, '-');
+            if ($pos !== false) {
+                $max = max($max, (int) substr((string) $number, $pos + 1));
+            }
+        }
+
+        return $prefix.str_pad((string) ($max + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    protected function maintenanceSlaFor(string $urgency, ?Carbon $base = null): array
+    {
+        $hours = AssetMaintenanceRequest::SLA_HOURS[$urgency] ?? 168;
+        $start = $base ? $base->copy() : now();
+
+        return [
+            'hours' => $hours,
+            'due_at' => $start->copy()->addHours($hours),
+        ];
     }
 
     protected function assetLogAudit(

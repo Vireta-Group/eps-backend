@@ -73,6 +73,27 @@ trait InteractsWithAssets
         return null;
     }
 
+    protected function canApproveMaintenanceCost(User $user, string $level): bool
+    {
+        if (in_array($user->user_type, ['super_admin', 'tenant_admin'], true)) {
+            return true;
+        }
+
+        if ($level === 'principal') {
+            return in_array($user->user_type, ['admin'], true)
+                || $this->userHasAnyRole($user, ['principal', 'super_admin', 'tenant_admin']);
+        }
+
+        if ($level === 'admin') {
+            return $this->isAssetAdmin($user)
+                || $this->userHasAnyRole($user, ['school_admin', 'admin', 'principal', 'vice_principal']);
+        }
+
+        return $this->canManageAssets($user)
+            && ($this->isAssetAdmin($user)
+                || $this->userHasAnyRole($user, ['maintenance_head', 'store_keeper', 'it_admin']));
+    }
+
     protected function validationFailure(ValidationException $e): JsonResponse
     {
         $message = $e->getMessage();

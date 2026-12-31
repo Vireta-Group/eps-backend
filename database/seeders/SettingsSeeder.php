@@ -91,6 +91,17 @@ class SettingsSeeder extends Seeder
             'condition_at_allocation', 'acknowledgement_reminder_count',
         ];
 
+        // Doc 20 (Asset Management Phase 3): shared variable superset for asset maintenance notification templates
+        $assetMaintenanceVariables = [
+            'message', 'school_name', 'date', 'time', 'subject', 'asset_name', 'asset_code',
+            'schedule_number', 'task_name', 'due_date', 'priority', 'frequency', 'work_order_number',
+            'assigned_to', 'assignment_type', 'assignment_type_label', 'request_number', 'issue_type',
+            'issue_type_label', 'issue_description', 'urgency_level', 'urgency_label', 'status',
+            'status_label', 'previous_status', 'previous_status_label', 'comment', 'asset_location',
+            'requester_name', 'request_date', 'sla_hours', 'sla_due_at', 'estimate_number',
+            'estimated_total', 'actual_total', 'required_approval_level',
+        ];
+
         $templates = [
             [
                 'event_key' => 'attendance.absent',
@@ -2798,6 +2809,186 @@ class SettingsSeeder extends Seeder
                 'subject' => 'Reminder: Acknowledge Asset - {asset_code}',
                 'body_template' => "{message}\nAsset: {asset_name} ({asset_code})\nLocation/Person: {location_or_person}\nAllocation Date: {allocation_date}\nReminder Count: {acknowledgement_reminder_count}\nSchool: {school_name}",
                 'variables' => $assetAllocationVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Preventive maintenance schedule due (push)
+                'event_key' => 'asset.maintenance_schedule_due',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Preventive Maintenance Due - {asset_code}',
+                'body_template' => '{message} Asset: {asset_name} ({asset_code}). Task: {task_name}. Due: {due_date}. Work Order: {work_order_number}. Assigned: {assigned_to}.',
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Preventive maintenance schedule due (email)
+                'event_key' => 'asset.maintenance_schedule_due',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Preventive Maintenance Due - {asset_code}',
+                'body_template' => "{message}\nAsset: {asset_name} ({asset_code})\nSchedule: {schedule_number}\nTask: {task_name}\nFrequency: {frequency}\nPriority: {priority}\nDue Date: {due_date}\nWork Order: {work_order_number}\nAssigned To: {assigned_to}\nSchool: {school_name}",
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Preventive maintenance overdue escalation (push)
+                'event_key' => 'asset.maintenance_schedule_overdue',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Overdue Preventive Maintenance - {asset_code}',
+                'body_template' => '{message} Asset: {asset_name} ({asset_code}). Task: {task_name}. Due: {due_date}. Assigned: {assigned_to}.',
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Preventive maintenance overdue escalation (email)
+                'event_key' => 'asset.maintenance_schedule_overdue',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Overdue Preventive Maintenance - {asset_code}',
+                'body_template' => "{message}\nAsset: {asset_name} ({asset_code})\nSchedule: {schedule_number}\nTask: {task_name}\nDue Date: {due_date}\nPriority: {priority}\nAssigned To: {assigned_to}\nSchool: {school_name}",
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance request submitted (push)
+                'event_key' => 'asset.maintenance_request_submitted',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'New Maintenance Request - {request_number}',
+                'body_template' => '{message} Asset: {asset_name} ({asset_code}). Issue: {issue_type}. Urgency: {urgency_label}.',
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance request submitted (email)
+                'event_key' => 'asset.maintenance_request_submitted',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'New Maintenance Request - {request_number}',
+                'body_template' => "{message}\nRequest: {request_number}\nAsset: {asset_name} ({asset_code})\nIssue Type: {issue_type}\nDescription: {issue_description}\nUrgency: {urgency_label}\nLocation: {asset_location}\nRequested By: {requester_name}\nSLA Due: {sla_due_at}\nSchool: {school_name}",
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance request assigned (push)
+                'event_key' => 'asset.maintenance_request_assigned',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Maintenance Request Assigned - {request_number}',
+                'body_template' => '{message} Asset: {asset_name} ({asset_code}). Assigned To: {assigned_to}. SLA Due: {sla_due_at}.',
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance request assigned (email)
+                'event_key' => 'asset.maintenance_request_assigned',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Maintenance Request Assigned - {request_number}',
+                'body_template' => "{message}\nRequest: {request_number}\nAsset: {asset_name} ({asset_code})\nIssue: {issue_type}\nUrgency: {urgency_label}\nAssigned To: {assigned_to}\nAssignment Type: {assignment_type_label}\nSLA Due: {sla_due_at}\nSchool: {school_name}",
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance status update to requester (push)
+                'event_key' => 'asset.maintenance_status_update',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Maintenance Status Update - {request_number}',
+                'body_template' => '{message} Asset: {asset_name} ({asset_code}). Status: {status_label}. Previous: {previous_status_label}.',
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance status update to requester (email)
+                'event_key' => 'asset.maintenance_status_update',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Maintenance Status Update - {request_number}',
+                'body_template' => "{message}\nRequest: {request_number}\nAsset: {asset_name} ({asset_code})\nStatus: {status_label}\nPrevious Status: {previous_status_label}\nComment: {comment}\nSchool: {school_name}",
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance management critical update (push)
+                'event_key' => 'asset.maintenance_management_update',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Maintenance Management Update - {request_number}',
+                'body_template' => '{message} Asset: {asset_name} ({asset_code}). Urgency: {urgency_label}. Status: {status_label}.',
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance management critical update (email)
+                'event_key' => 'asset.maintenance_management_update',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Maintenance Management Update - {request_number}',
+                'body_template' => "{message}\nRequest: {request_number}\nAsset: {asset_name} ({asset_code})\nIssue: {issue_type}\nUrgency: {urgency_label}\nStatus: {status_label}\nComment: {comment}\nSchool: {school_name}",
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance SLA breach escalation (push)
+                'event_key' => 'asset.maintenance_sla_breached',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'SLA Breach Escalation - {request_number}',
+                'body_template' => '{message} Asset: {asset_name} ({asset_code}). SLA Due: {sla_due_at}. Assigned: {assigned_to}.',
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance SLA breach escalation (email)
+                'event_key' => 'asset.maintenance_sla_breached',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'SLA Breach Escalation - {request_number}',
+                'body_template' => "{message}\nRequest: {request_number}\nAsset: {asset_name} ({asset_code})\nUrgency: {urgency_label}\nStatus: {status_label}\nSLA Hours: {sla_hours}\nSLA Due: {sla_due_at}\nAssigned To: {assigned_to}\nSchool: {school_name}",
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance cost approval required (push)
+                'event_key' => 'asset.maintenance_cost_approval_required',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Maintenance Cost Approval Required - {estimate_number}',
+                'body_template' => '{message} Asset: {asset_name} ({asset_code}). Estimate: {estimate_number}. Total: {estimated_total}. Approver: {required_approval_level}.',
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance cost approval required (email)
+                'event_key' => 'asset.maintenance_cost_approval_required',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Maintenance Cost Approval Required - {estimate_number}',
+                'body_template' => "{message}\nRequest: {request_number}\nAsset: {asset_name} ({asset_code})\nEstimate: {estimate_number}\nEstimated Total: {estimated_total}\nRequired Approval: {required_approval_level}\nSchool: {school_name}",
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance cost approved (push)
+                'event_key' => 'asset.maintenance_cost_approved',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Maintenance Cost Approved - {estimate_number}',
+                'body_template' => '{message} Asset: {asset_name} ({asset_code}). Estimate: {estimate_number}. Approved Total: {estimated_total}.',
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance cost approved (email)
+                'event_key' => 'asset.maintenance_cost_approved',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Maintenance Cost Approved - {estimate_number}',
+                'body_template' => "{message}\nRequest: {request_number}\nAsset: {asset_name} ({asset_code})\nEstimate: {estimate_number}\nApproved Total: {estimated_total}\nApproved By Level: {required_approval_level}\nSchool: {school_name}",
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance cost re-approval required (push)
+                'event_key' => 'asset.maintenance_cost_reapproval_required',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Maintenance Cost Re-approval Required - {estimate_number}',
+                'body_template' => '{message} Asset: {asset_name} ({asset_code}). Estimate: {estimate_number}. Actual Total: {actual_total}. Approver: {required_approval_level}.',
+                'variables' => $assetMaintenanceVariables,
+            ],
+            [
+                // Doc 20 Phase 3: Maintenance cost re-approval required (email)
+                'event_key' => 'asset.maintenance_cost_reapproval_required',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Maintenance Cost Re-approval Required - {estimate_number}',
+                'body_template' => "{message}\nRequest: {request_number}\nAsset: {asset_name} ({asset_code})\nEstimate: {estimate_number}\nEstimated Total: {estimated_total}\nActual Total: {actual_total}\nRequired Approval: {required_approval_level}\nSchool: {school_name}",
+                'variables' => $assetMaintenanceVariables,
             ],
             [
                 // Doc 18 (Certificate Management 3): Issue approval requested (push)
