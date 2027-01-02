@@ -33,6 +33,7 @@ class NotificationEngine
         ['event_key' => 'exam.reminder', 'label' => 'Exam — পরীক্ষার Reminder', 'channels' => ['sms', 'push']],
         ['event_key' => 'result.published', 'label' => 'Result — ফলাফল প্রকাশ', 'channels' => ['sms', 'push', 'email']],
         ['event_key' => 'homework.assigned', 'label' => 'Homework — নতুন Assignment', 'channels' => ['push', 'whatsapp']],
+        ['event_key' => 'homework.submitted', 'label' => 'Homework — Student Submission', 'channels' => ['push', 'email']],
         ['event_key' => 'notice.published', 'label' => 'Notice Board — নতুন Notice', 'channels' => ['push', 'email', 'whatsapp']],
         ['event_key' => 'library.due', 'label' => 'Library - Book Due Reminder', 'channels' => ['sms', 'push']],
         ['event_key' => 'library.digital.available', 'label' => 'Library - Digital Resource Available (Queue)', 'channels' => ['sms', 'push']],

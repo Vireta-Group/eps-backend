@@ -173,6 +173,11 @@ class Student extends Model
         return $this->hasMany(StudentTimelineLog::class);
     }
 
+    public function homeworkSubmissions(): HasMany
+    {
+        return $this->hasMany(HomeworkSubmission::class, 'student_id');
+    }
+
     public function parentLinks(): HasMany
     {
         return $this->hasMany(StudentParent::class, 'student_id');

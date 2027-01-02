@@ -87,6 +87,16 @@ class NotificationEngineSeeder extends Seeder
                 'quiet_hours' => ['enabled' => true, 'start' => '20:00', 'end' => '07:00'],
             ],
             [
+                // Doc 22 Phase 1: Student homework submission notification to teachers
+                'rule_name' => 'Homework Submitted - Teacher Notification',
+                'event_key' => 'homework.submitted',
+                'channels' => ['push', 'email'],
+                'audience' => ['type' => 'roles', 'role_slugs' => ['teacher', 'class_teacher', 'principal', 'vice_principal', 'school_admin']],
+                'priority' => 'normal',
+                'cooldown_minutes' => 0,
+                'quiet_hours' => ['enabled' => false],
+            ],
+            [
                 'rule_name' => 'Library Book Due',
                 'event_key' => 'library.due',
                 'channels' => ['sms', 'push'],

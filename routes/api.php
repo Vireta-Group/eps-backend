@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\SectionController;
 use App\Http\Controllers\Api\StudentController;
 use App\Http\Controllers\Api\StudentDocumentController;
 use App\Http\Controllers\Api\StudentPhotoController;
+use App\Http\Controllers\Api\StudentPortalController;
 use App\Http\Controllers\Api\StudentTimelineController;
 use App\Http\Controllers\Api\SubjectController;
 use App\Http\Controllers\Api\TeacherAttendanceController;
@@ -4041,6 +4042,26 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('audit/campaigns/{campaign}/items/{item}/adjustments', [AssetAuditController::class, 'requestAdjustment'])->whereUuid('campaign')->whereUuid('item');
         Route::get('audit/campaigns/{campaign}/discrepancy-report', [AssetAuditController::class, 'discrepancyReport'])->whereUuid('campaign');
         Route::post('audit/campaigns/{campaign}/certificate', [AssetAuditController::class, 'generateCertificate'])->whereUuid('campaign');
+    });
+
+    // Module 22 Phase 1: Student Portal (Academic Dashboard, Routine, Attendance, Upcoming Exam & Homework)
+    Route::prefix('student-portal')->group(function () {
+        Route::get('meta', [StudentPortalController::class, 'meta']);
+        Route::get('dashboard', [StudentPortalController::class, 'dashboard']);
+        Route::get('routine/today', [StudentPortalController::class, 'routineToday']);
+        Route::get('routine/weekly', [StudentPortalController::class, 'routineWeekly']);
+        Route::get('routine/changes', [StudentPortalController::class, 'routineChanges']);
+        Route::get('attendance', [StudentPortalController::class, 'attendance']);
+        Route::get('attendance/calendar', [StudentPortalController::class, 'attendanceCalendar']);
+        Route::get('attendance/trend', [StudentPortalController::class, 'attendanceTrend']);
+        Route::get('exams/upcoming', [StudentPortalController::class, 'examsUpcoming']);
+        Route::get('exams/calendar', [StudentPortalController::class, 'examsCalendar']);
+        Route::get('exams/{schedule}/admit-card', [StudentPortalController::class, 'admitCard'])->whereUuid('schedule');
+        Route::get('homework', [StudentPortalController::class, 'homeworkIndex']);
+        Route::get('homework/calendar', [StudentPortalController::class, 'homeworkCalendar']);
+        Route::get('homework/{homework}', [StudentPortalController::class, 'homeworkShow'])->whereUuid('homework');
+        Route::post('homework/{homework}/save-draft', [StudentPortalController::class, 'homeworkSaveDraft'])->whereUuid('homework');
+        Route::post('homework/{homework}/submit', [StudentPortalController::class, 'homeworkSubmit'])->whereUuid('homework');
     });
 
 });

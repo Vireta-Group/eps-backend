@@ -3744,6 +3744,24 @@ class SettingsSeeder extends Seeder
                 'body_template' => "{message}\nAlumni: {alumni_name}\nStory: {story_title}\nStatus: {story_status}\nReview Note: {review_note}\nStory Link: {story_url}\nSchool: {school_name}\nDate: {date}",
                 'variables' => $alumniVariables,
             ],
+            [
+                // Doc 22 Phase 1: Student submitted homework (push)
+                'event_key' => 'homework.submitted',
+                'channel' => 'push',
+                'language' => 'en',
+                'subject' => 'Homework Submitted - {homework_title}',
+                'body_template' => "{student_name} ({student_id}) submitted homework: {homework_title}. Subject: {subject_name}. Submitted At: {submitted_at}. Late: {is_late}.",
+                'variables' => ['student_name', 'student_id', 'homework_title', 'subject_name', 'submitted_at', 'is_late'],
+            ],
+            [
+                // Doc 22 Phase 1: Student submitted homework (email)
+                'event_key' => 'homework.submitted',
+                'channel' => 'email',
+                'language' => 'en',
+                'subject' => 'Homework Submitted - {homework_title}',
+                'body_template' => "{student_name} ({student_id}) submitted homework: {homework_title}.\nSubject: {subject_name}\nSubmitted At: {submitted_at}\nLate: {is_late}",
+                'variables' => ['student_name', 'student_id', 'homework_title', 'subject_name', 'submitted_at', 'is_late'],
+            ],
         ];
 
         foreach ($templates as $template) {
